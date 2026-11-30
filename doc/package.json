@@ -10,7 +10,7 @@
   "dependencies": {
     "@astrojs/preact": "^6.1.6",
     "@astrojs/sitemap": "^3.7.6",
-    "@astrojs/starlight": "^0.43.1",
+    "@astrojs/starlight": "^0.43.2",
     "@monza-editor/preact": "^0.6.1",
     "@nanostores/async": "^0.1.1",
     "@nanostores/preact": "^1.1.1",
