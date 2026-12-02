@@ -231,8 +231,8 @@ importers:
         specifier: ^1.53.2
         version: 1.53.2
       lucide-preact:
-        specifier: ^1.83.0
-        version: 1.83.0(preact@11.2.0)
+        specifier: ^1.84.0
+        version: 1.84.0(preact@11.2.0)
       monza-editor:
         specifier: ^0.6.1
         version: 0.6.1
@@ -1994,8 +1994,8 @@ packages:
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
 
-  lucide-preact@1.83.0:
-    resolution: {integrity: sha512-3OsP8MxmzWx1cIkwqNjwcOmO8aM6FtN+iGMac2Htu844e5kj2i2ZeozBZyH2GJqV0xP7Cwx8VYuPNngFK4Y6oQ==}
+  lucide-preact@1.84.0:
+    resolution: {integrity: sha512-+MYfYl59msUb4apJPz1BtA2/Rw3muTL2j8fOPBPmY2xuySIacIDDnCQFA3QvSg71ZItqQPgtSWieRXRLdhm6QA==}
     peerDependencies:
       preact: ^10.27.2 || ^11.0.0-0
 
@@ -4438,7 +4438,7 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
-  lucide-preact@1.83.0(preact@11.2.0):
+  lucide-preact@1.84.0(preact@11.2.0):
     dependencies:
       preact: 11.2.0(preact-render-to-string@6.8.3)
 
