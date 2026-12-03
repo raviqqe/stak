@@ -54,8 +54,10 @@ build_stak() (
   build . stak-interpret
   build cmd/minimal mstak
 
-  cargo build --release --target-dir target/libc -p stak -p stak-interpret --no-default-features --features float,libc $options
+  cargo build --release --target-dir target/libc -p stak --no-default-features --features float,libc $options
   cp target/libc/$target/release/stak tmp/stak-libc
+
+  cargo build --release --target-dir target/libc -p stak-interpret --no-default-features --features float,libc $options
   cp target/libc/$target/release/stak-interpret tmp/stak-interpret-libc
 )
 
