@@ -46,7 +46,7 @@ pub extern "C" fn main(argc: isize, argv: *const *const i8) {
     );
 }
 
-/// Runs a bytecode file on a virtual machine.
+/// Parses command line arguments and runs a bytecode file on a virtual machine.
 ///
 /// # Safety
 ///
