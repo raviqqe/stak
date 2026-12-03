@@ -47,7 +47,7 @@ build_stak() (
 
   build() (
     cd $1
-    cargo build --release --bin $2 $options
+    cargo build --release -p $2 $options
   )
 
   build_libc() (
