@@ -10,6 +10,9 @@ static ARGUMENTS: LazyLock<Vec<String>> = LazyLock::new(|| args().collect());
 static ENVIRONMENT_VARIABLES: LazyLock<Vec<(String, String)>> = LazyLock::new(|| vars().collect());
 
 /// A process context provided by an operating system.
+///
+/// It reads arguments and environment variables once per process on the first
+/// access.
 pub struct OsProcessContext {
     argument_skip: Range<usize>,
 }
@@ -32,9 +35,7 @@ impl OsProcessContext {
 
 impl ProcessContext for OsProcessContext {
     fn command_line_rev(&self) -> impl IntoIterator<Item = &str> {
-        skip_arguments(&ARGUMENTS, self.argument_skip.clone())
-            .map(AsRef::as_ref)
-            .rev()
+        skip_arguments_rev(&ARGUMENTS, self.argument_skip.clone())
     }
 
     fn environment_variables(&self) -> impl IntoIterator<Item = (&str, &str)> {
@@ -50,12 +51,17 @@ impl Default for OsProcessContext {
     }
 }
 
-fn skip_arguments<T>(arguments: &[T], skip: Range<usize>) -> impl DoubleEndedIterator<Item = &T> {
+fn skip_arguments_rev<T: AsRef<str>>(
+    arguments: &[T],
+    skip: Range<usize>,
+) -> impl Iterator<Item = &str> {
     let end = skip.end.min(arguments.len());
 
     arguments[..skip.start.min(end)]
         .iter()
         .chain(&arguments[end..])
+        .map(AsRef::as_ref)
+        .rev()
 }
 
 #[cfg(test)]
@@ -92,45 +98,43 @@ mod tests {
         use super::*;
 
         fn skip(range: Range<usize>) -> Vec<&'static str> {
-            skip_arguments(&["foo", "bar", "baz", "qux"], range)
-                .copied()
-                .collect()
+            skip_arguments_rev(&["foo", "bar", "baz", "qux"], range).collect()
         }
 
         #[test]
         fn skip_first_arguments() {
-            assert_eq!(skip(0..2), ["baz", "qux"]);
+            assert_eq!(skip(0..2), ["qux", "baz"]);
         }
 
         #[test]
         fn skip_middle_arguments() {
-            assert_eq!(skip(1..3), ["foo", "qux"]);
+            assert_eq!(skip(1..3), ["qux", "foo"]);
         }
 
         #[test]
         fn skip_last_arguments() {
-            assert_eq!(skip(2..4), ["foo", "bar"]);
+            assert_eq!(skip(2..4), ["bar", "foo"]);
         }
 
         #[test]
         fn skip_empty_range() {
-            assert_eq!(skip(2..2), ["foo", "bar", "baz", "qux"]);
+            assert_eq!(skip(2..2), ["qux", "baz", "bar", "foo"]);
         }
 
         #[test]
         #[expect(clippy::reversed_empty_ranges)]
         fn skip_inverted_range() {
-            assert_eq!(skip(3..1), ["foo", "bar", "baz", "qux"]);
+            assert_eq!(skip(3..1), ["qux", "baz", "bar", "foo"]);
         }
 
         #[test]
         fn skip_range_across_end() {
-            assert_eq!(skip(2..6), ["foo", "bar"]);
+            assert_eq!(skip(2..6), ["bar", "foo"]);
         }
 
         #[test]
         fn skip_range_after_end() {
-            assert_eq!(skip(5..7), ["foo", "bar", "baz", "qux"]);
+            assert_eq!(skip(5..7), ["qux", "baz", "bar", "foo"]);
         }
 
         #[test]
