@@ -24,7 +24,7 @@ workflows:
         - 'pnpm/action-setup@v6.1.1'
         - 'raviqqe/cargo-cache@v1.0.4'
         - 'raviqqe/enable-homebrew@v1.0.6'
-        - 'raviqqe/muffy@v0.5.9'
+        - 'raviqqe/muffy@v0.5.10'
     '.github/workflows/lint.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-go@v7.1.0'
@@ -33,7 +33,7 @@ workflows:
         - 'pnpm/action-setup@v6.1.1'
         - 'raviqqe/cargo-cache@v1.0.4'
         - 'raviqqe/enable-homebrew@v1.0.6'
-        - 'streetsidesoftware/cspell-action@v9.2.0'
+        - 'streetsidesoftware/cspell-action@v9.3.0'
     '.github/workflows/release.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-go@v7.1.0'
@@ -228,9 +228,9 @@ dependencies:
         repo_id: 918199623
         uses:
             - 'goreleaser/goreleaser-action@e24998b8b67b290c2fa8b7c14fcfa7de2c5c9b8c'
-    'raviqqe/muffy@v0.5.9':
-        ref: 'v0.5.9'
-        commit: 'sha1-de958736cb9a72a6274a6e9e269f2536b2a7611d'
+    'raviqqe/muffy@v0.5.10':
+        ref: 'v0.5.10'
+        commit: 'sha1-4f60212decaf4c619f2d71fa8b3160bfcabac442'
         owner_id: 9584358
         repo_id: 972941557
         uses:
@@ -245,8 +245,8 @@ dependencies:
         commit: 'sha1-3268eb413133e2960fa4ae0e963ca76380c54cd9'
         owner_id: 5430905
         repo_id: 1008931044
-    'streetsidesoftware/cspell-action@v9.2.0':
-        ref: 'v9.2.0'
-        commit: 'sha1-ce1816e4ce36532956ac6e983737392774b6e169'
+    'streetsidesoftware/cspell-action@v9.3.0':
+        ref: 'v9.3.0'
+        commit: 'sha1-6775881c37fa4d293f36b318316d59d03c839b39'
         owner_id: 50543896
         repo_id: 243818802
