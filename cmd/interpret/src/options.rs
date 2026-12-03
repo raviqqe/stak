@@ -2,7 +2,7 @@ mod error;
 
 #[cfg(any(not(feature = "std"), test))]
 use core::{ffi::CStr, slice};
-use error::OptionError;
+pub use error::OptionError;
 
 #[derive(Debug)]
 pub struct Options<T> {
