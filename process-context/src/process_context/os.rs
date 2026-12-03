@@ -11,7 +11,7 @@ static ENVIRONMENT_VARIABLES: LazyLock<Vec<(String, String)>> = LazyLock::new(||
 
 /// A process context provided by an operating system.
 ///
-/// It reads arguments and environment variables once per process on the first
+/// It reads arguments and environment variables once per process on their first
 /// access.
 pub struct OsProcessContext {
     argument_skip: Range<usize>,
