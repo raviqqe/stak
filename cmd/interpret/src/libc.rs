@@ -66,9 +66,7 @@ unsafe fn run(argc: isize, argv: *const *const i8) -> Result<(), Error> {
         );
 
         return Ok(());
-    }
-
-    if options.file().is_none() {
+    } else if options.file().is_none() {
         return Err(Error::MissingFile);
     }
 
