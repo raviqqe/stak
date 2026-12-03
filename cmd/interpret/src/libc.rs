@@ -54,17 +54,51 @@ pub extern "C" fn main(argc: isize, argv: *const *const i8) {
 
     let index = options.last_index();
 
+    // SAFETY: `argc` and `argv` are provided by operating systems, the index of
+    // the bytecode file is in their range, and environment variables are never
+    // modified.
+    unsafe {
+        run(
+            options.heap_size().unwrap_or(DEFAULT_HEAP_SIZE),
+            argc - index as isize,
+            argv.add(index),
+        )
+    }
+}
+
+/// Runs a bytecode file on a virtual machine and exits a current process.
+///
+/// # Safety
+///
+/// The `argc` and `argv` arguments should be the ones passed down as
+/// arguments to the `main` function in C without the ones before a path of a
+/// bytecode file. Environment variables should not be modified while the
+/// virtual machine runs.
+unsafe fn run(heap_size: usize, argc: isize, argv: *const *const i8) -> ! {
     exit(
-        // SAFETY: `argc` and `argv` are provided by operating systems, the
-        // index of the bytecode file is in their range, and environment
-        // variables are never modified.
-        match unsafe {
-            run(
-                options.heap_size().unwrap_or(DEFAULT_HEAP_SIZE),
-                argc - index as isize,
-                argv.add(index),
+        // Leak a heap to keep deallocation out of a binary.
+        match Vm::new(
+            // SAFETY: `Value`s are scalar values.
+            unsafe { Box::leak(Box::<[Value]>::new_uninit_slice(heap_size)).assume_init_mut() },
+            SmallPrimitiveSet::new(
+                ReadWriteDevice::new(Stdin::new(), Stdout::new(), Stderr::new()),
+                LibcFileSystem::new(),
+                // SAFETY: `argc` and `argv` are provided by operating systems,
+                // and environment variables are never modified.
+                unsafe { LibcProcessContext::new(argc, argv) },
+                LibcClock::new(),
+            ),
+        )
+        .map_err(SmallError::from)
+        .and_then(|mut vm| {
+            vm.run(
+                // SAFETY: `argv` starts with a path of a bytecode file.
+                Mmap::new(unsafe { CStr::from_ptr(*argv as _) })
+                    .map_err(|_| SmallError::File(FileError::Open.into()))?
+                    .iter()
+                    .copied(),
             )
-        } {
+        }) {
             Ok(()) => 0,
             Err(SmallError::Halt(code)) => code.into(),
             Err(error) => {
@@ -73,36 +107,5 @@ pub extern "C" fn main(argc: isize, argv: *const *const i8) {
                 1
             }
         },
-    );
-}
-
-/// Runs a bytecode file on a virtual machine.
-///
-/// # Safety
-///
-/// The `argc` and `argv` arguments should be the ones passed down as
-/// arguments to the `main` function in C without the ones before a path of a
-/// bytecode file. Environment variables should not be modified while the
-/// virtual machine runs.
-unsafe fn run(heap_size: usize, argc: isize, argv: *const *const i8) -> Result<(), SmallError> {
-    // Leak a heap to keep deallocation out of a binary.
-    Vm::new(
-        // SAFETY: `Value`s are scalar values.
-        unsafe { Box::leak(Box::<[Value]>::new_uninit_slice(heap_size)).assume_init_mut() },
-        SmallPrimitiveSet::new(
-            ReadWriteDevice::new(Stdin::new(), Stdout::new(), Stderr::new()),
-            LibcFileSystem::new(),
-            // SAFETY: `argc` and `argv` are provided by operating systems, and
-            // environment variables are never modified.
-            unsafe { LibcProcessContext::new(argc, argv) },
-            LibcClock::new(),
-        ),
-    )?
-    .run(
-        // SAFETY: `argv` starts with a path of a bytecode file.
-        Mmap::new(unsafe { CStr::from_ptr(*argv as _) })
-            .map_err(|_| SmallError::File(FileError::Open.into()))?
-            .iter()
-            .copied(),
     )
 }
