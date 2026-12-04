@@ -21,7 +21,7 @@ jq \
     .files += [$ARGS.positional[] | "\(.)_bg.wasm", "\(.).js", "\(.).d.ts"] |
     .exports = {".": {types: "./\(.types)", default: "./\(.main)"}} + (
       [$ARGS.positional[] | {"./\(.)": {types: "./\(.).d.ts", default: "./\(.).js"}}] | add
-    )
+    ) + {"./*": "./*"}
   ' \
   pkg/package.json package.template.json \
   --args $names >tmp/package.json
