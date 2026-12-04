@@ -43,6 +43,10 @@ pub fn main() -> Result<ExitCode, MainError> {
     {
         Ok(()) => Ok(ExitCode::SUCCESS),
         Err(SmallError::Halt(code)) => Ok(code.into()),
-        Err(error) => Err(error.into()),
+        Err(error) => {
+            let _ = stdout().flush();
+
+            Err(error.into())
+        }
     }
 }

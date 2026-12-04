@@ -21,7 +21,7 @@ use stak_time::OsClock;
 use stak_vm::Vm;
 use std::{
     fs::{OpenOptions, read},
-    io::{BufWriter, stdin, stdout},
+    io::{BufWriter, Write, stdin, stdout},
     path::PathBuf,
 };
 
@@ -92,7 +92,10 @@ fn main() -> Result<(), MainError> {
                 ),
             )?
             .with_profiler(&mut profiler)
-            .run(read(&arguments.bytecode_file)?)?;
+            .run(read(&arguments.bytecode_file)?)
+            .inspect_err(|_| {
+                let _ = stdout().flush();
+            })?;
         }
         Command::Analyze(arguments) => {
             let reader = stdin().lock();
