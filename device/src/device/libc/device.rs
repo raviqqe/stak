@@ -3,6 +3,7 @@ use crate::Device;
 use winter_maybe_async::maybe_async;
 
 /// A device composed of objects implementing `Read` and `Write` traits.
+#[derive(Default)]
 pub struct ReadWriteDevice<I: Read, O: Write, E: Write> {
     stdin: I,
     stdout: O,

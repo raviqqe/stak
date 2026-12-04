@@ -14,10 +14,10 @@ cfg_select! {
     feature = "std" => {
         type Device = stak_device::StdioDevice;
     }
-    // TODO Replace this device with `libc::ReadWriteDevice`, which needs a
-    // `Default` implementation, as `stak_device::LibcDevice` does not exist.
     feature = "libc" => {
-        type Device = stak_device::LibcDevice;
+        use stak_device::libc::{ReadWriteDevice, Stderr, Stdin, Stdout};
+
+        type Device = ReadWriteDevice<Stdin, Stdout, Stderr>;
     }
     _ => {
         type Device = stak_device::VoidDevice;
