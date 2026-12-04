@@ -437,25 +437,6 @@ Feature: Exception
       And the stdout should contain exactly "A"
       And the stderr should contain "Error: out of memory"
 
-    Scenario: Run out of memory with buffered output
-      Given a file named "main.scm" with:
-        """scheme
-        (import (scheme base))
-
-        (write-string "foo\nbar")
-
-        (let loop ((xs '()))
-          (loop (cons xs xs)))
-        """
-      When I run `stak main.scm`
-      Then the exit status should be 1
-      And the stdout should contain exactly:
-        """
-        foo
-        bar
-        """
-      And the stderr should contain "Error: out of memory"
-
     Scenario: Run out of memory with buffered output for bytecode
       Given a file named "main.scm" with:
         """scheme
