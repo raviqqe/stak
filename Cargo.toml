@@ -3,7 +3,11 @@ resolver = "3"
 members = [
   "bench",
   "build",
-  "cmd/*",
+  "cmd/compile",
+  "cmd/decode",
+  "cmd/interpret",
+  "cmd/profile",
+  "cmd/repl",
   "compiler",
   "configuration",
   "device",
