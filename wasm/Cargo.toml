@@ -13,7 +13,7 @@ categories.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-stak-compiler = { path = "../compiler", version = "0.12.35", optional = true }
+stak-compiler = { path = "../compiler", version = "0.12.35", features = ["float"], optional = true }
 stak-device = { path = "../device", version = "0.12.35", features = ["std"], optional = true }
 stak-file = { path = "../file", version = "0.12.35", optional = true }
 stak-module = { path = "../module", version = "0.12.35", optional = true }
@@ -47,7 +47,7 @@ async = [
   "stak-time?/async",
   "stak-vm?/async",
 ]
-compile = ["dep:stak-compiler", "dep:wasm-bindgen", "stak-compiler/float"]
+compile = ["dep:stak-compiler", "dep:wasm-bindgen"]
 interpret = [
   "dep:stak-device",
   "dep:stak-file",
