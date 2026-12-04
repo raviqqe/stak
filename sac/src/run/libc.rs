@@ -16,7 +16,6 @@ use stak_vm::{Value, Vm};
 pub unsafe fn run_libc(
     bytecode: &[u8],
     heap_size: usize,
-    device: &mut ReadWriteDevice<Stdin, Stdout, Stderr>,
     argument_index: usize,
     argc: isize,
     argv: *const *const i8,
@@ -26,7 +25,7 @@ pub unsafe fn run_libc(
         // SAFETY: `Value`s are scalar values.
         unsafe { Box::leak(Box::<[Value]>::new_uninit_slice(heap_size)).assume_init_mut() },
         SmallPrimitiveSet::new(
-            device,
+            ReadWriteDevice::new(Stdin::new(), Stdout::new(), Stderr::new()),
             LibcFileSystem::new(),
             // SAFETY: `argc` and `argv` are provided by operating systems, and
             // environment variables are never modified.
@@ -48,16 +47,7 @@ mod tests {
     fn run_bytecode(bytecode: &[u8], heap_size: usize) -> Result<(), SmallError> {
         // SAFETY: No argument is read, and no test modifies environment
         // variables.
-        unsafe {
-            run_libc(
-                bytecode,
-                heap_size,
-                &mut ReadWriteDevice::new(Stdin::new(), Stdout::new(), Stderr::new()),
-                1,
-                0,
-                dangling(),
-            )
-        }
+        unsafe { run_libc(bytecode, heap_size, 1, 0, dangling()) }
     }
 
     #[test]

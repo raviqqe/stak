@@ -31,22 +31,19 @@ extern "C" fn rust_eh_personality() {}
 
 #[cfg_attr(not(test), unsafe(no_mangle))]
 pub extern "C" fn main(argc: isize, argv: *const *const i8) {
-    let mut device = ReadWriteDevice::new(Stdin::new(), Stdout::new(), Stderr::new());
-    // SAFETY: `argc` and `argv` are provided by operating systems, and
-    // environment variables are never modified.
-    let code = match unsafe { run(argc, argv, &mut device) } {
-        Ok(()) => 0,
-        Err(Error::Small(SmallError::Halt(code))) => code.into(),
-        Err(error) => {
-            let _ = writeln!(Stderr::new(), "Error: {error}");
+    exit(
+        // SAFETY: `argc` and `argv` are provided by operating systems, and
+        // environment variables are never modified.
+        match unsafe { run(argc, argv) } {
+            Ok(()) => 0,
+            Err(Error::Small(SmallError::Halt(code))) => code.into(),
+            Err(error) => {
+                let _ = writeln!(Stderr::new(), "Error: {error}");
 
-            1
-        }
-    };
-
-    // Drop the device before an exit to flush standard output.
-    drop(device);
-    exit(code);
+                1
+            }
+        },
+    );
 }
 
 /// Parses command line arguments and runs a bytecode file on a virtual machine.
@@ -56,11 +53,7 @@ pub extern "C" fn main(argc: isize, argv: *const *const i8) {
 /// The `argc` and `argv` arguments should be the ones passed down as
 /// arguments to the `main` function in C. Environment variables should not
 /// be modified while the virtual machine runs.
-unsafe fn run(
-    argc: isize,
-    argv: *const *const i8,
-    device: &mut ReadWriteDevice<Stdin, Stdout, Stderr>,
-) -> Result<(), Error> {
+unsafe fn run(argc: isize, argv: *const *const i8) -> Result<(), Error> {
     // SAFETY: `argc` and `argv` are provided by operating systems.
     let options = unsafe { Options::parse_c(argc, argv) }?;
 
@@ -89,7 +82,7 @@ unsafe fn run(
             .assume_init_mut()
         },
         SmallPrimitiveSet::new(
-            device,
+            ReadWriteDevice::new(Stdin::new(), Stdout::new(), Stderr::new()),
             LibcFileSystem::new(),
             // SAFETY: `argc` and `argv` are provided by operating systems, and
             // environment variables are never modified.
