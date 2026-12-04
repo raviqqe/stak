@@ -30,6 +30,7 @@ async = [
   "stak-time/async",
   "stak-vm/async",
 ]
+float = ["stak-vm/float"]
 
 [lints]
 workspace = true

@@ -47,8 +47,7 @@ async = [
   "stak-time?/async",
   "stak-vm?/async",
 ]
-# The `stak-vm` dependency enables floating-point numbers in bytecode output of the compiler.
-compile = ["dep:stak-compiler", "dep:stak-vm", "dep:wasm-bindgen"]
+compile = ["dep:stak-compiler", "dep:wasm-bindgen", "stak-compiler/float"]
 interpret = [
   "dep:stak-device",
   "dep:stak-file",
