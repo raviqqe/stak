@@ -20,6 +20,6 @@ pub use repl::repl;
 #[cfg(feature = "run")]
 pub use run::run;
 
-// The `async` feature enables the crate although only the REPL uses it.
+// A dependency of the asynchronous REPL is unused without the REPL.
 #[cfg(all(feature = "async", not(feature = "repl")))]
 use wasm_bindgen_futures as _;
