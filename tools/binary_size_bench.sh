@@ -50,11 +50,17 @@ build_stak() (
     cargo build --release --bin $2 $options
   )
 
+  build_libc() (
+    cargo build --release --target-dir target/libc -p $1 --no-default-features --features float,libc $options
+    cp target/libc/$target/release/$1 tmp/$1-libc
+  )
+
   build . stak
+  build . stak-interpret
   build cmd/minimal mstak
 
-  cargo build --release --target-dir target/libc -p stak --no-default-features --features float,libc $options
-  cp target/libc/$target/release/stak tmp/stak-libc
+  build_libc stak
+  build_libc stak-interpret
 )
 
 cd $(dirname $0)/..
@@ -71,7 +77,7 @@ build_chibi
 build_tr7
 build_stak $target
 
-binaries="cmd/minimal/target/$target/release/mstak target/$target/release/stak tmp/stak-libc tmp/chibi-scheme/chibi-scheme-static tmp/tr7/tr7i"
+binaries="cmd/minimal/target/$target/release/mstak target/$target/release/stak tmp/stak-libc target/$target/release/stak-interpret tmp/stak-interpret-libc tmp/chibi-scheme/chibi-scheme-static tmp/tr7/tr7i"
 
 strip $binaries
 

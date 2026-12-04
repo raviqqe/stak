@@ -6,45 +6,37 @@ use std::{
     sync::LazyLock,
 };
 
+static ARGUMENTS: LazyLock<Vec<String>> = LazyLock::new(|| args().collect());
+static ENVIRONMENT_VARIABLES: LazyLock<Vec<(String, String)>> = LazyLock::new(|| vars().collect());
+
 /// A process context provided by an operating system.
 pub struct OsProcessContext {
-    arguments: LazyLock<Vec<String>>,
-    environment_variables: LazyLock<Vec<(String, String)>>,
     argument_skip: Range<usize>,
 }
 
 impl OsProcessContext {
     /// Creates a process context.
-    pub fn new() -> Self {
+    pub const fn new() -> Self {
         Self {
-            arguments: LazyLock::new(|| args().collect()),
-            environment_variables: LazyLock::new(|| vars().collect()),
             argument_skip: 0..0,
         }
     }
 
     /// Sets a range of arguments to skip.
-    pub fn with_argument_skip(self, skip: Range<usize>) -> Self {
+    pub const fn with_argument_skip(self, skip: Range<usize>) -> Self {
         Self {
             argument_skip: skip,
-            ..self
         }
     }
 }
 
 impl ProcessContext for OsProcessContext {
     fn command_line_rev(&self) -> impl IntoIterator<Item = &str> {
-        let end = self.argument_skip.end.min(self.arguments.len());
-
-        self.arguments[..self.argument_skip.start.min(end)]
-            .iter()
-            .chain(&self.arguments[end..])
-            .map(AsRef::as_ref)
-            .rev()
+        skip_arguments_rev(&ARGUMENTS, self.argument_skip.clone())
     }
 
     fn environment_variables(&self) -> impl IntoIterator<Item = (&str, &str)> {
-        (*self.environment_variables)
+        ENVIRONMENT_VARIABLES
             .iter()
             .map(|(key, value)| (key.as_ref(), value.as_ref()))
     }
@@ -54,6 +46,19 @@ impl Default for OsProcessContext {
     fn default() -> Self {
         Self::new()
     }
+}
+
+fn skip_arguments_rev<T: AsRef<str>>(
+    arguments: &[T],
+    skip: Range<usize>,
+) -> impl Iterator<Item = &str> {
+    let end = skip.end.min(arguments.len());
+
+    arguments[..skip.start.min(end)]
+        .iter()
+        .chain(&arguments[end..])
+        .map(AsRef::as_ref)
+        .rev()
 }
 
 #[cfg(test)]
@@ -71,19 +76,26 @@ mod tests {
         );
     }
 
+    #[test]
+    fn environment_variables() {
+        assert_eq!(
+            OsProcessContext::new()
+                .environment_variables()
+                .into_iter()
+                .collect::<Vec<_>>(),
+            vars()
+                .collect::<Vec<_>>()
+                .iter()
+                .map(|(key, value)| (key.as_str(), value.as_str()))
+                .collect::<Vec<_>>()
+        );
+    }
+
     mod with_argument_skip {
         use super::*;
 
-        fn skip(range: Range<usize>) -> Vec<String> {
-            OsProcessContext {
-                arguments: LazyLock::new(|| ["foo", "bar", "baz", "qux"].map(Into::into).into()),
-                ..OsProcessContext::new()
-            }
-            .with_argument_skip(range)
-            .command_line_rev()
-            .into_iter()
-            .map(Into::into)
-            .collect()
+        fn skip(range: Range<usize>) -> Vec<&'static str> {
+            skip_arguments_rev(&["foo", "bar", "baz", "qux"], range).collect()
         }
 
         #[test]
@@ -120,6 +132,18 @@ mod tests {
         #[test]
         fn skip_range_after_end() {
             assert_eq!(skip(5..7), ["qux", "baz", "bar", "foo"]);
+        }
+
+        #[test]
+        fn skip_command_name() {
+            assert_eq!(
+                OsProcessContext::new()
+                    .with_argument_skip(0..1)
+                    .command_line_rev()
+                    .into_iter()
+                    .collect::<Vec<_>>(),
+                args().skip(1).rev().collect::<Vec<_>>()
+            );
         }
     }
 }
