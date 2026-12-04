@@ -28,7 +28,39 @@ members = [
   "vm",
   "wasm",
 ]
-exclude = ["cmd/minimal"]
+# The `stak-interpret` command on the default libc backend cannot be built with
+# the other members that enable the `std` features of its dependencies.
+default-members = [
+  "bench",
+  "build",
+  "cmd/compile",
+  "cmd/decode",
+  "cmd/profile",
+  "cmd/repl",
+  "compiler",
+  "configuration",
+  "device",
+  "dynamic",
+  "engine",
+  "examples/*",
+  "file",
+  "inexact",
+  "libc",
+  "lzss",
+  "macro",
+  "macro-util",
+  "module",
+  "native",
+  "process-context",
+  "profiler",
+  "r7rs",
+  "root",
+  "sac",
+  "time",
+  "util",
+  "vm",
+  "wasm",
+]
 
 [workspace.package]
 version = "0.12.35"
@@ -76,6 +108,7 @@ warnings = "deny"
 
 [profile.dev]
 opt-level = 3
+panic = "abort"
 
 [profile.dev.build-override]
 opt-level = 3

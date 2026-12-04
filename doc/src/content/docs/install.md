@@ -32,10 +32,10 @@ The content of the `hello.scm` would look like:
 (write-string "Hello, world!\n")
 ```
 
-To install the interpreter as a smaller executable based on libc on Unix, run the following command in your terminal.
+The interpreter is based on libc by default, which works only on Unix. To install the interpreter based on the Rust standard library instead, for example on Windows, run the following command in your terminal.
 
 ```sh
-cargo install stak --no-default-features --features float,libc
+cargo install stak --no-default-features --features float,std
 ```
 
 ### Development tools
@@ -46,14 +46,14 @@ To install development tools of Stak Scheme, run the following command in your t
 cargo install stak-compile stak-interpret
 ```
 
-The `stak-compile` command is a Scheme-to-bytecode compiler. The `stak-interpret` command is a bytecode interpreter that ingests and runs bytecode files built by the `stak-compile` command.
+The `stak-compile` command is a Scheme-to-bytecode compiler. The `stak-interpret` command is a bytecode interpreter that ingests and runs bytecode files built by the `stak-compile` command. Like the interpreter, the `stak-interpret` command is based on libc by default.
 
 ## Libraries
 
 To install Stak Scheme as a library in your Rust crate, run the following commands in your terminal.
 
 ```sh
-cargo add stak
+cargo add stak --no-default-features --features float,std
 cargo add --build stak-build
 cargo install stak-compile
 ```

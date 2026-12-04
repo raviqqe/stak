@@ -16,6 +16,7 @@ jobs:
       matrix:
         directory:
           - .
+          - cmd/interpret
           - root
         options:
           -
@@ -24,15 +25,22 @@ jobs:
           - --features libc,std
           - --features float62
           - --features async
+        exclude:
+          - directory: cmd/interpret
+            options: --features async
         include:
           - directory: root
-            options: --release --no-default-features --features float,libc
+            options: --release
+          - directory: root
+            options: --no-default-features --features float,std
           - directory: cmd/compile
             options: --release --no-default-features --features float,libc
           - directory: cmd/decode
             options: --release --no-default-features --features libc
           - directory: cmd/interpret
-            options: --release --no-default-features --features float,libc
+            options: --release
+          - directory: cmd/interpret
+            options: --no-default-features --features float,std
           - directory: cmd/repl
             options: --release --no-default-features --features float,libc
           - directory: engine
@@ -129,7 +137,6 @@ jobs:
           - name: stak
           - name: stak
             target_directory: target/libc
-          - name: mstak
     runs-on: ubuntu-latest
     env:
       STAK_TARGET_DIRECTORY: ${{ matrix.interpreter.target_directory }}
@@ -151,10 +158,6 @@ jobs:
           - name: stak-tools
           - name: stak-tools
             target_directory: target/libc
-          - name: mstak
-            tags: ~@float
-          - name: mstak-tools
-            tags: ~@float
         exclude:
           - os: ${{ github.ref == 'refs/heads/main' && 'none' || 'macos-26' }}
     runs-on: ${{ matrix.os }}
@@ -173,23 +176,6 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - uses: $/.github/actions/setup
       - run: tools/self_host_test.sh
-  minimal:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: $/.github/actions/setup
-      - run: cargo build
-        working-directory: cmd/minimal
-      - run: cargo build --release
-        working-directory: cmd/minimal
-      - run: ls -lB target/release
-        working-directory: cmd/minimal
-      - run: cargo fmt --check
-        working-directory: cmd/minimal
-      - run: cargo clippy
-        working-directory: cmd/minimal
-      - run: cargo test
-        working-directory: cmd/minimal
   no_std:
     strategy:
       fail-fast: false
@@ -273,7 +259,6 @@ jobs:
       - extra_integration_test
       - self_host_test
       - wasm
-      - minimal
       - no_std
       - decode
       - r7rs_compatible_compiler

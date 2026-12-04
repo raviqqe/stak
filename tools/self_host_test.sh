@@ -21,7 +21,7 @@ compile() (
 cd $(dirname $0)/..
 
 mkdir -p $directory
-cargo build --profile $profile
+cargo build --profile $profile -p stak-interpret
 
 for stage in $(seq 0 $(expr $stage_count - 1)); do
   cat prelude.scm compile.scm | compile $stage >$directory/stage$(expr $stage + 1).bc

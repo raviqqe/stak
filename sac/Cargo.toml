@@ -30,7 +30,7 @@ stak-time = { path = "../time", version = "0.12.35" }
 stak-vm = { path = "../vm", version = "0.12.35" }
 
 [dev-dependencies]
-stak = { path = "../root" }
+stak = { path = "../root", features = ["std"] }
 
 [features]
 float = ["stak-vm/float"]

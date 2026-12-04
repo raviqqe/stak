@@ -3,7 +3,7 @@ builds:
   - &rust
     binary: stak
     builder: rust
-    flags: --release -p=stak
+    flags: --release -p=stak --no-default-features --features=float,std
     id: stak
   - <<: *rust
     binary: stak-compile
@@ -11,7 +11,7 @@ builds:
     id: stak-compile
   - <<: *rust
     binary: stak-interpret
-    flags: --release -p=stak-interpret
+    flags: --release -p=stak-interpret --no-default-features --features=float,std
     id: stak-interpret
   - <<: *rust
     binary: stak-repl

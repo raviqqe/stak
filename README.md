@@ -29,16 +29,10 @@ cargo install stak
 cargo install stak-repl
 ```
 
-To install the interpreter as a smaller executable based on libc on Unix, run:
+The interpreter is based on libc by default, which works only on Unix. To install the interpreter based on the Rust standard library instead, for example on Windows, run:
 
 ```sh
-cargo install stak --no-default-features --features float,libc
-```
-
-To install [the minimal interpreter](https://crates.io/crates/mstak), run:
-
-```sh
-cargo install mstak
+cargo install stak --no-default-features --features float,std
 ```
 
 ### Libraries
@@ -46,7 +40,7 @@ cargo install mstak
 To install Stak Scheme as a library in your Rust project, run:
 
 ```sh
-cargo add stak
+cargo add stak --no-default-features --features float,std
 cargo add --build stak-build
 cargo install stak-compile
 ```

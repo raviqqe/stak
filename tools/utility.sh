@@ -47,9 +47,6 @@ build_tr7() (
 )
 
 build_binary() (
-  cd $1
-  shift 1
-
   cargo build --release
   cargo build --release "$@"
 )
@@ -82,15 +79,14 @@ prepare_bench() (
 
   case $feature in
   i63)
-    build_options='--no-default-features --features std'
+    build_options='--no-default-features --features libc'
     ;;
   f62)
-    build_options='--no-default-features --features std,float62'
+    build_options='--no-default-features --features libc,float62'
     ;;
   esac
 
-  build_binary . -p stak -p stak-interpret $build_options
-  build_binary cmd/minimal -p mstak -p mstak-interpret
+  build_binary -p stak -p stak-interpret $build_options
 
   export PATH=$PWD/target/release:$PATH
 
@@ -103,9 +99,6 @@ prepare_bench() (
 )
 
 prepare_integration_test() (
-  cargo build --profile release_test "$@"
+  cargo build --profile release_test --workspace --features stak/std,stak-interpret/std "$@"
   cargo build --profile release_test --target-dir target/libc -p stak -p stak-compile -p stak-interpret -p stak-repl --no-default-features --features float,libc
-
-  cd cmd/minimal
-  cargo build --release
 )

@@ -28,7 +28,7 @@ cd $(dirname $0)/..
 
 prepare_bench $feature
 
-export PATH=$PWD/target/release:$PWD/cmd/minimal/target/release:$PATH
+export PATH=$PWD/target/release:$PATH
 
 output_directory=$PWD/tmp/bench/time
 mkdir -p $output_directory
@@ -38,7 +38,7 @@ cd bench/src
 for file in $(ls */main.scm | sort | grep $filter); do
   base=${file%.scm}
 
-  scripts="stak $file,mstak $file,stak-interpret $base.bc,mstak-interpret $base.bc,chibi-scheme $file,gosh $file,guile $file"
+  scripts="stak $file,stak-interpret $base.bc,chibi-scheme $file,gosh $file,guile $file"
 
   if [ $(dirname $base) != eval ]; then
     scripts="$scripts,gsi $file"

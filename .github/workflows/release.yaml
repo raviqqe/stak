@@ -70,10 +70,6 @@ jobs:
           - binary: stak-interpret
           - binary: stak-profile
           - binary: stak-repl
-          - binary: mstak
-            directory: cmd/minimal
-          - binary: mstak-interpret
-            directory: cmd/minimal
     permissions:
       contents: read
       packages: write
@@ -110,7 +106,6 @@ jobs:
         with:
           build-args: |
             BINARY=${{ matrix.image.binary }}
-            DIRECTORY=${{ matrix.image.directory || '.' }}
           platforms: |
             linux/amd64
             ${{ github.ref == 'refs/heads/main' && 'linux/arm64/v8' || '' }}

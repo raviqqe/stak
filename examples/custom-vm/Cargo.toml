@@ -5,7 +5,7 @@ edition.workspace = true
 publish = false
 
 [dependencies]
-stak = { path = "../../root", version = "0.12.35" }
+stak = { path = "../../root", version = "0.12.35", features = ["std"] }
 
 [build-dependencies]
 stak-build = { path = "../../build", version = "0.12.35" }

@@ -34,7 +34,7 @@ stak-time = { path = "../../time", version = "0.12.35" }
 stak-vm = { path = "../../vm", version = "0.12.35" }
 
 [features]
-default = ["float", "std"]
+default = ["float", "libc"]
 cli = []
 float = ["stak-vm/float"]
 float62 = ["stak-vm/float62"]
