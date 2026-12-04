@@ -447,17 +447,14 @@ Feature: Exception
         (let loop ((xs '()))
           (loop (cons xs xs)))
         """
-      When I run the following script:
-        """sh
-        stak main.scm 2>&1
-        """
+      When I run `stak main.scm`
       Then the exit status should be 1
       And the stdout should contain exactly:
         """
         foo
-        Error: out of memory
         bar
         """
+      And the stderr should contain "Error: out of memory"
 
     Scenario: Run out of memory with buffered output for bytecode
       Given a file named "main.scm" with:
@@ -473,14 +470,11 @@ Feature: Exception
         """sh
         cat prelude.scm main.scm | stak-compile > main.bc
         """
-      When I run the following script:
-        """sh
-        stak-interpret main.bc 2>&1
-        """
+      When I run `stak-interpret main.bc`
       Then the exit status should be 1
       And the stdout should contain exactly:
         """
         foo
-        Error: out of memory
         bar
         """
+      And the stderr should contain "Error: out of memory"
