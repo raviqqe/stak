@@ -7,7 +7,10 @@ export const highlightScheme = (text: string): string =>
   highlight(
     text,
     scheme,
-    document.querySelector("html")?.getAttribute("data-theme") === "dark"
+    (document.querySelector("html")?.getAttribute("data-theme") ??
+      (window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light")) === "dark"
       ? githubDark
       : githubLight,
   ).outerHTML;
