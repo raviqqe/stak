@@ -437,7 +437,7 @@ Feature: Exception
       And the stdout should contain exactly "A"
       And the stderr should contain "Error: out of memory"
 
-    Scenario: Run out of memory with buffered output for bytecode
+    Scenario: Run out of memory for bytecode
       Given a file named "main.scm" with:
         """scheme
         (import (scheme base))
