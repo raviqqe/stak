@@ -137,6 +137,8 @@ jobs:
           - name: stak
           - name: stak
             target_directory: target/libc
+          - name: stak
+            target_directory: target/i63
     runs-on: ubuntu-latest
     env:
       STAK_TARGET_DIRECTORY: ${{ matrix.interpreter.target_directory }}
@@ -155,6 +157,9 @@ jobs:
           - name: stak
           - name: stak
             target_directory: target/libc
+          - name: stak
+            target_directory: target/i63
+            tags: ~@float
           - name: stak-tools
           - name: stak-tools
             target_directory: target/libc
