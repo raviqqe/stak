@@ -3,7 +3,11 @@ resolver = "3"
 members = [
   "bench",
   "build",
-  "cmd/*",
+  "cmd/compile",
+  "cmd/decode",
+  "cmd/interpret",
+  "cmd/profile",
+  "cmd/repl",
   "compiler",
   "configuration",
   "device",
@@ -28,7 +32,6 @@ members = [
   "vm",
   "wasm",
 ]
-exclude = ["cmd/minimal"]
 
 [workspace.package]
 version = "0.12.36"
