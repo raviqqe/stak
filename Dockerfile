@@ -7,7 +7,7 @@ ARG BINARY=stak
 
 ADD . /src
 WORKDIR /src
-RUN cargo build --locked --release --bin $BINARY --target $(uname -m)-unknown-linux-musl
+RUN cargo build --locked --release -p $BINARY --target $(uname -m)-unknown-linux-musl
 RUN cp target/*-unknown-linux-musl/release/$BINARY /app
 
 FROM scratch
