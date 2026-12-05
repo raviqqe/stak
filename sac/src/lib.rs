@@ -5,6 +5,8 @@
 
 #[cfg(any(feature = "libc", feature = "std"))]
 extern crate alloc;
+#[cfg(test)]
+extern crate std;
 
 mod options;
 mod run;
@@ -182,4 +184,14 @@ cfg_select! {
         }
     }
     _ => {}
+}
+
+#[cfg(test)]
+mod tests {
+    use std::panic::catch_unwind;
+
+    #[test]
+    fn catch_panic() {
+        assert!(catch_unwind(|| panic!()).is_err());
+    }
 }
