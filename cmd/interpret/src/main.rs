@@ -11,6 +11,8 @@
 
 #[cfg(not(feature = "std"))]
 extern crate alloc;
+#[cfg(all(not(feature = "std"), test))]
+extern crate std;
 
 mod options;
 
@@ -28,5 +30,15 @@ cfg_select! {
         mod libc;
 
         use libc::main;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::panic::catch_unwind;
+
+    #[test]
+    fn catch_panic() {
+        assert!(catch_unwind(|| panic!()).is_err());
     }
 }
