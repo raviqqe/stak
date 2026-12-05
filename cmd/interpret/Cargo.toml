@@ -16,14 +16,6 @@ required-features = ["cli"]
 [dependencies]
 dlmalloc = { version = "0.2.14", features = ["global"], optional = true }
 main_error = { version = "0.1.2", optional = true }
-origin = {
-  version = "0.26.2",
-  default-features = false,
-  features = [
-    "libc",
-  ],
-  optional = true
-}
 stak-configuration = { path = "../../configuration", version = "0.12.36" }
 stak-device = { path = "../../device", version = "0.12.36" }
 stak-file = { path = "../../file", version = "0.12.36" }
@@ -42,7 +34,6 @@ gc_always = ["stak-vm/gc_always"]
 libc = [
   "cli",
   "dep:dlmalloc",
-  "dep:origin",
   "dep:stak-libc",
   "stak-device/libc",
   "stak-file/libc",
