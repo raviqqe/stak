@@ -149,12 +149,12 @@ jobs:
           - name: stak
           - name: stak
             target_directory: target/libc
-          - name: stak-tools
-          - name: stak-tools
-            target_directory: target/libc
           - name: stak
             target_directory: target/i63
             tags: ~@float
+          - name: stak-tools
+          - name: stak-tools
+            target_directory: target/libc
         exclude:
           - os: ${{ github.ref == 'refs/heads/main' && 'none' || 'macos-26' }}
     runs-on: ${{ matrix.os }}
