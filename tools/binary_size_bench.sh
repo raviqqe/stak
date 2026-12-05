@@ -50,9 +50,7 @@ build_stak() (
   )
 
   build_std() (
-    # TODO Remove the `--no-default-features` option when the `origin` crate is
-    # removed. It breaks unwinding and backtraces with both features enabled.
-    cargo build --release --target-dir target/std -p $1 --no-default-features --features float,std $options
+    cargo build --release --target-dir target/std -p $1 --features std $options
     cp target/std/$target/release/$1 tmp/$1-std
   )
 
