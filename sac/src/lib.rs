@@ -5,6 +5,8 @@
 
 #[cfg(any(feature = "libc", feature = "std"))]
 extern crate alloc;
+#[cfg(test)]
+extern crate std;
 
 mod options;
 mod run;
@@ -20,10 +22,10 @@ pub mod __private {
     pub use dlmalloc;
     #[cfg(feature = "std")]
     pub use main_error;
-    #[cfg(feature = "libc")]
-    pub use origin;
     pub use stak_configuration;
     pub use stak_device;
+    #[cfg(feature = "libc")]
+    pub use stak_libc;
     pub use stak_macro;
     pub use stak_r7rs;
 }
@@ -116,9 +118,9 @@ cfg_select! {
                 use $crate::__private::{
                     Options,
                     dlmalloc::GlobalDlmalloc,
-                    origin::program::exit,
                     run_libc,
                     stak_device::libc::{Stderr, Stdout},
+                    stak_libc::exit,
                     stak_macro::include_r7rs,
                     stak_r7rs::SmallError,
                 };
@@ -182,4 +184,14 @@ cfg_select! {
         }
     }
     _ => {}
+}
+
+#[cfg(test)]
+mod tests {
+    use std::panic::catch_unwind;
+
+    #[test]
+    fn catch_panic() {
+        assert!(catch_unwind(|| panic!()).is_err());
+    }
 }

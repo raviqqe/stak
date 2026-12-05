@@ -2,6 +2,8 @@
 
 #![no_std]
 
+mod exit;
 mod mmap;
 
+pub use exit::exit;
 pub use mmap::Mmap;
