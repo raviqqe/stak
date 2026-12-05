@@ -1,10 +1,6 @@
-use super::{Read, Write, error::LibcError};
+use super::{Write, error::LibcError};
 use core::fmt;
-use rustix::{
-    fd::BorrowedFd,
-    io,
-    stdio::{stderr, stdin, stdout},
-};
+use rustix::{fd::BorrowedFd, io};
 
 macro_rules! fd {
     ($fd:ident) => {
@@ -16,84 +12,9 @@ macro_rules! fd {
     };
 }
 
-/// A stdin.
-#[derive(Debug, Default)]
-pub struct Stdin {}
+pub(super) use fd;
 
-impl Stdin {
-    /// Creates a stdin.
-    pub const fn new() -> Self {
-        Self {}
-    }
-}
-
-impl Read for Stdin {
-    type Error = LibcError;
-
-    fn read(&mut self) -> Result<Option<u8>, Self::Error> {
-        let mut bytes = [0];
-
-        Ok(
-            if io::read(fd!(stdin), &mut bytes).map_err(|_| LibcError::Stdin)? == 1 {
-                Some(bytes[0])
-            } else {
-                None
-            },
-        )
-    }
-}
-
-/// A stdout.
-#[derive(Debug, Default)]
-pub struct Stdout {}
-
-impl Stdout {
-    /// Creates a stdout.
-    pub const fn new() -> Self {
-        Self {}
-    }
-}
-
-impl Write for Stdout {
-    type Error = LibcError;
-
-    fn write(&mut self, byte: u8) -> Result<(), Self::Error> {
-        write(fd!(stdout), byte, LibcError::Stdout)
-    }
-}
-
-impl fmt::Write for Stdout {
-    fn write_str(&mut self, string: &str) -> fmt::Result {
-        write_string(self, string)
-    }
-}
-
-/// A stderr.
-#[derive(Debug, Default)]
-pub struct Stderr {}
-
-impl Stderr {
-    /// Creates a stderr.
-    pub const fn new() -> Self {
-        Self {}
-    }
-}
-
-impl Write for Stderr {
-    type Error = LibcError;
-
-    fn write(&mut self, byte: u8) -> Result<(), Self::Error> {
-        write(fd!(stderr), byte, LibcError::Stderr)
-    }
-}
-
-impl fmt::Write for Stderr {
-    fn write_str(&mut self, string: &str) -> fmt::Result {
-        write_string(self, string)
-    }
-}
-
-fn write(fd: BorrowedFd, byte: u8, error: LibcError) -> Result<(), LibcError> {
+pub(super) fn write(fd: BorrowedFd, byte: u8, error: LibcError) -> Result<(), LibcError> {
     if io::write(fd, &[byte]).map_err(|_| error)? == 1 {
         Ok(())
     } else {
@@ -102,7 +23,7 @@ fn write(fd: BorrowedFd, byte: u8, error: LibcError) -> Result<(), LibcError> {
 }
 
 // TODO Implement `core::io::Write` instead when it is stabilized.
-fn write_string(writer: &mut impl Write, string: &str) -> fmt::Result {
+pub(super) fn write_string(writer: &mut impl Write, string: &str) -> fmt::Result {
     string
         .bytes()
         .try_for_each(|byte| writer.write(byte))
@@ -113,27 +34,6 @@ fn write_string(writer: &mut impl Write, string: &str) -> fmt::Result {
 mod tests {
     use super::*;
     use crate::libc::BufferMut;
-    use core::fmt::Write as _;
-
-    #[test]
-    fn write_to_stdout() {
-        Stdout::new().write(42).unwrap();
-    }
-
-    #[test]
-    fn write_to_stderr() {
-        Stderr::new().write(42).unwrap();
-    }
-
-    #[test]
-    fn write_string_to_stdout() {
-        write!(Stdout::new(), "foo").unwrap();
-    }
-
-    #[test]
-    fn write_string_to_stderr() {
-        write!(Stderr::new(), "foo").unwrap();
-    }
 
     #[test]
     fn write_string_to_buffer() {
