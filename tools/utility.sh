@@ -95,7 +95,11 @@ prepare_bench() (
 )
 
 prepare_integration_test() (
+  build_libc() (
+    cargo build --profile release_test --target-dir target/$1 -p stak -p stak-compile -p stak-interpret -p stak-repl --no-default-features --features $2
+  )
+
   cargo build --profile release_test "$@"
-  cargo build --profile release_test --target-dir target/libc -p stak -p stak-compile -p stak-interpret -p stak-repl --no-default-features --features float,libc
-  cargo build --profile release_test --target-dir target/i63 -p stak -p stak-compile -p stak-interpret -p stak-repl --no-default-features --features libc
+  build_libc libc float,libc
+  build_libc i63 libc
 )
