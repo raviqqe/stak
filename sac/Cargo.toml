@@ -20,14 +20,14 @@ origin = {
   ],
   optional = true
 }
-stak-configuration = { path = "../configuration", version = "0.12.35" }
-stak-device = { path = "../device", version = "0.12.35" }
-stak-file = { path = "../file", version = "0.12.35" }
-stak-macro = { path = "../macro", version = "0.12.35" }
-stak-process-context = { path = "../process-context", version = "0.12.35" }
-stak-r7rs = { path = "../r7rs", version = "0.12.35" }
-stak-time = { path = "../time", version = "0.12.35" }
-stak-vm = { path = "../vm", version = "0.12.35" }
+stak-configuration = { path = "../configuration", version = "0.12.36" }
+stak-device = { path = "../device", version = "0.12.36" }
+stak-file = { path = "../file", version = "0.12.36" }
+stak-macro = { path = "../macro", version = "0.12.36" }
+stak-process-context = { path = "../process-context", version = "0.12.36" }
+stak-r7rs = { path = "../r7rs", version = "0.12.36" }
+stak-time = { path = "../time", version = "0.12.36" }
+stak-vm = { path = "../vm", version = "0.12.36" }
 
 [dev-dependencies]
 stak = { path = "../root", features = ["std"] }

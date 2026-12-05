@@ -67,7 +67,7 @@ default-members = [
 ]
 
 [workspace.package]
-version = "0.12.35"
+version = "0.12.36"
 edition = "2024"
 readme = "README.md"
 repository = "https://github.com/raviqqe/stak"
