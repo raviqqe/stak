@@ -35,12 +35,6 @@ To install the interpreter as a smaller executable based on libc on Unix, run:
 cargo install stak --no-default-features --features float,libc
 ```
 
-To install [the minimal interpreter](https://crates.io/crates/mstak), run:
-
-```sh
-cargo install mstak
-```
-
 ### Libraries
 
 To install Stak Scheme as a library in your Rust project, run:

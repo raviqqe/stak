@@ -129,7 +129,8 @@ jobs:
           - name: stak
           - name: stak
             target_directory: target/libc
-          - name: mstak
+          - name: stak
+            target_directory: target/i63
     runs-on: ubuntu-latest
     env:
       STAK_TARGET_DIRECTORY: ${{ matrix.interpreter.target_directory }}
@@ -148,13 +149,12 @@ jobs:
           - name: stak
           - name: stak
             target_directory: target/libc
+          - name: stak
+            target_directory: target/i63
+            tags: ~@float
           - name: stak-tools
           - name: stak-tools
             target_directory: target/libc
-          - name: mstak
-            tags: ~@float
-          - name: mstak-tools
-            tags: ~@float
         exclude:
           - os: ${{ github.ref == 'refs/heads/main' && 'none' || 'macos-26' }}
     runs-on: ${{ matrix.os }}
@@ -173,23 +173,6 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - uses: $/.github/actions/setup
       - run: tools/self_host_test.sh
-  minimal:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: $/.github/actions/setup
-      - run: cargo build
-        working-directory: cmd/minimal
-      - run: cargo build --release
-        working-directory: cmd/minimal
-      - run: ls -lB target/release
-        working-directory: cmd/minimal
-      - run: cargo fmt --check
-        working-directory: cmd/minimal
-      - run: cargo clippy
-        working-directory: cmd/minimal
-      - run: cargo test
-        working-directory: cmd/minimal
   no_std:
     strategy:
       fail-fast: false
@@ -273,7 +256,6 @@ jobs:
       - extra_integration_test
       - self_host_test
       - wasm
-      - minimal
       - no_std
       - decode
       - r7rs_compatible_compiler
