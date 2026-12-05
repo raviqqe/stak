@@ -46,14 +46,6 @@ build_tr7() (
   cp tmp/tr7/tr7i target/release
 )
 
-build_binary() (
-  cd $1
-  shift 1
-
-  cargo build --release
-  cargo build --release "$@"
-)
-
 log_version() (
   if which $1 >/dev/null; then
     log "$@"
@@ -89,8 +81,8 @@ prepare_bench() (
     ;;
   esac
 
-  build_binary . -p stak -p stak-interpret $build_options
-  build_binary cmd/minimal -p mstak -p mstak-interpret
+  cargo build --release -p stak-compile
+  cargo build --release -p stak -p stak-interpret $build_options
 
   export PATH=$PWD/target/release:$PATH
 
@@ -103,9 +95,11 @@ prepare_bench() (
 )
 
 prepare_integration_test() (
-  cargo build --profile release_test "$@"
-  cargo build --profile release_test --target-dir target/libc -p stak -p stak-compile -p stak-interpret -p stak-repl --no-default-features --features float,libc
+  build_libc() (
+    cargo build --profile release_test --target-dir target/$1 -p stak -p stak-compile -p stak-interpret -p stak-repl --no-default-features --features $2
+  )
 
-  cd cmd/minimal
-  cargo build --release
+  cargo build --profile release_test "$@"
+  build_libc libc float,libc
+  build_libc i63 libc
 )

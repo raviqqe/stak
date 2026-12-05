@@ -1,9 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: cargo
-    directories:
-      - /
-      - /cmd/minimal
+    directory: /
     schedule:
       interval: daily
       time: "08:00"

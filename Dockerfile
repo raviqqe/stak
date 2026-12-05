@@ -4,14 +4,10 @@ RUN apk update && apk add build-base
 RUN cargo install --locked stak
 
 ARG BINARY=stak
-ARG DIRECTORY=.
 
 ADD . /src
-WORKDIR /src/$DIRECTORY
-# TODO Enable the `--lock` option always.
-# The current implementation of Dependabot cannot update internal dependencies
-# in different workspaces automatically.
-RUN cargo build $([ $DIRECTORY = . ] && echo --locked) --release --bin $BINARY --target $(uname -m)-unknown-linux-musl
+WORKDIR /src
+RUN cargo build --locked --release -p $BINARY --target $(uname -m)-unknown-linux-musl
 RUN cp target/*-unknown-linux-musl/release/$BINARY /app
 
 FROM scratch

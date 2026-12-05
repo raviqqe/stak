@@ -70,10 +70,6 @@ jobs:
           - binary: stak-interpret
           - binary: stak-profile
           - binary: stak-repl
-          - binary: mstak
-            directory: cmd/minimal
-          - binary: mstak-interpret
-            directory: cmd/minimal
     permissions:
       contents: read
       packages: write
@@ -108,9 +104,7 @@ jobs:
             type=raw,value=latest
       - uses: docker/build-push-action@v7.4.0
         with:
-          build-args: |
-            BINARY=${{ matrix.image.binary }}
-            DIRECTORY=${{ matrix.image.directory || '.' }}
+          build-args: BINARY=${{ matrix.image.binary }}
           platforms: |
             linux/amd64
             ${{ github.ref == 'refs/heads/main' && 'linux/arm64/v8' || '' }}
