@@ -81,7 +81,7 @@ prepare_bench() (
     ;;
   esac
 
-  cargo build --release
+  cargo build --release -p stak-compile
   cargo build --release -p stak -p stak-interpret $build_options
 
   export PATH=$PWD/target/release:$PATH
