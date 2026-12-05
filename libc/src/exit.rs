@@ -6,7 +6,6 @@ pub fn exit(status: c_int) -> ! {
         fn exit(status: c_int) -> !;
     }
 
-    // SAFETY: Stak Scheme never calls this function concurrently or in exit
-    // handlers.
+    // SAFETY: This function is never called concurrently or in exit handlers.
     unsafe { exit(status) }
 }
