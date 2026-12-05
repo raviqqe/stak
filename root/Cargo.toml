@@ -37,8 +37,8 @@ alloc = ["dep:stak-dynamic", "dep:stak-engine"]
 async = [
   "stak-build/async",
   "stak-device/async",
-  "stak-dynamic/async",
-  "stak-engine/async",
+  "stak-dynamic?/async",
+  "stak-engine?/async",
   "stak-file/async",
   "stak-process-context/async",
   "stak-r7rs/async",
