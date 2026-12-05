@@ -27,6 +27,8 @@ jobs:
         include:
           - directory: root
             options: --release --no-default-features --features float,libc
+          - directory: root
+            options: --no-default-features --features async
           - directory: cmd/compile
             options: --release --no-default-features --features float,libc
           - directory: cmd/decode
@@ -37,8 +39,6 @@ jobs:
             options: --release --no-default-features --features float,libc
           - directory: engine
             options: --features libc
-          - directory: root
-            options: --no-default-features --features async
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
