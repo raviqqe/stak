@@ -2,10 +2,13 @@ use super::{
     Write,
     error::LibcError,
     line_writer::LineWriter,
-    stdio::{fd, write, write_string},
+    utility::{fd, implement_format_write, implement_write},
 };
 use core::fmt;
-use rustix::stdio::stdout;
+use rustix::{
+    io::{retry_on_intr, write},
+    stdio::stdout,
+};
 
 const STDOUT_BUFFER_SIZE: usize = 1 << 10;
 
@@ -34,11 +37,7 @@ impl Write for Stdout {
     }
 }
 
-impl fmt::Write for Stdout {
-    fn write_str(&mut self, string: &str) -> fmt::Result {
-        write_string(self, string)
-    }
-}
+implement_format_write!(Stdout);
 
 impl Default for Stdout {
     fn default() -> Self {
@@ -49,13 +48,7 @@ impl Default for Stdout {
 #[derive(Debug)]
 struct RawStdout {}
 
-impl Write for RawStdout {
-    type Error = LibcError;
-
-    fn write(&mut self, bytes: &[u8]) -> Result<usize, Self::Error> {
-        write(fd!(stdout), bytes, LibcError::Stdout)
-    }
-}
+implement_write!(RawStdout, stdout, Stdout);
 
 #[cfg(test)]
 mod tests {
