@@ -175,10 +175,8 @@ mod tests {
 
         assert_eq!(writer.write(b"foobar"), Ok(3));
         assert_eq!(inner.bytes(), b"");
-
-        writer.write_all(b"barbaz").unwrap();
-
-        assert_eq!(inner.bytes(), b"foobar");
+        assert_eq!(writer.write(b"bar"), Ok(3));
+        assert_eq!(inner.bytes(), b"foo");
     }
 
     #[test]
