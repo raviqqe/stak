@@ -79,12 +79,13 @@ cfg_select! {
                     let options = Options::parse(args())?;
 
                     if options.version() {
-                        writeln!(
-                            stdout(),
-                            "{} {}",
+                        // Formatting the name at runtime costs more code.
+                        for string in [
                             option_env!("CARGO_BIN_NAME").unwrap_or(env!("CARGO_PKG_NAME")),
-                            env!("CARGO_PKG_VERSION")
-                        )?;
+                            concat!(" ", env!("CARGO_PKG_VERSION"), "\n"),
+                        ] {
+                            stdout().write_all(string.as_bytes())?;
+                        }
 
                         return Ok(ExitCode::SUCCESS);
                     }
@@ -148,12 +149,13 @@ cfg_select! {
                     });
 
                     if options.version() {
-                        let _ = writeln!(
-                            Stdout::new(),
-                            "{} {}",
+                        // Formatting the name at runtime costs more code.
+                        for string in [
                             option_env!("CARGO_BIN_NAME").unwrap_or(env!("CARGO_PKG_NAME")),
-                            env!("CARGO_PKG_VERSION")
-                        );
+                            concat!(" ", env!("CARGO_PKG_VERSION"), "\n"),
+                        ] {
+                            let _ = Stdout::new().write_str(string);
+                        }
 
                         exit(0);
                     }
