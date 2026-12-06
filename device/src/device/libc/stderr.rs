@@ -1,10 +1,10 @@
 use super::{
     Write,
     error::LibcError,
-    stdio::{fd, write_string},
+    stdio::{fd, write, write_string},
 };
 use core::fmt;
-use rustix::{io::write, stdio::stderr};
+use rustix::stdio::stderr;
 
 /// A stderr.
 #[derive(Debug, Default)]
@@ -21,7 +21,7 @@ impl Write for Stderr {
     type Error = LibcError;
 
     fn write(&mut self, bytes: &[u8]) -> Result<usize, Self::Error> {
-        write(fd!(stderr), bytes).map_err(|_| LibcError::Stderr)
+        write(fd!(stderr), bytes, LibcError::Stderr)
     }
 }
 

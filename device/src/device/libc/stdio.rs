@@ -1,5 +1,6 @@
-use super::{Write, write::write_all};
+use super::{Write, error::LibcError};
 use core::fmt;
+use rustix::{fd::BorrowedFd, io};
 
 macro_rules! fd {
     ($fd:ident) => {
@@ -13,9 +14,16 @@ macro_rules! fd {
 
 pub(super) use fd;
 
+pub(super) fn write(fd: BorrowedFd, bytes: &[u8], error: LibcError) -> Result<usize, LibcError> {
+    io::write(fd, bytes)
+        .ok()
+        .filter(|&count| count > 0 || bytes.is_empty())
+        .ok_or(error)
+}
+
 // TODO Implement `core::io::Write` instead when it is stabilized.
 pub(super) fn write_string(writer: &mut impl Write, string: &str) -> fmt::Result {
-    write_all(writer, string.as_bytes(), fmt::Error)
+    writer.write_all(string.as_bytes()).map_err(|_| fmt::Error)
 }
 
 #[cfg(test)]

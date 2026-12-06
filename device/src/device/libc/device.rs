@@ -1,4 +1,4 @@
-use super::{Read, Write, error::LibcError, write::write_all};
+use super::{Read, Write, error::LibcError};
 use crate::Device;
 use winter_maybe_async::maybe_async;
 
@@ -54,12 +54,16 @@ impl<I: Read, O: Write, E: Write> Device for ReadWriteDevice<I, O, E> {
 
     #[maybe_async]
     fn write(&mut self, byte: u8) -> Result<(), Self::Error> {
-        write_all(&mut self.stdout, &[byte], LibcError::Stdout)
+        self.stdout
+            .write_all(&[byte])
+            .map_err(|_| LibcError::Stdout)
     }
 
     #[maybe_async]
     fn write_error(&mut self, byte: u8) -> Result<(), Self::Error> {
-        write_all(&mut self.stderr, &[byte], LibcError::Stderr)
+        self.stderr
+            .write_all(&[byte])
+            .map_err(|_| LibcError::Stderr)
     }
 }
 
