@@ -1,4 +1,4 @@
-import init, { interpret } from "@raviqqe/stak";
+import init, { interpret } from "@raviqqe/stak/interpret";
 import { handleWorkerMessage } from "../handle-worker-message";
 
 handleWorkerMessage(

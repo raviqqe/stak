@@ -1,4 +1,4 @@
-import init, { repl } from "@raviqqe/stak";
+import init, { repl } from "@raviqqe/stak/repl";
 
 const input = new ReadableStream<number>({
   start: (controller) =>
