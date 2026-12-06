@@ -1,7 +1,7 @@
 use super::{
     Write,
     error::LibcError,
-    utility::{fd, implement_write},
+    utility::{fd, impl_write},
 };
 use core::fmt;
 use rustix::{io::write, stdio::stderr};
@@ -17,7 +17,7 @@ impl Stderr {
     }
 }
 
-implement_write!(Stderr, stderr);
+impl_write!(Stderr, stderr);
 
 #[cfg(test)]
 mod tests {

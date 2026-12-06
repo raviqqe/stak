@@ -10,7 +10,7 @@ macro_rules! fd {
 
 pub(super) use fd;
 
-macro_rules! implement_write {
+macro_rules! impl_write {
     ($type:ident, $fd:ident) => {
         impl Write for $type {
             type Error = LibcError;
@@ -32,4 +32,4 @@ macro_rules! implement_write {
     };
 }
 
-pub(super) use implement_write;
+pub(super) use impl_write;
