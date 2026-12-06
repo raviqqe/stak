@@ -11,5 +11,5 @@
   composes: textArea from "../../system.module.css";
   min-height: 8rem;
   flex: 1;
-  white-space: pre;
+  margin: 0;
 }
