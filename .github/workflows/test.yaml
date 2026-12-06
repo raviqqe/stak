@@ -206,6 +206,8 @@ jobs:
       - uses: $/.github/actions/setup-node
       - run: tools/wasm_build.sh
       - run: tools/wasm_test.sh
+      # Test the license file in the package.
+      - run: tar -tzf wasm/pkg/*.tgz | grep -x package/LICENSE
       # Test no changes in the lock file and ignored artifacts.
       - run: git diff --exit-code
   decode:

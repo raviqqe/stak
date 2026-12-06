@@ -23,5 +23,6 @@ jq '
   ) + {"./*": "./*"}
 ' pkg/package.json package.template.json --args $features >tmp/package.json
 mv tmp/package.json pkg
+cp ../LICENSE pkg
 
 wasm-pack pack
