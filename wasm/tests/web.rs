@@ -18,30 +18,6 @@ mod compile {
     }
 }
 
-#[cfg(feature = "interpret")]
-mod interpret {
-    use stak_configuration::DEFAULT_HEAP_SIZE;
-    use stak_macro::compile_r7rs;
-    use stak_wasm::interpret;
-    use wasm_bindgen_test::wasm_bindgen_test;
-
-    #[wasm_bindgen_test]
-    fn run_bytecode() {
-        const BYTECODE: &[u8] = compile_r7rs!(
-            r#"
-                (import (scheme write))
-
-                (display "Hello, world!")
-            "#
-        );
-
-        assert_eq!(
-            interpret(BYTECODE, &[], DEFAULT_HEAP_SIZE).unwrap(),
-            b"Hello, world!"
-        );
-    }
-}
-
 #[cfg(feature = "run")]
 mod run {
     use stak_configuration::DEFAULT_HEAP_SIZE;
@@ -72,6 +48,30 @@ mod run {
 
         assert!(
             format!("{:?}", run(SCRIPT, &[], DEFAULT_HEAP_SIZE).unwrap_err()).contains("Oh, no!")
+        );
+    }
+}
+
+#[cfg(feature = "run_vm")]
+mod run_vm {
+    use stak_configuration::DEFAULT_HEAP_SIZE;
+    use stak_macro::compile_r7rs;
+    use stak_wasm::run_vm;
+    use wasm_bindgen_test::wasm_bindgen_test;
+
+    #[wasm_bindgen_test]
+    fn run_bytecode() {
+        const BYTECODE: &[u8] = compile_r7rs!(
+            r#"
+                (import (scheme write))
+
+                (display "Hello, world!")
+            "#
+        );
+
+        assert_eq!(
+            run_vm(BYTECODE, &[], DEFAULT_HEAP_SIZE).unwrap(),
+            b"Hello, world!"
         );
     }
 }

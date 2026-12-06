@@ -2,7 +2,7 @@
 
 set -e
 
-features='compile interpret repl run'
+features='compile repl run run_vm'
 
 cargo install --locked wasm-pack
 
