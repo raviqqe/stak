@@ -15,7 +15,7 @@ impl Stdin {
 impl Read for Stdin {
     type Error = LibcError;
 
-    fn read(&mut self, buffer: &mut [u8]) -> Result<usize, Self::Error> {
-        io::read(fd!(stdin), buffer).map_err(|_| LibcError::Stdin)
+    fn read(&mut self, bytes: &mut [u8]) -> Result<usize, Self::Error> {
+        io::read(fd!(stdin), bytes).map_err(|_| LibcError::Stdin)
     }
 }

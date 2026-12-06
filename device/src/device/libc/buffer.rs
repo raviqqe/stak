@@ -36,8 +36,8 @@ impl<'a> Buffer<'a> {
 impl Read for Buffer<'_> {
     type Error = !;
 
-    fn read(&mut self, buffer: &mut [u8]) -> Result<usize, Self::Error> {
-        Ok(buffer
+    fn read(&mut self, bytes: &mut [u8]) -> Result<usize, Self::Error> {
+        Ok(bytes
             .iter_mut()
             .map_while(|target| self.read_raw().map(|byte| *target = byte))
             .count())

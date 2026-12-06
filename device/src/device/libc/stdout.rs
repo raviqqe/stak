@@ -20,8 +20,8 @@ impl Stdout {
 impl Write for Stdout {
     type Error = LibcError;
 
-    fn write(&mut self, buffer: &[u8]) -> Result<usize, Self::Error> {
-        io::write(fd!(stdout), buffer).map_err(|_| LibcError::Stdout)
+    fn write(&mut self, bytes: &[u8]) -> Result<usize, Self::Error> {
+        io::write(fd!(stdout), bytes).map_err(|_| LibcError::Stdout)
     }
 }
 

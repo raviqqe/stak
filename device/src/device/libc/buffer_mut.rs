@@ -23,14 +23,14 @@ impl<'a> BufferMut<'a> {
 impl Write for BufferMut<'_> {
     type Error = BufferError;
 
-    fn write(&mut self, buffer: &[u8]) -> Result<usize, Self::Error> {
-        let count = buffer.len().min(self.data.len() - self.index);
+    fn write(&mut self, bytes: &[u8]) -> Result<usize, Self::Error> {
+        let count = bytes.len().min(self.data.len() - self.index);
 
-        if count == 0 && !buffer.is_empty() {
+        if count == 0 && !bytes.is_empty() {
             return Err(BufferError::Write);
         }
 
-        self.data[self.index..self.index + count].copy_from_slice(&buffer[..count]);
+        self.data[self.index..self.index + count].copy_from_slice(&bytes[..count]);
         self.index += count;
 
         Ok(count)

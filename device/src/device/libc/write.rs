@@ -6,31 +6,31 @@ pub trait Write {
     /// An error.
     type Error: Error;
 
-    /// Writes bytes in a buffer and returns the number of bytes written.
-    fn write(&mut self, buffer: &[u8]) -> Result<usize, Self::Error>;
+    /// Writes bytes and returns the number of bytes written.
+    fn write(&mut self, bytes: &[u8]) -> Result<usize, Self::Error>;
 }
 
 impl<T: Write> Write for &mut T {
     type Error = T::Error;
 
-    fn write(&mut self, buffer: &[u8]) -> Result<usize, Self::Error> {
-        (**self).write(buffer)
+    fn write(&mut self, bytes: &[u8]) -> Result<usize, Self::Error> {
+        (**self).write(bytes)
     }
 }
 
 pub(super) fn write_all<E: Copy>(
     writer: &mut impl Write,
-    mut buffer: &[u8],
+    mut bytes: &[u8],
     error: E,
 ) -> Result<(), E> {
-    while !buffer.is_empty() {
-        let count = writer.write(buffer).map_err(|_| error)?;
+    while !bytes.is_empty() {
+        let count = writer.write(bytes).map_err(|_| error)?;
 
         if count == 0 {
             return Err(error);
         }
 
-        buffer = &buffer[count..];
+        bytes = &bytes[count..];
     }
 
     Ok(())
@@ -49,8 +49,8 @@ mod tests {
     impl Write for ChunkWriter<'_> {
         type Error = BufferError;
 
-        fn write(&mut self, buffer: &[u8]) -> Result<usize, Self::Error> {
-            self.buffer.write(&buffer[..buffer.len().min(self.size)])
+        fn write(&mut self, bytes: &[u8]) -> Result<usize, Self::Error> {
+            self.buffer.write(&bytes[..bytes.len().min(self.size)])
         }
     }
 
