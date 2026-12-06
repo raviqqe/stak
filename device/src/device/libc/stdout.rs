@@ -2,7 +2,7 @@ use super::{
     Write,
     error::LibcError,
     line_writer::LineWriter,
-    utility::{fd, implement_format_write, implement_write},
+    utility::{fd, impl_format_write, impl_write},
 };
 use core::fmt;
 use rustix::{
@@ -37,7 +37,7 @@ impl Write for Stdout {
     }
 }
 
-implement_format_write!(Stdout);
+impl_format_write!(Stdout);
 
 impl Default for Stdout {
     fn default() -> Self {
@@ -48,7 +48,7 @@ impl Default for Stdout {
 #[derive(Debug)]
 struct RawStdout {}
 
-implement_write!(RawStdout, stdout, Stdout);
+impl_write!(RawStdout, stdout, Stdout);
 
 #[cfg(test)]
 mod tests {

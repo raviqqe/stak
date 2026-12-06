@@ -10,7 +10,7 @@ macro_rules! fd {
 
 pub(super) use fd;
 
-macro_rules! implement_write {
+macro_rules! impl_write {
     ($type:ident, $fd:ident, $error:ident) => {
         impl Write for $type {
             type Error = LibcError;
@@ -25,9 +25,9 @@ macro_rules! implement_write {
     };
 }
 
-pub(super) use implement_write;
+pub(super) use impl_write;
 
-macro_rules! implement_format_write {
+macro_rules! impl_format_write {
     ($type:ident) => {
         // TODO Implement `core::io::Write` instead when it is stabilized.
         impl fmt::Write for $type {
@@ -38,4 +38,4 @@ macro_rules! implement_format_write {
     };
 }
 
-pub(super) use implement_format_write;
+pub(super) use impl_format_write;
