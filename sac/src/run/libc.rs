@@ -26,8 +26,8 @@ pub unsafe fn run_libc(
         unsafe { Box::leak(Box::<[Value]>::new_uninit_slice(heap_size)).assume_init_mut() },
         SmallPrimitiveSet::new(
             ReadWriteDevice::new(
-                BufferedReader::new(Stdin::new()),
-                LineWriter::new(Stdout::new()),
+                BufferedReader::<_>::new(Stdin::new()),
+                LineWriter::<_>::new(Stdout::new()),
                 Stderr::new(),
             ),
             LibcFileSystem::new(),

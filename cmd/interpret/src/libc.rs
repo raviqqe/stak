@@ -82,8 +82,8 @@ unsafe fn run(argc: isize, argv: *const *const i8) -> Result<(), Error> {
         },
         SmallPrimitiveSet::new(
             ReadWriteDevice::new(
-                BufferedReader::new(Stdin::new()),
-                LineWriter::new(Stdout::new()),
+                BufferedReader::<_>::new(Stdin::new()),
+                LineWriter::<_>::new(Stdout::new()),
                 Stderr::new(),
             ),
             LibcFileSystem::new(),

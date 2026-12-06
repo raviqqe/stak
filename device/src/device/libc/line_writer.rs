@@ -10,16 +10,9 @@ pub struct LineWriter<W: Write, const N: usize = DEFAULT_BUFFER_SIZE> {
     length: usize,
 }
 
-impl<W: Write> LineWriter<W> {
+impl<W: Write, const N: usize> LineWriter<W, N> {
     /// Creates a line-buffered writer.
     pub const fn new(writer: W) -> Self {
-        Self::with_capacity(writer)
-    }
-}
-
-impl<W: Write, const N: usize> LineWriter<W, N> {
-    /// Creates a line-buffered writer with a buffer of a given size.
-    pub const fn with_capacity(writer: W) -> Self {
         Self {
             writer,
             buffer: [0; N],
@@ -114,7 +107,7 @@ mod tests {
     #[test]
     fn write() {
         let inner = FakeWriter::new(&[]);
-        let mut writer = LineWriter::new(&inner);
+        let mut writer = LineWriter::<_>::new(&inner);
 
         assert_eq!(writer.write(b"foo"), Ok(3));
         assert_eq!(inner.bytes(), b"");
@@ -123,7 +116,7 @@ mod tests {
     #[test]
     fn write_byte() {
         let inner = FakeWriter::new(&[]);
-        let mut writer = LineWriter::new(&inner);
+        let mut writer = LineWriter::<_>::new(&inner);
 
         assert_eq!(writer.write(b"f"), Ok(1));
         assert_eq!(writer.write(b"o"), Ok(1));
@@ -134,7 +127,7 @@ mod tests {
     #[test]
     fn write_empty_bytes() {
         let inner = FakeWriter::new(&[]);
-        let mut writer = LineWriter::new(&inner);
+        let mut writer = LineWriter::<_>::new(&inner);
 
         assert_eq!(writer.write(b""), Ok(0));
         assert_eq!(inner.bytes(), b"");
@@ -143,7 +136,7 @@ mod tests {
     #[test]
     fn write_line() {
         let inner = FakeWriter::new(&[]);
-        let mut writer = LineWriter::new(&inner);
+        let mut writer = LineWriter::<_>::new(&inner);
 
         assert_eq!(writer.write(b"foo\nbar"), Ok(4));
         assert_eq!(inner.bytes(), b"foo\n");
@@ -154,7 +147,7 @@ mod tests {
     #[test]
     fn write_lines() {
         let inner = FakeWriter::new(&[]);
-        let mut writer = LineWriter::new(&inner);
+        let mut writer = LineWriter::<_>::new(&inner);
 
         writer.write_all(b"foo\n\nbar\nbaz").unwrap();
 
@@ -164,7 +157,7 @@ mod tests {
     #[test]
     fn write_to_full_buffer() {
         let inner = FakeWriter::new(&[]);
-        let mut writer = LineWriter::<_, 3>::with_capacity(&inner);
+        let mut writer = LineWriter::<_, 3>::new(&inner);
 
         writer.write_all(b"foo").unwrap();
 
@@ -182,7 +175,7 @@ mod tests {
     #[test]
     fn write_more_than_buffer() {
         let inner = FakeWriter::new(&[]);
-        let mut writer = LineWriter::<_, 3>::with_capacity(&inner);
+        let mut writer = LineWriter::<_, 3>::new(&inner);
 
         assert_eq!(writer.write(b"foobar"), Ok(3));
         assert_eq!(inner.bytes(), b"");
@@ -193,7 +186,7 @@ mod tests {
     #[test]
     fn write_newline_to_full_buffer() {
         let inner = FakeWriter::new(&[]);
-        let mut writer = LineWriter::<_, 3>::with_capacity(&inner);
+        let mut writer = LineWriter::<_, 3>::new(&inner);
 
         writer.write_all(b"foo").unwrap();
 
@@ -207,7 +200,7 @@ mod tests {
     #[test]
     fn write_line_to_full_buffer() {
         let inner = FakeWriter::new(&[]);
-        let mut writer = LineWriter::<_, 4>::with_capacity(&inner);
+        let mut writer = LineWriter::<_, 4>::new(&inner);
 
         writer.write_all(b"foo\nbar").unwrap();
 
@@ -221,7 +214,7 @@ mod tests {
     #[test]
     fn flush_on_drop() {
         let inner = FakeWriter::new(&[]);
-        let mut writer = LineWriter::new(&inner);
+        let mut writer = LineWriter::<_>::new(&inner);
 
         writer.write_all(b"foo\nbar").unwrap();
         drop(writer);
@@ -232,7 +225,7 @@ mod tests {
     #[test]
     fn write_short() {
         let inner = FakeWriter::new(&[Ok(1), Ok(2), Ok(1)]);
-        let mut writer = LineWriter::new(&inner);
+        let mut writer = LineWriter::<_>::new(&inner);
 
         writer.write_all(b"foobar\n").unwrap();
 
@@ -242,7 +235,7 @@ mod tests {
     #[test]
     fn fail_to_write() {
         let inner = FakeWriter::new(&[Ok(2), Err(BufferError::Write)]);
-        let mut writer = LineWriter::new(&inner);
+        let mut writer = LineWriter::<_>::new(&inner);
 
         writer.write_all(b"foo").unwrap();
 
@@ -257,7 +250,7 @@ mod tests {
     #[test]
     fn fail_to_write_to_full_buffer() {
         let inner = FakeWriter::new(&[Err(BufferError::Write)]);
-        let mut writer = LineWriter::<_, 3>::with_capacity(&inner);
+        let mut writer = LineWriter::<_, 3>::new(&inner);
 
         writer.write_all(b"foo").unwrap();
 
@@ -276,7 +269,7 @@ mod tests {
     #[test]
     fn ignore_error_on_drop() {
         let inner = FakeWriter::new(&[Ok(1), Err(BufferError::Write)]);
-        let mut writer = LineWriter::new(&inner);
+        let mut writer = LineWriter::<_>::new(&inner);
 
         writer.write_all(b"foo").unwrap();
         drop(writer);
