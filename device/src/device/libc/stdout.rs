@@ -1,10 +1,10 @@
 use super::{
     Write,
     error::LibcError,
-    stdio::{fd, write, write_string},
+    utility::{fd, impl_write},
 };
 use core::fmt;
-use rustix::stdio::stdout;
+use rustix::{io::write, stdio::stdout};
 
 /// A stdout.
 #[derive(Debug, Default)]
@@ -17,19 +17,7 @@ impl Stdout {
     }
 }
 
-impl Write for Stdout {
-    type Error = LibcError;
-
-    fn write(&mut self, byte: u8) -> Result<(), Self::Error> {
-        write(fd!(stdout), byte, LibcError::Stdout)
-    }
-}
-
-impl fmt::Write for Stdout {
-    fn write_str(&mut self, string: &str) -> fmt::Result {
-        write_string(self, string)
-    }
-}
+impl_write!(Stdout, stdout);
 
 #[cfg(test)]
 mod tests {
@@ -38,7 +26,7 @@ mod tests {
 
     #[test]
     fn write_to_stdout() {
-        Stdout::new().write(42).unwrap();
+        Stdout::new().write(&[42]).unwrap();
     }
 
     #[test]

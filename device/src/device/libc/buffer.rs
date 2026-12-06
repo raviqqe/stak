@@ -36,8 +36,11 @@ impl<'a> Buffer<'a> {
 impl Read for Buffer<'_> {
     type Error = !;
 
-    fn read(&mut self) -> Result<Option<u8>, Self::Error> {
-        Ok(self.read_raw())
+    fn read(&mut self, bytes: &mut [u8]) -> Result<usize, Self::Error> {
+        Ok(bytes
+            .iter_mut()
+            .map_while(|target| self.read_raw().map(|byte| *target = byte))
+            .count())
     }
 }
 
@@ -48,25 +51,49 @@ mod tests {
     #[test]
     fn read() {
         let mut buffer = Buffer::new(&[&[1, 2, 3]]);
+        let mut bytes = [0; 3];
 
-        assert_eq!(buffer.read().unwrap(), Some(1));
-        assert_eq!(buffer.read().unwrap(), Some(2));
-        assert_eq!(buffer.read().unwrap(), Some(3));
-        assert_eq!(buffer.read().unwrap(), None);
-        assert_eq!(buffer.read().unwrap(), None);
+        assert_eq!(buffer.read(&mut bytes).unwrap(), 3);
+        assert_eq!(bytes, [1, 2, 3]);
+        assert_eq!(buffer.read(&mut bytes).unwrap(), 0);
+        assert_eq!(buffer.read(&mut bytes).unwrap(), 0);
+    }
+
+    #[test]
+    fn read_byte() {
+        let mut buffer = Buffer::new(&[&[1, 2, 3]]);
+        let mut bytes = [0];
+
+        assert_eq!(buffer.read(&mut bytes).unwrap(), 1);
+        assert_eq!(bytes, [1]);
+        assert_eq!(buffer.read(&mut bytes).unwrap(), 1);
+        assert_eq!(bytes, [2]);
+        assert_eq!(buffer.read(&mut bytes).unwrap(), 1);
+        assert_eq!(bytes, [3]);
+        assert_eq!(buffer.read(&mut bytes).unwrap(), 0);
+        assert_eq!(buffer.read(&mut bytes).unwrap(), 0);
     }
 
     #[test]
     fn read_many() {
         let mut buffer = Buffer::new(&[&[], &[1], &[2, 3], &[], &[4], &[5, 6]]);
+        let mut bytes = [0; 4];
 
-        assert_eq!(buffer.read().unwrap(), Some(1));
-        assert_eq!(buffer.read().unwrap(), Some(2));
-        assert_eq!(buffer.read().unwrap(), Some(3));
-        assert_eq!(buffer.read().unwrap(), Some(4));
-        assert_eq!(buffer.read().unwrap(), Some(5));
-        assert_eq!(buffer.read().unwrap(), Some(6));
-        assert_eq!(buffer.read().unwrap(), None);
-        assert_eq!(buffer.read().unwrap(), None);
+        assert_eq!(buffer.read(&mut bytes).unwrap(), 4);
+        assert_eq!(bytes, [1, 2, 3, 4]);
+        assert_eq!(buffer.read(&mut bytes).unwrap(), 2);
+        assert_eq!(bytes[..2], [5, 6]);
+        assert_eq!(buffer.read(&mut bytes).unwrap(), 0);
+        assert_eq!(buffer.read(&mut bytes).unwrap(), 0);
+    }
+
+    #[test]
+    fn read_into_empty_buffer() {
+        let mut buffer = Buffer::new(&[&[1]]);
+        let mut bytes = [0];
+
+        assert_eq!(buffer.read(&mut []).unwrap(), 0);
+        assert_eq!(buffer.read(&mut bytes).unwrap(), 1);
+        assert_eq!(bytes, [1]);
     }
 }
