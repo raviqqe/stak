@@ -38,7 +38,7 @@ export const DemoForm: FunctionComponent = () => {
           icon={<CirclePlay />}
           onClick={store.interpret}
         >
-          {interpreting ? "Interpreting..." : "Interpret"}
+          {interpreting ? "Running..." : "Run"}
         </Button>
       </ButtonGroup>
     </form>
