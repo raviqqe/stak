@@ -1,4 +1,4 @@
-import init, { run } from "@raviqqe/stak";
+import init, { run } from "@raviqqe/stak/run";
 import { handleWorkerMessage } from "../handle-worker-message";
 
 const heapSize: number = 2 ** 20;
