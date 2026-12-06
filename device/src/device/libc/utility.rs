@@ -1,3 +1,5 @@
+pub(super) const DEFAULT_BUFFER_SIZE: usize = 1 << 10;
+
 macro_rules! fd {
     ($fd:ident) => {
         // SAFETY: We do not modify the file descriptor.
@@ -16,7 +18,7 @@ macro_rules! impl_write {
             type Error = LibcError;
 
             fn write(&mut self, bytes: &[u8]) -> Result<usize, Self::Error> {
-                write(fd!($fd), bytes)
+                retry_on_intr(|| write(fd!($fd), bytes))
                     .ok()
                     .filter(|&count| count > 0 || bytes.is_empty())
                     .ok_or(LibcError::$type)

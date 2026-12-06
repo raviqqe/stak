@@ -6,7 +6,7 @@ use core::{ffi::CStr, fmt::Write};
 use dlmalloc::GlobalDlmalloc;
 use error::Error;
 use stak_configuration::DEFAULT_HEAP_SIZE;
-use stak_device::libc::{ReadWriteDevice, Stderr, Stdin, Stdout};
+use stak_device::libc::{BufferedReader, LineWriter, ReadWriteDevice, Stderr, Stdin, Stdout};
 use stak_file::{FileError, LibcFileSystem};
 use stak_libc::{Mmap, exit};
 use stak_process_context::LibcProcessContext;
@@ -81,7 +81,11 @@ unsafe fn run(argc: isize, argv: *const *const i8) -> Result<(), Error> {
             .assume_init_mut()
         },
         SmallPrimitiveSet::new(
-            ReadWriteDevice::new(Stdin::new(), Stdout::new(), Stderr::new()),
+            ReadWriteDevice::new(
+                BufferedReader::<_>::new(Stdin::new()),
+                LineWriter::<_>::new(Stdout::new()),
+                Stderr::new(),
+            ),
             LibcFileSystem::new(),
             // SAFETY: `argc` and `argv` are provided by operating systems, and
             // environment variables are never modified.

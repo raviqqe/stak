@@ -4,7 +4,10 @@ use super::{
     utility::{fd, impl_write},
 };
 use core::fmt;
-use rustix::{io::write, stdio::stdout};
+use rustix::{
+    io::{retry_on_intr, write},
+    stdio::stdout,
+};
 
 /// A stdout.
 #[derive(Debug, Default)]
