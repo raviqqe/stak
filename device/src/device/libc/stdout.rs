@@ -4,7 +4,7 @@ use super::{
     stdio::{fd, write_string},
 };
 use core::fmt;
-use rustix::{io, stdio::stdout};
+use rustix::{io::write, stdio::stdout};
 
 /// A stdout.
 #[derive(Debug, Default)]
@@ -21,7 +21,7 @@ impl Write for Stdout {
     type Error = LibcError;
 
     fn write(&mut self, bytes: &[u8]) -> Result<usize, Self::Error> {
-        io::write(fd!(stdout), bytes).map_err(|_| LibcError::Stdout)
+        write(fd!(stdout), bytes).map_err(|_| LibcError::Stdout)
     }
 }
 
