@@ -7,8 +7,8 @@ mod error;
 mod read;
 mod stderr;
 mod stdin;
-mod stdio;
 mod stdout;
+mod utility;
 mod write;
 
 pub use buffer::Buffer;

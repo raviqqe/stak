@@ -1,4 +1,4 @@
-use super::{Read, error::LibcError, stdio::fd};
+use super::{Read, error::LibcError, utility::fd};
 use rustix::{io::read, stdio::stdin};
 
 /// A stdin.
