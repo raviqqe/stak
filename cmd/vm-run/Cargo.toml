@@ -1,5 +1,5 @@
 [package]
-name = "stak-interpret"
+name = "stak-vm-run"
 version.workspace = true
 edition.workspace = true
 description = "Stak Scheme bytecode interpreter"
@@ -11,6 +11,7 @@ categories.workspace = true
 
 [[bin]]
 name = "stak-interpret"
+path = "src/main.rs"
 required-features = ["cli"]
 
 [dependencies]

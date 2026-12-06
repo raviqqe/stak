@@ -11,7 +11,7 @@ builds:
     id: stak-compile
   - <<: *rust
     binary: stak-interpret
-    flags: --release -p=stak-interpret
+    flags: --release -p=stak-vm-run
     id: stak-interpret
   - <<: *rust
     binary: stak-repl

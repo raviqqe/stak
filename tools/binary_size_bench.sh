@@ -55,10 +55,10 @@ build_stak() (
   )
 
   build stak-run
-  build stak-interpret
+  build stak-vm-run
 
   build_libc stak-run stak
-  build_libc stak-interpret stak-interpret
+  build_libc stak-vm-run stak-interpret
 )
 
 cd $(dirname $0)/..

@@ -69,6 +69,7 @@ jobs:
           - binary: stak-compile
           - binary: stak-decode
           - binary: stak-interpret
+            package: stak-vm-run
           - binary: stak-profile
           - binary: stak-repl
     permissions:
