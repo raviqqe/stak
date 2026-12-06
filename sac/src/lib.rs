@@ -82,7 +82,7 @@ cfg_select! {
                         writeln!(
                             stdout(),
                             "{} {}",
-                            env!("CARGO_PKG_NAME"),
+                            option_env!("CARGO_BIN_NAME").unwrap_or(env!("CARGO_PKG_NAME")),
                             env!("CARGO_PKG_VERSION")
                         )?;
 
@@ -151,7 +151,7 @@ cfg_select! {
                         let _ = writeln!(
                             Stdout::new(),
                             "{} {}",
-                            env!("CARGO_PKG_NAME"),
+                            option_env!("CARGO_BIN_NAME").unwrap_or(env!("CARGO_PKG_NAME")),
                             env!("CARGO_PKG_VERSION")
                         );
 
