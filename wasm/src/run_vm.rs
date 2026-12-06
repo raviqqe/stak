@@ -6,9 +6,10 @@ use stak_time::VoidClock;
 use stak_vm::Vm;
 use wasm_bindgen::prelude::*;
 
-/// Interprets bytecode with standard input and returns its standard output.
+/// Runs bytecode on a virtual machine with standard input and returns its
+/// standard output.
 #[wasm_bindgen]
-pub fn interpret(bytecode: &[u8], input: &[u8], heap_size: usize) -> Result<Vec<u8>, JsError> {
+pub fn run_vm(bytecode: &[u8], input: &[u8], heap_size: usize) -> Result<Vec<u8>, JsError> {
     let mut output = vec![];
     let mut error = vec![];
 

@@ -34,7 +34,7 @@ wasm-bindgen-test = "0.3.47"
 stak-build = { path = "../build", version = "0.12.36" }
 
 [features]
-default = ["compile", "interpret", "repl", "run"]
+default = ["compile", "repl", "run", "run_vm"]
 async = [
   "dep:wasm-bindgen-futures",
   "stak-build/async",
@@ -48,15 +48,6 @@ async = [
   "stak-vm?/async",
 ]
 compile = ["dep:stak-compiler", "dep:wasm-bindgen"]
-interpret = [
-  "dep:stak-device",
-  "dep:stak-file",
-  "dep:stak-process-context",
-  "dep:stak-r7rs",
-  "dep:stak-time",
-  "dep:stak-vm",
-  "dep:wasm-bindgen",
-]
 repl = [
   "dep:stak-device",
   "dep:stak-file",
@@ -72,6 +63,15 @@ run = [
   "dep:stak-device",
   "dep:stak-file",
   "dep:stak-module",
+  "dep:stak-process-context",
+  "dep:stak-r7rs",
+  "dep:stak-time",
+  "dep:stak-vm",
+  "dep:wasm-bindgen",
+]
+run_vm = [
+  "dep:stak-device",
+  "dep:stak-file",
   "dep:stak-process-context",
   "dep:stak-r7rs",
   "dep:stak-time",
