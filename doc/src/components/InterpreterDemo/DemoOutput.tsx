@@ -13,8 +13,10 @@ export const DemoOutput: FunctionComponent = () => {
     <div class={styles.root}>
       <Field>
         <Label for="output">Output</Label>
-        <pre class={styles.output} id="output">
-          {output.status === "ready" ? output.value : null}
+        <pre class={styles.output}>
+          <output id="output">
+            {output.status === "ready" ? output.value : null}
+          </output>
         </pre>
         {output.status === "failed" && output.error instanceof Error && (
           <ErrorMessage>{output.error.message}</ErrorMessage>
