@@ -1,6 +1,4 @@
-use super::Write;
-
-const DEFAULT_BUFFER_SIZE: usize = 1 << 10;
+use super::{Write, utility::DEFAULT_BUFFER_SIZE};
 
 /// A line-buffered writer.
 ///

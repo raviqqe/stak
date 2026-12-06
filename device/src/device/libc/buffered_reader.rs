@@ -1,6 +1,4 @@
-use super::Read;
-
-const DEFAULT_BUFFER_SIZE: usize = 1 << 13;
+use super::{Read, utility::DEFAULT_BUFFER_SIZE};
 
 /// A buffered reader.
 #[derive(Debug)]

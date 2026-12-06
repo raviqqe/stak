@@ -1,3 +1,5 @@
+pub(super) const DEFAULT_BUFFER_SIZE: usize = 1 << 10;
+
 macro_rules! fd {
     ($fd:ident) => {
         // SAFETY: We do not modify the file descriptor.
