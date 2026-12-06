@@ -32,8 +32,8 @@ impl Stdout {
 impl Write for Stdout {
     type Error = LibcError;
 
-    fn write(&mut self, buffer: &[u8]) -> Result<usize, Self::Error> {
-        self.writer.write(buffer)
+    fn write(&mut self, bytes: &[u8]) -> Result<usize, Self::Error> {
+        self.writer.write(bytes)
     }
 }
 
@@ -55,8 +55,8 @@ struct RawStdout {}
 impl Write for RawStdout {
     type Error = LibcError;
 
-    fn write(&mut self, buffer: &[u8]) -> Result<usize, Self::Error> {
-        retry_on_intr(|| io::write(fd!(stdout), buffer)).map_err(|_| LibcError::Stdout)
+    fn write(&mut self, bytes: &[u8]) -> Result<usize, Self::Error> {
+        retry_on_intr(|| io::write(fd!(stdout), bytes)).map_err(|_| LibcError::Stdout)
     }
 }
 

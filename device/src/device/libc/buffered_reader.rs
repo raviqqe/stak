@@ -22,15 +22,15 @@ impl<const N: usize, R: Read> BufferedReader<N, R> {
 impl<const N: usize, R: Read> Read for BufferedReader<N, R> {
     type Error = R::Error;
 
-    fn read(&mut self, buffer: &mut [u8]) -> Result<usize, Self::Error> {
+    fn read(&mut self, bytes: &mut [u8]) -> Result<usize, Self::Error> {
         if self.index == self.length {
             self.length = self.reader.read(&mut self.buffer)?;
             self.index = 0;
         }
 
-        let count = buffer.len().min(self.length - self.index);
+        let count = bytes.len().min(self.length - self.index);
 
-        buffer[..count].copy_from_slice(&self.buffer[self.index..self.index + count]);
+        bytes[..count].copy_from_slice(&self.buffer[self.index..self.index + count]);
         self.index += count;
 
         Ok(count)
@@ -58,12 +58,12 @@ mod tests {
     impl Read for FakeReader<'_> {
         type Error = BufferError;
 
-        fn read(&mut self, buffer: &mut [u8]) -> Result<usize, Self::Error> {
-            let bytes = self.results.pop_front().unwrap_or(Ok(&[]))?;
+        fn read(&mut self, bytes: &mut [u8]) -> Result<usize, Self::Error> {
+            let chunk = self.results.pop_front().unwrap_or(Ok(&[]))?;
 
-            buffer[..bytes.len()].copy_from_slice(bytes);
+            bytes[..chunk.len()].copy_from_slice(chunk);
 
-            Ok(bytes.len())
+            Ok(chunk.len())
         }
     }
 

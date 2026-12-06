@@ -35,25 +35,25 @@ impl<const N: usize, W: Write> LineWriter<N, W> {
 impl<const N: usize, W: Write> Write for LineWriter<N, W> {
     type Error = W::Error;
 
-    fn write(&mut self, buffer: &[u8]) -> Result<usize, Self::Error> {
+    fn write(&mut self, bytes: &[u8]) -> Result<usize, Self::Error> {
         if self.length == N {
             self.flush()?;
         }
 
-        let buffer = &buffer[..buffer.len().min(N - self.length)];
-        let buffer = buffer
+        let bytes = &bytes[..bytes.len().min(N - self.length)];
+        let bytes = bytes
             .iter()
             .position(|&byte| byte == b'\n')
-            .map_or(buffer, |index| &buffer[..=index]);
+            .map_or(bytes, |index| &bytes[..=index]);
 
-        self.buffer[self.length..self.length + buffer.len()].copy_from_slice(buffer);
-        self.length += buffer.len();
+        self.buffer[self.length..self.length + bytes.len()].copy_from_slice(bytes);
+        self.length += bytes.len();
 
-        if buffer.ends_with(b"\n") {
+        if bytes.ends_with(b"\n") {
             self.flush()?;
         }
 
-        Ok(buffer.len())
+        Ok(bytes.len())
     }
 }
 
@@ -91,14 +91,14 @@ mod tests {
     impl Write for &FakeWriter {
         type Error = BufferError;
 
-        fn write(&mut self, buffer: &[u8]) -> Result<usize, Self::Error> {
+        fn write(&mut self, bytes: &[u8]) -> Result<usize, Self::Error> {
             let count = self
                 .results
                 .borrow_mut()
                 .pop_front()
-                .unwrap_or(Ok(buffer.len()))?;
+                .unwrap_or(Ok(bytes.len()))?;
 
-            self.bytes.borrow_mut().extend(&buffer[..count]);
+            self.bytes.borrow_mut().extend(&bytes[..count]);
 
             Ok(count)
         }

@@ -24,8 +24,8 @@ impl Stdin {
 impl Read for Stdin {
     type Error = LibcError;
 
-    fn read(&mut self, buffer: &mut [u8]) -> Result<usize, Self::Error> {
-        self.reader.read(buffer)
+    fn read(&mut self, bytes: &mut [u8]) -> Result<usize, Self::Error> {
+        self.reader.read(bytes)
     }
 }
 
@@ -41,7 +41,7 @@ struct RawStdin {}
 impl Read for RawStdin {
     type Error = LibcError;
 
-    fn read(&mut self, buffer: &mut [u8]) -> Result<usize, Self::Error> {
-        retry_on_intr(|| io::read(fd!(stdin), &mut *buffer)).map_err(|_| LibcError::Stdin)
+    fn read(&mut self, bytes: &mut [u8]) -> Result<usize, Self::Error> {
+        retry_on_intr(|| io::read(fd!(stdin), &mut *bytes)).map_err(|_| LibcError::Stdin)
     }
 }
