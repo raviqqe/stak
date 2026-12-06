@@ -157,12 +157,12 @@ Feature: Tools
       ("main.bc" "foo")
       """
 
-  Scenario: Interpret no bytecode file
+  Scenario: Run no bytecode file
     When I run `stak-vm`
     Then the exit status should be 1
     And the stderr should contain "Error: bytecode file missing"
 
-  Scenario: Interpret a nonexistent bytecode file
+  Scenario: Run a nonexistent bytecode file
     When I run `stak-vm foo.bc`
     Then the exit status should be 1
     And the stderr should contain "Error: "

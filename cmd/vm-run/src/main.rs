@@ -1,4 +1,4 @@
-//! A command to interpret a bytecode file.
+//! A command to run a bytecode file on a virtual machine.
 //!
 //! # Usage
 //!
