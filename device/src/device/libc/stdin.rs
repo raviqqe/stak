@@ -1,6 +1,6 @@
 use super::{Read, buffered_reader::BufferedReader, error::LibcError, stdio::fd};
 use rustix::{
-    io::{self, retry_on_intr},
+    io::{read, retry_on_intr},
     stdio::stdin,
 };
 
@@ -42,6 +42,6 @@ impl Read for RawStdin {
     type Error = LibcError;
 
     fn read(&mut self, bytes: &mut [u8]) -> Result<usize, Self::Error> {
-        retry_on_intr(|| io::read(fd!(stdin), &mut *bytes)).map_err(|_| LibcError::Stdin)
+        retry_on_intr(|| read(fd!(stdin), &mut *bytes)).map_err(|_| LibcError::Stdin)
     }
 }

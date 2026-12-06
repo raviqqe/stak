@@ -6,7 +6,7 @@ use super::{
 };
 use core::fmt;
 use rustix::{
-    io::{self, retry_on_intr},
+    io::{retry_on_intr, write},
     stdio::stdout,
 };
 
@@ -56,7 +56,7 @@ impl Write for RawStdout {
     type Error = LibcError;
 
     fn write(&mut self, bytes: &[u8]) -> Result<usize, Self::Error> {
-        retry_on_intr(|| io::write(fd!(stdout), bytes)).map_err(|_| LibcError::Stdout)
+        retry_on_intr(|| write(fd!(stdout), bytes)).map_err(|_| LibcError::Stdout)
     }
 }
 
