@@ -10,10 +10,10 @@ builds:
     flags: --release -p=stak-compile
     id: stak-compile
   - <<: *rust
-    binary: stak-interpret
-    flags: --release -p=stak-vm-run
-    id: stak-interpret
-  - <<: *rust
     binary: stak-repl
     flags: --release -p=stak-repl
     id: stak-repl
+  - <<: *rust
+    binary: stak-vm
+    flags: --release -p=stak-vm-run
+    id: stak-vm

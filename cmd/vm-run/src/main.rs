@@ -3,7 +3,7 @@
 //! # Usage
 //!
 //! ```sh
-//! stak-interpret foo.bc
+//! stak-vm foo.bc
 //! ```
 
 #![cfg_attr(not(feature = "std"), no_std)]

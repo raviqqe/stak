@@ -58,7 +58,7 @@ build_stak() (
   build stak-vm-run
 
   build_libc stak-run stak
-  build_libc stak-vm-run stak-interpret
+  build_libc stak-vm-run stak-vm
 )
 
 cd $(dirname $0)/..
@@ -75,7 +75,7 @@ build_chibi
 build_tr7
 build_stak $target
 
-binaries="target/$target/release/stak tmp/stak-libc target/$target/release/stak-interpret tmp/stak-interpret-libc tmp/chibi-scheme/chibi-scheme-static tmp/tr7/tr7i"
+binaries="target/$target/release/stak tmp/stak-libc target/$target/release/stak-vm tmp/stak-vm-libc tmp/chibi-scheme/chibi-scheme-static tmp/tr7/tr7i"
 
 strip $binaries
 

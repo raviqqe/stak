@@ -114,7 +114,7 @@ mod tests {
 
     #[test]
     fn parse_command_name() {
-        let options = Options::parse(["stak-interpret"]).unwrap();
+        let options = Options::parse(["stak-vm"]).unwrap();
 
         assert!(!options.version());
         assert_eq!(options.heap_size(), None);
@@ -124,7 +124,7 @@ mod tests {
 
     #[test]
     fn parse_arguments() {
-        let options = Options::parse(["stak-interpret", "foo.bc", "bar"]).unwrap();
+        let options = Options::parse(["stak-vm", "foo.bc", "bar"]).unwrap();
 
         assert!(!options.version());
         assert_eq!(options.heap_size(), None);
@@ -135,7 +135,7 @@ mod tests {
     #[test]
     fn parse_options() {
         let options =
-            Options::parse(["stak-interpret", "--version", "--heap-size", "42", "foo.bc"]).unwrap();
+            Options::parse(["stak-vm", "--version", "--heap-size", "42", "foo.bc"]).unwrap();
 
         assert!(options.version());
         assert_eq!(options.heap_size(), Some(42));
@@ -145,7 +145,7 @@ mod tests {
 
     #[test]
     fn parse_owned_arguments() {
-        let options = Options::parse(["stak-interpret", "foo.bc"].map(String::from)).unwrap();
+        let options = Options::parse(["stak-vm", "foo.bc"].map(String::from)).unwrap();
 
         assert_eq!(options.file(), Some("foo.bc"));
         assert_eq!(options.last_index(), 1);
@@ -156,17 +156,13 @@ mod tests {
 
         #[test]
         fn parse_option() {
-            assert!(
-                Options::parse(["stak-interpret", "--version"])
-                    .unwrap()
-                    .version()
-            );
+            assert!(Options::parse(["stak-vm", "--version"]).unwrap().version());
         }
 
         #[test]
         fn parse_option_before_file() {
             assert!(
-                Options::parse(["stak-interpret", "--version", "foo.bc"])
+                Options::parse(["stak-vm", "--version", "foo.bc"])
                     .unwrap()
                     .version()
             );
@@ -175,7 +171,7 @@ mod tests {
         #[test]
         fn parse_option_before_delimiter() {
             assert!(
-                Options::parse(["stak-interpret", "--version", "--"])
+                Options::parse(["stak-vm", "--version", "--"])
                     .unwrap()
                     .version()
             );
@@ -184,7 +180,7 @@ mod tests {
         #[test]
         fn parse_repeated_option() {
             assert!(
-                Options::parse(["stak-interpret", "--version", "--version"])
+                Options::parse(["stak-vm", "--version", "--version"])
                     .unwrap()
                     .version()
             );
@@ -192,18 +188,14 @@ mod tests {
 
         #[test]
         fn ignore_unknown_option() {
-            assert!(!Options::parse(["stak-interpret", "-V"]).unwrap().version());
-            assert!(
-                !Options::parse(["stak-interpret", "--versions"])
-                    .unwrap()
-                    .version()
-            );
+            assert!(!Options::parse(["stak-vm", "-V"]).unwrap().version());
+            assert!(!Options::parse(["stak-vm", "--versions"]).unwrap().version());
         }
 
         #[test]
         fn ignore_option_after_file() {
             assert!(
-                !Options::parse(["stak-interpret", "foo.bc", "--version"])
+                !Options::parse(["stak-vm", "foo.bc", "--version"])
                     .unwrap()
                     .version()
             );
@@ -212,7 +204,7 @@ mod tests {
         #[test]
         fn ignore_option_after_unknown_option() {
             assert!(
-                !Options::parse(["stak-interpret", "--foo", "--version"])
+                !Options::parse(["stak-vm", "--foo", "--version"])
                     .unwrap()
                     .version()
             );
@@ -221,7 +213,7 @@ mod tests {
         #[test]
         fn ignore_option_after_delimiter() {
             assert!(
-                !Options::parse(["stak-interpret", "--", "--version"])
+                !Options::parse(["stak-vm", "--", "--version"])
                     .unwrap()
                     .version()
             );
@@ -239,9 +231,7 @@ mod tests {
         #[test]
         fn parse_short_option() {
             assert_eq!(
-                Options::parse(["stak-interpret", "-s", "42"])
-                    .unwrap()
-                    .heap_size(),
+                Options::parse(["stak-vm", "-s", "42"]).unwrap().heap_size(),
                 Some(42)
             );
         }
@@ -249,7 +239,7 @@ mod tests {
         #[test]
         fn parse_long_option() {
             assert_eq!(
-                Options::parse(["stak-interpret", "--heap-size", "42"])
+                Options::parse(["stak-vm", "--heap-size", "42"])
                     .unwrap()
                     .heap_size(),
                 Some(42)
@@ -259,7 +249,7 @@ mod tests {
         #[test]
         fn parse_option_before_file() {
             assert_eq!(
-                Options::parse(["stak-interpret", "-s", "42", "foo.bc"])
+                Options::parse(["stak-vm", "-s", "42", "foo.bc"])
                     .unwrap()
                     .heap_size(),
                 Some(42)
@@ -269,7 +259,7 @@ mod tests {
         #[test]
         fn parse_option_before_delimiter() {
             assert_eq!(
-                Options::parse(["stak-interpret", "-s", "42", "--"])
+                Options::parse(["stak-vm", "-s", "42", "--"])
                     .unwrap()
                     .heap_size(),
                 Some(42)
@@ -279,7 +269,7 @@ mod tests {
         #[test]
         fn parse_last_option() {
             assert_eq!(
-                Options::parse(["stak-interpret", "-s", "1", "--heap-size", "2"])
+                Options::parse(["stak-vm", "-s", "1", "--heap-size", "2"])
                     .unwrap()
                     .heap_size(),
                 Some(2)
@@ -289,13 +279,11 @@ mod tests {
         #[test]
         fn ignore_unknown_option() {
             assert_eq!(
-                Options::parse(["stak-interpret", "-S", "42"])
-                    .unwrap()
-                    .heap_size(),
+                Options::parse(["stak-vm", "-S", "42"]).unwrap().heap_size(),
                 None
             );
             assert_eq!(
-                Options::parse(["stak-interpret", "--heap-sizes", "42"])
+                Options::parse(["stak-vm", "--heap-sizes", "42"])
                     .unwrap()
                     .heap_size(),
                 None
@@ -305,19 +293,15 @@ mod tests {
         #[test]
         fn ignore_option_with_attached_value() {
             assert_eq!(
-                Options::parse(["stak-interpret", "-s42"])
-                    .unwrap()
-                    .heap_size(),
+                Options::parse(["stak-vm", "-s42"]).unwrap().heap_size(),
                 None
             );
             assert_eq!(
-                Options::parse(["stak-interpret", "-s=42"])
-                    .unwrap()
-                    .heap_size(),
+                Options::parse(["stak-vm", "-s=42"]).unwrap().heap_size(),
                 None
             );
             assert_eq!(
-                Options::parse(["stak-interpret", "--heap-size=42"])
+                Options::parse(["stak-vm", "--heap-size=42"])
                     .unwrap()
                     .heap_size(),
                 None
@@ -327,7 +311,7 @@ mod tests {
         #[test]
         fn ignore_option_after_file() {
             assert_eq!(
-                Options::parse(["stak-interpret", "foo.bc", "-s", "42"])
+                Options::parse(["stak-vm", "foo.bc", "-s", "42"])
                     .unwrap()
                     .heap_size(),
                 None
@@ -337,7 +321,7 @@ mod tests {
         #[test]
         fn ignore_missing_value_after_file() {
             assert_eq!(
-                Options::parse(["stak-interpret", "foo.bc", "-s"])
+                Options::parse(["stak-vm", "foo.bc", "-s"])
                     .unwrap()
                     .heap_size(),
                 None
@@ -347,7 +331,7 @@ mod tests {
         #[test]
         fn ignore_option_after_delimiter() {
             assert_eq!(
-                Options::parse(["stak-interpret", "--", "-s", "42"])
+                Options::parse(["stak-vm", "--", "-s", "42"])
                     .unwrap()
                     .heap_size(),
                 None
@@ -362,11 +346,11 @@ mod tests {
         #[test]
         fn reject_missing_value() {
             assert_eq!(
-                Options::parse(["stak-interpret", "-s"]).unwrap_err(),
+                Options::parse(["stak-vm", "-s"]).unwrap_err(),
                 OptionError::HeapSize
             );
             assert_eq!(
-                Options::parse(["stak-interpret", "--heap-size"]).unwrap_err(),
+                Options::parse(["stak-vm", "--heap-size"]).unwrap_err(),
                 OptionError::HeapSize
             );
         }
@@ -374,23 +358,23 @@ mod tests {
         #[test]
         fn reject_invalid_value() {
             assert_eq!(
-                Options::parse(["stak-interpret", "-s", "foo"]).unwrap_err(),
+                Options::parse(["stak-vm", "-s", "foo"]).unwrap_err(),
                 OptionError::HeapSize
             );
             assert_eq!(
-                Options::parse(["stak-interpret", "-s", "-1"]).unwrap_err(),
+                Options::parse(["stak-vm", "-s", "-1"]).unwrap_err(),
                 OptionError::HeapSize
             );
             assert_eq!(
-                Options::parse(["stak-interpret", "-s", "4.2"]).unwrap_err(),
+                Options::parse(["stak-vm", "-s", "4.2"]).unwrap_err(),
                 OptionError::HeapSize
             );
             assert_eq!(
-                Options::parse(["stak-interpret", "-s", "18446744073709551616"]).unwrap_err(),
+                Options::parse(["stak-vm", "-s", "18446744073709551616"]).unwrap_err(),
                 OptionError::HeapSize
             );
             assert_eq!(
-                Options::parse(["stak-interpret", "-s", ""]).unwrap_err(),
+                Options::parse(["stak-vm", "-s", ""]).unwrap_err(),
                 OptionError::HeapSize
             );
         }
@@ -398,11 +382,11 @@ mod tests {
         #[test]
         fn reject_option_as_value() {
             assert_eq!(
-                Options::parse(["stak-interpret", "-s", "--version", "42"]).unwrap_err(),
+                Options::parse(["stak-vm", "-s", "--version", "42"]).unwrap_err(),
                 OptionError::HeapSize
             );
             assert_eq!(
-                Options::parse(["stak-interpret", "-s", "-s", "42"]).unwrap_err(),
+                Options::parse(["stak-vm", "-s", "-s", "42"]).unwrap_err(),
                 OptionError::HeapSize
             );
         }
@@ -410,7 +394,7 @@ mod tests {
         #[test]
         fn reject_delimiter_as_value() {
             assert_eq!(
-                Options::parse(["stak-interpret", "-s", "--", "42"]).unwrap_err(),
+                Options::parse(["stak-vm", "-s", "--", "42"]).unwrap_err(),
                 OptionError::HeapSize
             );
         }
@@ -418,7 +402,7 @@ mod tests {
         #[test]
         fn reject_missing_value_after_version_option() {
             assert_eq!(
-                Options::parse(["stak-interpret", "--version", "-s"]).unwrap_err(),
+                Options::parse(["stak-vm", "--version", "-s"]).unwrap_err(),
                 OptionError::HeapSize
             );
         }
@@ -426,7 +410,7 @@ mod tests {
         #[test]
         fn reject_invalid_value_after_option() {
             assert_eq!(
-                Options::parse(["stak-interpret", "-s", "42", "--heap-size", "foo"]).unwrap_err(),
+                Options::parse(["stak-vm", "-s", "42", "--heap-size", "foo"]).unwrap_err(),
                 OptionError::HeapSize
             );
         }
@@ -438,7 +422,7 @@ mod tests {
         #[test]
         fn parse_file() {
             assert_eq!(
-                Options::parse(["stak-interpret", "foo.bc"]).unwrap().file(),
+                Options::parse(["stak-vm", "foo.bc"]).unwrap().file(),
                 Some("foo.bc")
             );
         }
@@ -446,7 +430,7 @@ mod tests {
         #[test]
         fn parse_file_after_version_option() {
             assert_eq!(
-                Options::parse(["stak-interpret", "--version", "foo.bc"])
+                Options::parse(["stak-vm", "--version", "foo.bc"])
                     .unwrap()
                     .file(),
                 Some("foo.bc")
@@ -456,7 +440,7 @@ mod tests {
         #[test]
         fn parse_file_after_heap_size_option() {
             assert_eq!(
-                Options::parse(["stak-interpret", "-s", "42", "foo.bc"])
+                Options::parse(["stak-vm", "-s", "42", "foo.bc"])
                     .unwrap()
                     .file(),
                 Some("foo.bc")
@@ -466,7 +450,7 @@ mod tests {
         #[test]
         fn parse_first_file() {
             assert_eq!(
-                Options::parse(["stak-interpret", "foo.bc", "bar.bc"])
+                Options::parse(["stak-vm", "foo.bc", "bar.bc"])
                     .unwrap()
                     .file(),
                 Some("foo.bc")
@@ -475,16 +459,13 @@ mod tests {
 
         #[test]
         fn parse_empty_file() {
-            assert_eq!(
-                Options::parse(["stak-interpret", ""]).unwrap().file(),
-                Some("")
-            );
+            assert_eq!(Options::parse(["stak-vm", ""]).unwrap().file(), Some(""));
         }
 
         #[test]
         fn parse_number_as_file() {
             assert_eq!(
-                Options::parse(["stak-interpret", "42"]).unwrap().file(),
+                Options::parse(["stak-vm", "42"]).unwrap().file(),
                 Some("42")
             );
         }
@@ -492,7 +473,7 @@ mod tests {
         #[test]
         fn parse_number_as_file_after_version_option() {
             assert_eq!(
-                Options::parse(["stak-interpret", "--version", "42"])
+                Options::parse(["stak-vm", "--version", "42"])
                     .unwrap()
                     .file(),
                 Some("42")
@@ -502,7 +483,7 @@ mod tests {
         #[test]
         fn parse_number_as_file_after_heap_size_option() {
             assert_eq!(
-                Options::parse(["stak-interpret", "-s", "42", "43"])
+                Options::parse(["stak-vm", "-s", "42", "43"])
                     .unwrap()
                     .file(),
                 Some("43")
@@ -512,7 +493,7 @@ mod tests {
         #[test]
         fn parse_unknown_option_as_file() {
             assert_eq!(
-                Options::parse(["stak-interpret", "--foo", "bar.bc"])
+                Options::parse(["stak-vm", "--foo", "bar.bc"])
                     .unwrap()
                     .file(),
                 Some("--foo")
@@ -522,7 +503,7 @@ mod tests {
         #[test]
         fn parse_option_with_attached_value_as_file() {
             assert_eq!(
-                Options::parse(["stak-interpret", "--heap-size=42", "foo.bc"])
+                Options::parse(["stak-vm", "--heap-size=42", "foo.bc"])
                     .unwrap()
                     .file(),
                 Some("--heap-size=42")
@@ -532,9 +513,7 @@ mod tests {
         #[test]
         fn parse_file_after_delimiter() {
             assert_eq!(
-                Options::parse(["stak-interpret", "--", "foo.bc"])
-                    .unwrap()
-                    .file(),
+                Options::parse(["stak-vm", "--", "foo.bc"]).unwrap().file(),
                 Some("foo.bc")
             );
         }
@@ -542,7 +521,7 @@ mod tests {
         #[test]
         fn parse_file_before_delimiter() {
             assert_eq!(
-                Options::parse(["stak-interpret", "foo.bc", "--", "bar.bc"])
+                Options::parse(["stak-vm", "foo.bc", "--", "bar.bc"])
                     .unwrap()
                     .file(),
                 Some("foo.bc")
@@ -552,7 +531,7 @@ mod tests {
         #[test]
         fn parse_option_as_file_after_delimiter() {
             assert_eq!(
-                Options::parse(["stak-interpret", "--", "--version"])
+                Options::parse(["stak-vm", "--", "--version"])
                     .unwrap()
                     .file(),
                 Some("--version")
@@ -562,9 +541,7 @@ mod tests {
         #[test]
         fn parse_delimiter_as_file_after_delimiter() {
             assert_eq!(
-                Options::parse(["stak-interpret", "--", "--"])
-                    .unwrap()
-                    .file(),
+                Options::parse(["stak-vm", "--", "--"]).unwrap().file(),
                 Some("--")
             );
         }
@@ -572,7 +549,7 @@ mod tests {
         #[test]
         fn ignore_options() {
             assert_eq!(
-                Options::parse(["stak-interpret", "--version", "-s", "42"])
+                Options::parse(["stak-vm", "--version", "-s", "42"])
                     .unwrap()
                     .file(),
                 None
@@ -581,10 +558,7 @@ mod tests {
 
         #[test]
         fn ignore_delimiter() {
-            assert_eq!(
-                Options::parse(["stak-interpret", "--"]).unwrap().file(),
-                None
-            );
+            assert_eq!(Options::parse(["stak-vm", "--"]).unwrap().file(), None);
         }
 
         #[test]
@@ -599,9 +573,7 @@ mod tests {
         #[test]
         fn parse_file() {
             assert_eq!(
-                Options::parse(["stak-interpret", "foo.bc"])
-                    .unwrap()
-                    .last_index(),
+                Options::parse(["stak-vm", "foo.bc"]).unwrap().last_index(),
                 1
             );
         }
@@ -609,7 +581,7 @@ mod tests {
         #[test]
         fn parse_file_after_options() {
             assert_eq!(
-                Options::parse(["stak-interpret", "--version", "-s", "42", "foo.bc"])
+                Options::parse(["stak-vm", "--version", "-s", "42", "foo.bc"])
                     .unwrap()
                     .last_index(),
                 4
@@ -619,7 +591,7 @@ mod tests {
         #[test]
         fn parse_file_after_options_and_delimiter() {
             assert_eq!(
-                Options::parse(["stak-interpret", "--version", "-s", "42", "--", "foo.bc"])
+                Options::parse(["stak-vm", "--version", "-s", "42", "--", "foo.bc"])
                     .unwrap()
                     .last_index(),
                 5
@@ -629,7 +601,7 @@ mod tests {
         #[test]
         fn ignore_arguments_after_file() {
             assert_eq!(
-                Options::parse(["stak-interpret", "foo.bc", "bar", "baz"])
+                Options::parse(["stak-vm", "foo.bc", "bar", "baz"])
                     .unwrap()
                     .last_index(),
                 1
@@ -660,15 +632,13 @@ mod tests {
 
         #[test]
         fn parse_version() {
-            assert!(parse([c"stak-interpret", c"--version"]).unwrap().version());
+            assert!(parse([c"stak-vm", c"--version"]).unwrap().version());
         }
 
         #[test]
         fn parse_heap_size() {
             assert_eq!(
-                parse([c"stak-interpret", c"-s", c"42"])
-                    .unwrap()
-                    .heap_size(),
+                parse([c"stak-vm", c"-s", c"42"]).unwrap().heap_size(),
                 Some(42)
             );
         }
@@ -676,19 +646,19 @@ mod tests {
         #[test]
         fn parse_file() {
             assert_eq!(
-                parse([c"stak-interpret", c"foo.bc"]).unwrap().file(),
+                parse([c"stak-vm", c"foo.bc"]).unwrap().file(),
                 Some("foo.bc")
             );
         }
 
         #[test]
         fn parse_invalid_utf8_file() {
-            assert_eq!(parse([c"stak-interpret", c"\xff"]).unwrap().last_index(), 1);
+            assert_eq!(parse([c"stak-vm", c"\xff"]).unwrap().last_index(), 1);
         }
 
         #[test]
         fn parse_options_before_invalid_utf8_file() {
-            let options = parse([c"stak-interpret", c"--version", c"-s", c"42", c"\xff"]).unwrap();
+            let options = parse([c"stak-vm", c"--version", c"-s", c"42", c"\xff"]).unwrap();
 
             assert!(options.version());
             assert_eq!(options.heap_size(), Some(42));
@@ -702,7 +672,7 @@ mod tests {
 
         #[test]
         fn ignore_options_after_invalid_utf8_file() {
-            let options = parse([c"stak-interpret", c"\xff", c"--version", c"-s", c"42"]).unwrap();
+            let options = parse([c"stak-vm", c"\xff", c"--version", c"-s", c"42"]).unwrap();
 
             assert!(!options.version());
             assert_eq!(options.heap_size(), None);
@@ -712,7 +682,7 @@ mod tests {
         #[test]
         fn reject_invalid_utf8_heap_size() {
             assert_eq!(
-                parse([c"stak-interpret", c"-s", c"\xff"]).unwrap_err(),
+                parse([c"stak-vm", c"-s", c"\xff"]).unwrap_err(),
                 OptionError::HeapSize
             );
         }

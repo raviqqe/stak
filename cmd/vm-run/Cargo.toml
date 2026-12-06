@@ -10,7 +10,8 @@ keywords.workspace = true
 categories.workspace = true
 
 [[bin]]
-name = "stak-interpret"
+doc = false
+name = "stak-vm"
 path = "src/main.rs"
 required-features = ["cli"]
 
