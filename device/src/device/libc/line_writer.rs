@@ -20,10 +20,6 @@ impl<const N: usize, W: Write> LineWriter<N, W> {
         while self.length > 0 {
             let count = self.writer.write(&self.buffer[..self.length])?;
 
-            if count == 0 {
-                break;
-            }
-
             self.buffer.copy_within(count..self.length, 0);
             self.length -= count;
         }
@@ -66,7 +62,7 @@ impl<const N: usize, W: Write> Drop for LineWriter<N, W> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{BufferError, libc::write::write_all};
+    use crate::BufferError;
     use alloc::{collections::VecDeque, vec, vec::Vec};
     use core::cell::RefCell;
 
@@ -102,10 +98,6 @@ mod tests {
 
             Ok(count)
         }
-    }
-
-    fn write_bytes<const N: usize>(writer: &mut LineWriter<N, &FakeWriter>, bytes: &[u8]) {
-        write_all(writer, bytes, ()).unwrap();
     }
 
     #[test]
@@ -153,7 +145,7 @@ mod tests {
         let inner = FakeWriter::new(&[]);
         let mut writer = LineWriter::<8, _>::new(&inner);
 
-        write_bytes(&mut writer, b"foo\n\nbar\nbaz");
+        writer.write_all(b"foo\n\nbar\nbaz").unwrap();
 
         assert_eq!(inner.bytes(), b"foo\n\nbar\n");
     }
@@ -163,15 +155,15 @@ mod tests {
         let inner = FakeWriter::new(&[]);
         let mut writer = LineWriter::<3, _>::new(&inner);
 
-        write_bytes(&mut writer, b"foo");
+        writer.write_all(b"foo").unwrap();
 
         assert_eq!(inner.bytes(), b"");
 
-        write_bytes(&mut writer, b"bar");
+        writer.write_all(b"bar").unwrap();
 
         assert_eq!(inner.bytes(), b"foo");
 
-        write_bytes(&mut writer, b"baz");
+        writer.write_all(b"baz").unwrap();
 
         assert_eq!(inner.bytes(), b"foobar");
     }
@@ -184,7 +176,7 @@ mod tests {
         assert_eq!(writer.write(b"foobar"), Ok(3));
         assert_eq!(inner.bytes(), b"");
 
-        write_bytes(&mut writer, b"barbaz");
+        writer.write_all(b"barbaz").unwrap();
 
         assert_eq!(inner.bytes(), b"foobar");
     }
@@ -194,11 +186,11 @@ mod tests {
         let inner = FakeWriter::new(&[]);
         let mut writer = LineWriter::<3, _>::new(&inner);
 
-        write_bytes(&mut writer, b"foo");
+        writer.write_all(b"foo").unwrap();
 
         assert_eq!(inner.bytes(), b"");
 
-        write_bytes(&mut writer, b"\n");
+        writer.write_all(b"\n").unwrap();
 
         assert_eq!(inner.bytes(), b"foo\n");
     }
@@ -208,11 +200,11 @@ mod tests {
         let inner = FakeWriter::new(&[]);
         let mut writer = LineWriter::<4, _>::new(&inner);
 
-        write_bytes(&mut writer, b"foo\nbar");
+        writer.write_all(b"foo\nbar").unwrap();
 
         assert_eq!(inner.bytes(), b"foo\n");
 
-        write_bytes(&mut writer, b"\n");
+        writer.write_all(b"\n").unwrap();
 
         assert_eq!(inner.bytes(), b"foo\nbar\n");
     }
@@ -222,7 +214,7 @@ mod tests {
         let inner = FakeWriter::new(&[]);
         let mut writer = LineWriter::<8, _>::new(&inner);
 
-        write_bytes(&mut writer, b"foo\nbar");
+        writer.write_all(b"foo\nbar").unwrap();
         drop(writer);
 
         assert_eq!(inner.bytes(), b"foo\nbar");
@@ -233,40 +225,9 @@ mod tests {
         let inner = FakeWriter::new(&[Ok(1), Ok(2), Ok(1)]);
         let mut writer = LineWriter::<8, _>::new(&inner);
 
-        write_bytes(&mut writer, b"foobar\n");
+        writer.write_all(b"foobar\n").unwrap();
 
         assert_eq!(inner.bytes(), b"foobar\n");
-    }
-
-    #[test]
-    fn write_zero() {
-        let inner = FakeWriter::new(&[Ok(2), Ok(0)]);
-        let mut writer = LineWriter::<4, _>::new(&inner);
-
-        write_bytes(&mut writer, b"foo");
-
-        assert_eq!(writer.write(b"\n"), Ok(1));
-        assert_eq!(inner.bytes(), b"fo");
-
-        drop(writer);
-
-        assert_eq!(inner.bytes(), b"foo\n");
-    }
-
-    #[test]
-    fn write_zero_to_full_buffer() {
-        let inner = FakeWriter::new(&[Ok(0), Ok(0)]);
-        let mut writer = LineWriter::<3, _>::new(&inner);
-
-        write_bytes(&mut writer, b"foo");
-
-        assert_eq!(writer.write(b"bar"), Ok(0));
-        assert_eq!(writer.write(b"bar"), Ok(0));
-        assert_eq!(inner.bytes(), b"");
-
-        write_bytes(&mut writer, b"bar");
-
-        assert_eq!(inner.bytes(), b"foo");
     }
 
     #[test]
@@ -274,12 +235,12 @@ mod tests {
         let inner = FakeWriter::new(&[Ok(2), Err(BufferError::Write)]);
         let mut writer = LineWriter::<8, _>::new(&inner);
 
-        write_bytes(&mut writer, b"foo");
+        writer.write_all(b"foo").unwrap();
 
         assert_eq!(writer.write(b"\n"), Err(BufferError::Write));
         assert_eq!(inner.bytes(), b"fo");
 
-        write_bytes(&mut writer, b"bar\n");
+        writer.write_all(b"bar\n").unwrap();
 
         assert_eq!(inner.bytes(), b"foo\nbar\n");
     }
@@ -289,12 +250,12 @@ mod tests {
         let inner = FakeWriter::new(&[Err(BufferError::Write)]);
         let mut writer = LineWriter::<3, _>::new(&inner);
 
-        write_bytes(&mut writer, b"foo");
+        writer.write_all(b"foo").unwrap();
 
         assert_eq!(writer.write(b"b"), Err(BufferError::Write));
         assert_eq!(inner.bytes(), b"");
 
-        write_bytes(&mut writer, b"bar");
+        writer.write_all(b"bar").unwrap();
 
         assert_eq!(inner.bytes(), b"foo");
 
@@ -308,7 +269,7 @@ mod tests {
         let inner = FakeWriter::new(&[Ok(1), Err(BufferError::Write)]);
         let mut writer = LineWriter::<4, _>::new(&inner);
 
-        write_bytes(&mut writer, b"foo");
+        writer.write_all(b"foo").unwrap();
         drop(writer);
 
         assert_eq!(inner.bytes(), b"f");

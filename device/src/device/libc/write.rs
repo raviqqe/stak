@@ -7,7 +7,18 @@ pub trait Write {
     type Error: Error;
 
     /// Writes bytes and returns the number of bytes written.
+    ///
+    /// The number is zero only if no bytes are given.
     fn write(&mut self, bytes: &[u8]) -> Result<usize, Self::Error>;
+
+    /// Writes all bytes.
+    fn write_all(&mut self, mut bytes: &[u8]) -> Result<(), Self::Error> {
+        while !bytes.is_empty() {
+            bytes = &bytes[self.write(bytes)?..];
+        }
+
+        Ok(())
+    }
 }
 
 impl<T: Write> Write for &mut T {
@@ -16,24 +27,6 @@ impl<T: Write> Write for &mut T {
     fn write(&mut self, bytes: &[u8]) -> Result<usize, Self::Error> {
         (**self).write(bytes)
     }
-}
-
-pub(super) fn write_all<E: Copy>(
-    writer: &mut impl Write,
-    mut bytes: &[u8],
-    error: E,
-) -> Result<(), E> {
-    while !bytes.is_empty() {
-        let count = writer.write(bytes).map_err(|_| error)?;
-
-        if count == 0 {
-            return Err(error);
-        }
-
-        bytes = &bytes[count..];
-    }
-
-    Ok(())
 }
 
 #[cfg(test)]
@@ -59,7 +52,7 @@ mod tests {
         let mut bytes = [0; 3];
         let mut writer = BufferMut::new(&mut bytes);
 
-        assert_eq!(write_all(&mut writer, &[1, 2, 3], ()), Ok(()));
+        assert_eq!(writer.write_all(&[1, 2, 3]), Ok(()));
         assert_eq!(bytes, [1, 2, 3]);
     }
 
@@ -71,13 +64,13 @@ mod tests {
             size: 2,
         };
 
-        assert_eq!(write_all(&mut writer, &[1, 2, 3, 4, 5], ()), Ok(()));
+        assert_eq!(writer.write_all(&[1, 2, 3, 4, 5]), Ok(()));
         assert_eq!(bytes, [1, 2, 3, 4, 5]);
     }
 
     #[test]
     fn write_all_empty_bytes() {
-        assert_eq!(write_all(&mut BufferMut::new(&mut []), &[], ()), Ok(()));
+        assert_eq!(BufferMut::new(&mut []).write_all(&[]), Ok(()));
     }
 
     #[test]
@@ -85,19 +78,7 @@ mod tests {
         let mut bytes = [0; 2];
         let mut writer = BufferMut::new(&mut bytes);
 
-        assert_eq!(write_all(&mut writer, &[1, 2, 3], ()), Err(()));
+        assert_eq!(writer.write_all(&[1, 2, 3]), Err(BufferError::Write));
         assert_eq!(bytes, [1, 2]);
-    }
-
-    #[test]
-    fn fail_to_write_all_without_progress() {
-        let mut bytes = [0; 3];
-        let mut writer = ChunkWriter {
-            buffer: BufferMut::new(&mut bytes),
-            size: 0,
-        };
-
-        assert_eq!(write_all(&mut writer, &[1, 2, 3], ()), Err(()));
-        assert_eq!(bytes, [0, 0, 0]);
     }
 }

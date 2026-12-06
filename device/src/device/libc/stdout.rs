@@ -2,13 +2,10 @@ use super::{
     Write,
     error::LibcError,
     line_writer::LineWriter,
-    stdio::{fd, write_string},
+    stdio::{fd, write, write_string},
 };
 use core::fmt;
-use rustix::{
-    io::{retry_on_intr, write},
-    stdio::stdout,
-};
+use rustix::stdio::stdout;
 
 const STDOUT_BUFFER_SIZE: usize = 1 << 10;
 
@@ -56,7 +53,7 @@ impl Write for RawStdout {
     type Error = LibcError;
 
     fn write(&mut self, bytes: &[u8]) -> Result<usize, Self::Error> {
-        retry_on_intr(|| write(fd!(stdout), bytes)).map_err(|_| LibcError::Stdout)
+        write(fd!(stdout), bytes, LibcError::Stdout)
     }
 }
 
