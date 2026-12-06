@@ -1,5 +1,4 @@
-use super::sink::Sink;
-use rustix::io::{self, Errno, retry_on_intr};
+use super::{Write, error::LibcError, sink::Sink};
 
 #[derive(Debug)]
 pub struct LineWriter<const N: usize, S: Sink> {
@@ -17,7 +16,26 @@ impl<const N: usize, S: Sink> LineWriter<N, S> {
         }
     }
 
-    pub fn write(&mut self, byte: u8) -> io::Result<()> {
+    fn flush(&mut self) -> Result<(), LibcError> {
+        while self.length > 0 {
+            let count = self.sink.write(&self.buffer[..self.length])?;
+
+            if count == 0 {
+                return Err(LibcError::Write);
+            }
+
+            self.buffer.copy_within(count..self.length, 0);
+            self.length -= count;
+        }
+
+        Ok(())
+    }
+}
+
+impl<const N: usize, S: Sink> Write for LineWriter<N, S> {
+    type Error = LibcError;
+
+    fn write(&mut self, byte: u8) -> Result<(), Self::Error> {
         if self.length == N {
             self.flush()?;
         }
@@ -26,21 +44,6 @@ impl<const N: usize, S: Sink> LineWriter<N, S> {
         self.length += 1;
 
         if byte == b'\n' { self.flush() } else { Ok(()) }
-    }
-
-    fn flush(&mut self) -> io::Result<()> {
-        while self.length > 0 {
-            let count = retry_on_intr(|| self.sink.write(&self.buffer[..self.length]))?;
-
-            if count == 0 {
-                return Err(Errno::IO);
-            }
-
-            self.buffer.copy_within(count..self.length, 0);
-            self.length -= count;
-        }
-
-        Ok(())
     }
 }
 
@@ -57,12 +60,12 @@ mod tests {
     use core::cell::RefCell;
 
     struct FakeSink {
-        results: RefCell<VecDeque<io::Result<usize>>>,
+        results: RefCell<VecDeque<Result<usize, LibcError>>>,
         bytes: RefCell<Vec<u8>>,
     }
 
     impl FakeSink {
-        fn new(results: &[io::Result<usize>]) -> Self {
+        fn new(results: &[Result<usize, LibcError>]) -> Self {
             Self {
                 results: RefCell::new(results.iter().copied().collect()),
                 bytes: RefCell::new(vec![]),
@@ -75,7 +78,7 @@ mod tests {
     }
 
     impl Sink for &FakeSink {
-        fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
+        fn write(&mut self, buffer: &[u8]) -> Result<usize, LibcError> {
             let count = self
                 .results
                 .borrow_mut()
@@ -192,23 +195,13 @@ mod tests {
     }
 
     #[test]
-    fn write_interrupted() {
-        let sink = FakeSink::new(&[Err(Errno::INTR), Ok(2), Err(Errno::INTR)]);
-        let mut writer = LineWriter::<4, _>::new(&sink);
-
-        write_bytes(&mut writer, b"foo\n");
-
-        assert_eq!(sink.bytes(), b"foo\n");
-    }
-
-    #[test]
     fn write_zero() {
         let sink = FakeSink::new(&[Ok(2), Ok(0)]);
         let mut writer = LineWriter::<4, _>::new(&sink);
 
         write_bytes(&mut writer, b"foo");
 
-        assert_eq!(writer.write(b'\n'), Err(Errno::IO));
+        assert_eq!(writer.write(b'\n'), Err(LibcError::Write));
         assert_eq!(sink.bytes(), b"fo");
 
         drop(writer);
@@ -218,12 +211,12 @@ mod tests {
 
     #[test]
     fn fail_to_write() {
-        let sink = FakeSink::new(&[Ok(2), Err(Errno::AGAIN)]);
+        let sink = FakeSink::new(&[Ok(2), Err(LibcError::Write)]);
         let mut writer = LineWriter::<8, _>::new(&sink);
 
         write_bytes(&mut writer, b"foo");
 
-        assert_eq!(writer.write(b'\n'), Err(Errno::AGAIN));
+        assert_eq!(writer.write(b'\n'), Err(LibcError::Write));
         assert_eq!(sink.bytes(), b"fo");
 
         write_bytes(&mut writer, b"bar\n");
@@ -233,12 +226,12 @@ mod tests {
 
     #[test]
     fn fail_to_write_to_full_buffer() {
-        let sink = FakeSink::new(&[Err(Errno::AGAIN)]);
+        let sink = FakeSink::new(&[Err(LibcError::Write)]);
         let mut writer = LineWriter::<3, _>::new(&sink);
 
         write_bytes(&mut writer, b"foo");
 
-        assert_eq!(writer.write(b'b'), Err(Errno::AGAIN));
+        assert_eq!(writer.write(b'b'), Err(LibcError::Write));
         assert_eq!(sink.bytes(), b"");
 
         write_bytes(&mut writer, b"bar");
@@ -252,7 +245,7 @@ mod tests {
 
     #[test]
     fn ignore_error_on_drop() {
-        let sink = FakeSink::new(&[Ok(1), Err(Errno::IO)]);
+        let sink = FakeSink::new(&[Ok(1), Err(LibcError::Write)]);
         let mut writer = LineWriter::<4, _>::new(&sink);
 
         write_bytes(&mut writer, b"foo");

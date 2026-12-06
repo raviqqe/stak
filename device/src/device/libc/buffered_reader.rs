@@ -1,5 +1,4 @@
-use super::source::Source;
-use rustix::io::{self, retry_on_intr};
+use super::{Read, error::LibcError, source::Source};
 
 #[derive(Debug)]
 pub struct BufferedReader<const N: usize, S: Source> {
@@ -18,10 +17,14 @@ impl<const N: usize, S: Source> BufferedReader<N, S> {
             length: 0,
         }
     }
+}
 
-    pub fn read(&mut self) -> io::Result<Option<u8>> {
+impl<const N: usize, S: Source> Read for BufferedReader<N, S> {
+    type Error = LibcError;
+
+    fn read(&mut self) -> Result<Option<u8>, Self::Error> {
         if self.index == self.length {
-            self.length = retry_on_intr(|| self.source.read(&mut self.buffer))?;
+            self.length = self.source.read(&mut self.buffer)?;
             self.index = 0;
         }
 
@@ -41,14 +44,13 @@ impl<const N: usize, S: Source> BufferedReader<N, S> {
 mod tests {
     use super::*;
     use alloc::collections::VecDeque;
-    use rustix::io::Errno;
 
     struct FakeSource<'a> {
-        results: VecDeque<io::Result<&'a [u8]>>,
+        results: VecDeque<Result<&'a [u8], LibcError>>,
     }
 
     impl<'a> FakeSource<'a> {
-        fn new(results: &[io::Result<&'a [u8]>]) -> Self {
+        fn new(results: &[Result<&'a [u8], LibcError>]) -> Self {
             Self {
                 results: results.iter().copied().collect(),
             }
@@ -56,7 +58,7 @@ mod tests {
     }
 
     impl Source for FakeSource<'_> {
-        fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+        fn read(&mut self, buffer: &mut [u8]) -> Result<usize, LibcError> {
             let bytes = self.results.pop_front().unwrap_or(Ok(&[]))?;
 
             buffer[..bytes.len()].copy_from_slice(bytes);
@@ -101,25 +103,16 @@ mod tests {
     }
 
     #[test]
-    fn read_interrupted() {
+    fn fail_to_read() {
         let mut reader = BufferedReader::<4, _>::new(FakeSource::new(&[
-            Err(Errno::INTR),
-            Err(Errno::INTR),
-            Ok(&[1]),
+            Ok(&[1, 2]),
+            Err(LibcError::Read),
+            Ok(&[3]),
         ]));
 
         assert_eq!(reader.read(), Ok(Some(1)));
-        assert_eq!(reader.read(), Ok(None));
-    }
-
-    #[test]
-    fn fail_to_read() {
-        let mut reader =
-            BufferedReader::<4, _>::new(FakeSource::new(&[Ok(&[1, 2]), Err(Errno::IO), Ok(&[3])]));
-
-        assert_eq!(reader.read(), Ok(Some(1)));
         assert_eq!(reader.read(), Ok(Some(2)));
-        assert_eq!(reader.read(), Err(Errno::IO));
+        assert_eq!(reader.read(), Err(LibcError::Read));
         assert_eq!(reader.read(), Ok(Some(3)));
         assert_eq!(reader.read(), Ok(None));
     }
