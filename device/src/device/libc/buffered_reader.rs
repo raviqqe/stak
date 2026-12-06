@@ -1,15 +1,26 @@
 use super::Read;
 
+const DEFAULT_BUFFER_SIZE: usize = 1 << 13;
+
+/// A buffered reader.
 #[derive(Debug)]
-pub struct BufferedReader<const N: usize, R: Read> {
+pub struct BufferedReader<R: Read, const N: usize = DEFAULT_BUFFER_SIZE> {
     reader: R,
     buffer: [u8; N],
     index: usize,
     length: usize,
 }
 
-impl<const N: usize, R: Read> BufferedReader<N, R> {
+impl<R: Read> BufferedReader<R> {
+    /// Creates a buffered reader.
     pub const fn new(reader: R) -> Self {
+        Self::with_capacity(reader)
+    }
+}
+
+impl<R: Read, const N: usize> BufferedReader<R, N> {
+    /// Creates a buffered reader with a buffer of a given size.
+    pub const fn with_capacity(reader: R) -> Self {
         Self {
             reader,
             buffer: [0; N],
@@ -19,7 +30,7 @@ impl<const N: usize, R: Read> BufferedReader<N, R> {
     }
 }
 
-impl<const N: usize, R: Read> Read for BufferedReader<N, R> {
+impl<R: Read, const N: usize> Read for BufferedReader<R, N> {
     type Error = R::Error;
 
     fn read(&mut self, bytes: &mut [u8]) -> Result<usize, Self::Error> {
@@ -69,7 +80,7 @@ mod tests {
 
     #[test]
     fn read() {
-        let mut reader = BufferedReader::<4, _>::new(FakeReader::new(&[Ok(&[1, 2, 3])]));
+        let mut reader = BufferedReader::new(FakeReader::new(&[Ok(&[1, 2, 3])]));
         let mut bytes = [0; 3];
 
         assert_eq!(reader.read(&mut bytes), Ok(3));
@@ -80,7 +91,7 @@ mod tests {
 
     #[test]
     fn read_byte() {
-        let mut reader = BufferedReader::<4, _>::new(FakeReader::new(&[Ok(&[1, 2, 3])]));
+        let mut reader = BufferedReader::new(FakeReader::new(&[Ok(&[1, 2, 3])]));
         let mut bytes = [0];
 
         assert_eq!(reader.read(&mut bytes), Ok(1));
@@ -95,7 +106,7 @@ mod tests {
 
     #[test]
     fn read_partially() {
-        let mut reader = BufferedReader::<4, _>::new(FakeReader::new(&[Ok(&[1, 2, 3])]));
+        let mut reader = BufferedReader::new(FakeReader::new(&[Ok(&[1, 2, 3])]));
         let mut bytes = [0; 2];
 
         assert_eq!(reader.read(&mut bytes), Ok(2));
@@ -107,8 +118,11 @@ mod tests {
 
     #[test]
     fn read_many() {
-        let mut reader =
-            BufferedReader::<2, _>::new(FakeReader::new(&[Ok(&[1, 2]), Ok(&[3]), Ok(&[4, 5])]));
+        let mut reader = BufferedReader::<_, 2>::with_capacity(FakeReader::new(&[
+            Ok(&[1, 2]),
+            Ok(&[3]),
+            Ok(&[4, 5]),
+        ]));
         let mut bytes = [0; 3];
 
         assert_eq!(reader.read(&mut bytes), Ok(2));
@@ -122,8 +136,7 @@ mod tests {
 
     #[test]
     fn read_after_end() {
-        let mut reader =
-            BufferedReader::<4, _>::new(FakeReader::new(&[Ok(&[1]), Ok(&[]), Ok(&[2])]));
+        let mut reader = BufferedReader::new(FakeReader::new(&[Ok(&[1]), Ok(&[]), Ok(&[2])]));
         let mut bytes = [0];
 
         assert_eq!(reader.read(&mut bytes), Ok(1));
@@ -136,7 +149,7 @@ mod tests {
 
     #[test]
     fn fail_to_read() {
-        let mut reader = BufferedReader::<4, _>::new(FakeReader::new(&[
+        let mut reader = BufferedReader::new(FakeReader::new(&[
             Ok(&[1, 2]),
             Err(BufferError::Read),
             Ok(&[3]),

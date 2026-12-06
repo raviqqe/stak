@@ -1,8 +1,7 @@
 use super::{
     Write,
     error::LibcError,
-    line_writer::LineWriter,
-    utility::{fd, impl_format_write, impl_write},
+    utility::{fd, impl_write},
 };
 use core::fmt;
 use rustix::{
@@ -10,45 +9,18 @@ use rustix::{
     stdio::stdout,
 };
 
-const STDOUT_BUFFER_SIZE: usize = 1 << 10;
-
-/// A line-buffered stdout.
-///
-/// Buffered bytes are written out when it is dropped.
-#[derive(Debug)]
-pub struct Stdout {
-    writer: LineWriter<STDOUT_BUFFER_SIZE, RawStdout>,
-}
+/// A stdout.
+#[derive(Debug, Default)]
+pub struct Stdout {}
 
 impl Stdout {
     /// Creates a stdout.
     pub const fn new() -> Self {
-        Self {
-            writer: LineWriter::new(RawStdout {}),
-        }
+        Self {}
     }
 }
 
-impl Write for Stdout {
-    type Error = LibcError;
-
-    fn write(&mut self, bytes: &[u8]) -> Result<usize, Self::Error> {
-        self.writer.write(bytes)
-    }
-}
-
-impl_format_write!(Stdout);
-
-impl Default for Stdout {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-#[derive(Debug)]
-struct RawStdout {}
-
-impl_write!(RawStdout, stdout, Stdout);
+impl_write!(Stdout, stdout);
 
 #[cfg(test)]
 mod tests {

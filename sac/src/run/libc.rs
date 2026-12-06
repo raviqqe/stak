@@ -1,5 +1,5 @@
 use alloc::boxed::Box;
-use stak_device::libc::{ReadWriteDevice, Stderr, Stdin, Stdout};
+use stak_device::libc::{BufferedReader, LineWriter, ReadWriteDevice, Stderr, Stdin, Stdout};
 use stak_file::LibcFileSystem;
 use stak_process_context::LibcProcessContext;
 use stak_r7rs::{SmallError, SmallPrimitiveSet};
@@ -25,7 +25,11 @@ pub unsafe fn run_libc(
         // SAFETY: `Value`s are scalar values.
         unsafe { Box::leak(Box::<[Value]>::new_uninit_slice(heap_size)).assume_init_mut() },
         SmallPrimitiveSet::new(
-            ReadWriteDevice::new(Stdin::new(), Stdout::new(), Stderr::new()),
+            ReadWriteDevice::new(
+                BufferedReader::new(Stdin::new()),
+                LineWriter::new(Stdout::new()),
+                Stderr::new(),
+            ),
             LibcFileSystem::new(),
             // SAFETY: `argc` and `argv` are provided by operating systems, and
             // environment variables are never modified.

@@ -1,44 +1,21 @@
-use super::{Read, buffered_reader::BufferedReader, error::LibcError, utility::fd};
+use super::{Read, error::LibcError, utility::fd};
 use rustix::{
     io::{read, retry_on_intr},
     stdio::stdin,
 };
 
-const STDIN_BUFFER_SIZE: usize = 1 << 13;
-
-/// A buffered stdin.
-#[derive(Debug)]
-pub struct Stdin {
-    reader: BufferedReader<STDIN_BUFFER_SIZE, RawStdin>,
-}
+/// A stdin.
+#[derive(Debug, Default)]
+pub struct Stdin {}
 
 impl Stdin {
     /// Creates a stdin.
     pub const fn new() -> Self {
-        Self {
-            reader: BufferedReader::new(RawStdin {}),
-        }
+        Self {}
     }
 }
 
 impl Read for Stdin {
-    type Error = LibcError;
-
-    fn read(&mut self, bytes: &mut [u8]) -> Result<usize, Self::Error> {
-        self.reader.read(bytes)
-    }
-}
-
-impl Default for Stdin {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-#[derive(Debug)]
-struct RawStdin {}
-
-impl Read for RawStdin {
     type Error = LibcError;
 
     fn read(&mut self, bytes: &mut [u8]) -> Result<usize, Self::Error> {

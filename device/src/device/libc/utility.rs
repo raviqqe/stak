@@ -11,7 +11,7 @@ macro_rules! fd {
 pub(super) use fd;
 
 macro_rules! impl_write {
-    ($type:ident, $fd:ident, $error:ident) => {
+    ($type:ident, $fd:ident) => {
         impl Write for $type {
             type Error = LibcError;
 
@@ -19,16 +19,10 @@ macro_rules! impl_write {
                 retry_on_intr(|| write(fd!($fd), bytes))
                     .ok()
                     .filter(|&count| count > 0 || bytes.is_empty())
-                    .ok_or(LibcError::$error)
+                    .ok_or(LibcError::$type)
             }
         }
-    };
-}
 
-pub(super) use impl_write;
-
-macro_rules! impl_format_write {
-    ($type:ident) => {
         // TODO Implement `core::io::Write` instead when it is stabilized.
         impl fmt::Write for $type {
             fn write_str(&mut self, string: &str) -> fmt::Result {
@@ -38,4 +32,4 @@ macro_rules! impl_format_write {
     };
 }
 
-pub(super) use impl_format_write;
+pub(super) use impl_write;
