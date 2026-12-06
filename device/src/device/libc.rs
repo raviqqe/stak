@@ -7,8 +7,6 @@ mod device;
 mod error;
 mod line_writer;
 mod read;
-mod sink;
-mod source;
 mod stderr;
 mod stdin;
 mod stdio;

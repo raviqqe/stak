@@ -5,7 +5,10 @@ use super::{
     stdio::{fd, write_string},
 };
 use core::fmt;
-use rustix::{fd::BorrowedFd, stdio::stdout};
+use rustix::{
+    io::{self, retry_on_intr},
+    stdio::stdout,
+};
 
 const STDOUT_BUFFER_SIZE: usize = 1 << 10;
 
@@ -14,14 +17,14 @@ const STDOUT_BUFFER_SIZE: usize = 1 << 10;
 /// Buffered bytes are written out when it is dropped.
 #[derive(Debug)]
 pub struct Stdout {
-    writer: LineWriter<STDOUT_BUFFER_SIZE, BorrowedFd<'static>>,
+    writer: LineWriter<STDOUT_BUFFER_SIZE, RawStdout>,
 }
 
 impl Stdout {
     /// Creates a stdout.
     pub const fn new() -> Self {
         Self {
-            writer: LineWriter::new(fd!(stdout)),
+            writer: LineWriter::new(RawStdout {}),
         }
     }
 }
@@ -29,8 +32,8 @@ impl Stdout {
 impl Write for Stdout {
     type Error = LibcError;
 
-    fn write(&mut self, byte: u8) -> Result<(), Self::Error> {
-        self.writer.write(byte).map_err(|_| LibcError::Stdout)
+    fn write(&mut self, buffer: &[u8]) -> Result<usize, Self::Error> {
+        self.writer.write(buffer)
     }
 }
 
@@ -46,6 +49,17 @@ impl Default for Stdout {
     }
 }
 
+#[derive(Debug)]
+struct RawStdout {}
+
+impl Write for RawStdout {
+    type Error = LibcError;
+
+    fn write(&mut self, buffer: &[u8]) -> Result<usize, Self::Error> {
+        retry_on_intr(|| io::write(fd!(stdout), buffer)).map_err(|_| LibcError::Stdout)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -53,7 +67,7 @@ mod tests {
 
     #[test]
     fn write_to_stdout() {
-        Stdout::new().write(42).unwrap();
+        Stdout::new().write(&[42]).unwrap();
     }
 
     #[test]

@@ -23,12 +23,8 @@ impl Stderr {
 impl Write for Stderr {
     type Error = LibcError;
 
-    fn write(&mut self, byte: u8) -> Result<(), Self::Error> {
-        if retry_on_intr(|| io::write(fd!(stderr), &[byte])) == Ok(1) {
-            Ok(())
-        } else {
-            Err(LibcError::Stderr)
-        }
+    fn write(&mut self, buffer: &[u8]) -> Result<usize, Self::Error> {
+        retry_on_intr(|| io::write(fd!(stderr), buffer)).map_err(|_| LibcError::Stderr)
     }
 }
 
@@ -45,7 +41,7 @@ mod tests {
 
     #[test]
     fn write_to_stderr() {
-        Stderr::new().write(42).unwrap();
+        Stderr::new().write(&[42]).unwrap();
     }
 
     #[test]

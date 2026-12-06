@@ -1,4 +1,4 @@
-use super::Write;
+use super::{Write, write::write_all};
 use core::fmt;
 
 macro_rules! fd {
@@ -15,10 +15,7 @@ pub(super) use fd;
 
 // TODO Implement `core::io::Write` instead when it is stabilized.
 pub(super) fn write_string(writer: &mut impl Write, string: &str) -> fmt::Result {
-    string
-        .bytes()
-        .try_for_each(|byte| writer.write(byte))
-        .map_err(|_| fmt::Error)
+    write_all(writer, string.as_bytes(), fmt::Error)
 }
 
 #[cfg(test)]
