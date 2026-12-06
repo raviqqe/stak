@@ -28,9 +28,9 @@ export const DemoIo: FunctionComponent = () => {
       </Field>
       <Field style={{ flex: 1 }}>
         <Label for="output">stdout</Label>
-        <pre class={styles.output} id="output">
+        <output class={styles.output} id="output">
           {output}
-        </pre>
+        </output>
         {outputUrl && <Link href={outputUrl}>Download</Link>}
         <ErrorMessage>{error}</ErrorMessage>
       </Field>
