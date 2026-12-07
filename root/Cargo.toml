@@ -9,10 +9,6 @@ license.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
-[[bin]]
-name = "stak"
-required-features = ["cli"]
-
 [dependencies]
 stak-device = { path = "../device", version = "0.12.36" }
 stak-dynamic = { path = "../dynamic", version = "0.12.36", optional = true }
@@ -45,12 +41,10 @@ async = [
   "stak-time/async",
   "stak-vm/async",
 ]
-cli = []
 float = ["stak-sac/float", "stak-vm/float"]
 float62 = ["stak-sac/float", "stak-vm/float62"]
 hot-reload = ["stak-module/hot-reload"]
 libc = [
-  "cli",
   "stak-device/libc",
   "stak-engine?/libc",
   "stak-file/libc",
@@ -60,7 +54,6 @@ libc = [
 ]
 std = [
   "alloc",
-  "cli",
   "stak-device/std",
   "stak-engine/std",
   "stak-file/std",

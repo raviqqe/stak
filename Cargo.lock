@@ -1701,6 +1701,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "stak-run"
+version = "0.12.36"
+dependencies = [
+ "stak-sac",
+]
+
+[[package]]
 name = "stak-sac"
 version = "0.12.36"
 dependencies = [

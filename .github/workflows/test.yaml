@@ -26,7 +26,7 @@ jobs:
           - --features async
         include:
           - directory: root
-            options: --release --no-default-features --features float,libc
+            options: --no-default-features --features float,libc
           - directory: root
             options: --no-default-features --features async
           - directory: cmd/compile
@@ -36,6 +36,8 @@ jobs:
           - directory: cmd/interpret
             options: --release --no-default-features --features float,libc
           - directory: cmd/repl
+            options: --release --no-default-features --features float,libc
+          - directory: cmd/run
             options: --release --no-default-features --features float,libc
           - directory: engine
             options: --features libc

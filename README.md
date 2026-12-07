@@ -22,17 +22,17 @@ For the usage and examples, see [the documentation](https://raviqqe.com/stak/ins
 
 ### Commands
 
-To install [the interpreter](https://crates.io/crates/stak) and [REPL](https://crates.io/crates/stak-repl), run:
+To install [the interpreter](https://crates.io/crates/stak-run) and [REPL](https://crates.io/crates/stak-repl), run:
 
 ```sh
-cargo install stak
+cargo install stak-run
 cargo install stak-repl
 ```
 
 To install the interpreter as a smaller executable based on libc on Unix, run:
 
 ```sh
-cargo install stak --no-default-features --features float,libc
+cargo install stak-run --no-default-features --features float,libc
 ```
 
 ### Libraries
