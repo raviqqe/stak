@@ -21,7 +21,7 @@ pub fn main() -> Result<ExitCode, MainError> {
         writeln!(
             stdout(),
             "{} {}",
-            env!("CARGO_PKG_NAME"),
+            env!("CARGO_BIN_NAME"),
             env!("CARGO_PKG_VERSION")
         )?;
 

@@ -407,7 +407,7 @@ Feature: Exception
         """sh
         cat prelude.scm main.scm | stak-compile > main.bc
         """
-      And I run `stak-interpret main.bc`
+      And I run `stak-vm main.bc`
       Then the exit status should be 1
       And the stderr should contain "foo"
       And the stderr should contain "unknown"
@@ -451,7 +451,7 @@ Feature: Exception
         """sh
         cat prelude.scm main.scm | stak-compile > main.bc
         """
-      When I run `stak-interpret main.bc`
+      When I run `stak-vm main.bc`
       Then the exit status should be 1
       And the stdout should contain exactly:
         """

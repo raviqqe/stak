@@ -1572,22 +1572,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "stak-interpret"
-version = "0.12.36"
-dependencies = [
- "dlmalloc",
- "main_error",
- "stak-configuration",
- "stak-device",
- "stak-file",
- "stak-libc",
- "stak-process-context",
- "stak-r7rs",
- "stak-time",
- "stak-vm",
-]
-
-[[package]]
 name = "stak-libc"
 version = "0.12.36"
 dependencies = [
@@ -1757,6 +1741,22 @@ dependencies = [
  "stak-time",
  "stak-util",
  "winter-maybe-async",
+]
+
+[[package]]
+name = "stak-vm-run"
+version = "0.12.36"
+dependencies = [
+ "dlmalloc",
+ "main_error",
+ "stak-configuration",
+ "stak-device",
+ "stak-file",
+ "stak-libc",
+ "stak-process-context",
+ "stak-r7rs",
+ "stak-time",
+ "stak-vm",
 ]
 
 [[package]]

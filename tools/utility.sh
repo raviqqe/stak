@@ -82,7 +82,7 @@ prepare_bench() (
   esac
 
   cargo build --release -p stak-compile
-  cargo build --release -p stak-interpret -p stak-run $build_options
+  cargo build --release -p stak-run -p stak-vm-run $build_options
 
   export PATH=$PWD/target/release:$PATH
 
@@ -96,7 +96,7 @@ prepare_bench() (
 
 prepare_integration_test() (
   build_libc() (
-    cargo build --profile release_test --target-dir target/$1 -p stak-compile -p stak-interpret -p stak-repl -p stak-run --no-default-features --features $2
+    cargo build --profile release_test --target-dir target/$1 -p stak-compile -p stak-repl -p stak-run -p stak-vm-run --no-default-features --features $2
   )
 
   cargo build --profile release_test "$@"

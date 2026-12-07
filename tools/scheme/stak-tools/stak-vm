@@ -1,0 +1,5 @@
+#!/bin/sh
+
+set -e
+
+$(dirname $0)/../../../${STAK_TARGET_DIRECTORY:-target}/release_test/stak-vm "$@"

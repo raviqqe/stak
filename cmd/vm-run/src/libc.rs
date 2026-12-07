@@ -60,7 +60,7 @@ unsafe fn run(argc: isize, argv: *const *const i8) -> Result<(), Error> {
         let _ = writeln!(
             Stdout::new(),
             "{} {}",
-            env!("CARGO_PKG_NAME"),
+            env!("CARGO_BIN_NAME"),
             env!("CARGO_PKG_VERSION")
         );
 
