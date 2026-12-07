@@ -11,18 +11,19 @@ categories.workspace = true
 
 [dependencies]
 any-fn = "0.6.3"
-stak-device = { path = "../device", version = "0.12.36" }
+stak-device = { path = "../device", version = "0.12.36", default-features = false }
 stak-dynamic = { path = "../dynamic", version = "0.12.36" }
-stak-file = { path = "../file", version = "0.12.36" }
+stak-file = { path = "../file", version = "0.12.36", default-features = false }
 stak-module = { path = "../module", version = "0.12.36" }
-stak-process-context = { path = "../process-context", version = "0.12.36" }
+stak-process-context = { path = "../process-context", version = "0.12.36", default-features = false }
 stak-r7rs = { path = "../r7rs", version = "0.12.36" }
-stak-time = { path = "../time", version = "0.12.36" }
+stak-time = { path = "../time", version = "0.12.36", default-features = false }
 stak-util = { path = "../util", version = "0.12.36" }
 stak-vm = { path = "../vm", version = "0.12.36" }
 winter-maybe-async = "0.13.1"
 
 [features]
+default = ["std"]
 async = [
   "stak-device/async",
   "stak-file/async",

@@ -19,12 +19,12 @@ required-features = ["cli"]
 dlmalloc = { version = "0.2.14", features = ["global"], optional = true }
 main_error = { version = "0.1.2", optional = true }
 stak-configuration = { path = "../../configuration", version = "0.12.36" }
-stak-device = { path = "../../device", version = "0.12.36" }
-stak-file = { path = "../../file", version = "0.12.36" }
+stak-device = { path = "../../device", version = "0.12.36", default-features = false }
+stak-file = { path = "../../file", version = "0.12.36", default-features = false }
 stak-libc = { path = "../../libc", version = "0.12.36", optional = true }
-stak-process-context = { path = "../../process-context", version = "0.12.36" }
+stak-process-context = { path = "../../process-context", version = "0.12.36", default-features = false }
 stak-r7rs = { path = "../../r7rs", version = "0.12.36" }
-stak-time = { path = "../../time", version = "0.12.36" }
+stak-time = { path = "../../time", version = "0.12.36", default-features = false }
 stak-vm = { path = "../../vm", version = "0.12.36" }
 
 [features]

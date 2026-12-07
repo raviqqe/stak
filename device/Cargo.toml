@@ -28,6 +28,7 @@ winter-maybe-async = "0.13.1"
 stak-util = { path = "../util" }
 
 [features]
+default = ["std"]
 async = ["stak-vm/async", "winter-maybe-async/async"]
 libc = ["dep:rustix"]
 std = []

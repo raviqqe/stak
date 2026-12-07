@@ -29,6 +29,7 @@ winter-maybe-async = "0.13.1"
 tempfile = "3.27.0"
 
 [features]
+default = ["std"]
 async = ["stak-vm/async", "winter-maybe-async/async"]
 libc = ["dep:rustix"]
 std = []

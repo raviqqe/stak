@@ -20,11 +20,11 @@ stak-macro-util = { path = "../macro-util", version = "0.12.36" }
 syn = "3.0.3"
 
 [dev-dependencies]
-stak-device = { path = "../device" }
-stak-file = { path = "../file" }
-stak-process-context = { path = "../process-context" }
+stak-device = { path = "../device", default-features = false }
+stak-file = { path = "../file", default-features = false }
+stak-process-context = { path = "../process-context", default-features = false }
 stak-r7rs = { path = "../r7rs" }
-stak-time = { path = "../time" }
+stak-time = { path = "../time", default-features = false }
 stak-vm = { path = "../vm" }
 
 [features]
