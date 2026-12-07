@@ -1,11 +1,11 @@
-#[cfg(feature = "libc")]
+#[cfg(all(feature = "libc", unix))]
 mod libc;
 mod memory;
 #[cfg(feature = "std")]
 mod os;
 mod void;
 
-#[cfg(feature = "libc")]
+#[cfg(all(feature = "libc", unix))]
 pub use libc::LibcProcessContext;
 pub use memory::MemoryProcessContext;
 #[cfg(feature = "std")]
