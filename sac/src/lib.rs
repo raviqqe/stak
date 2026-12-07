@@ -62,6 +62,8 @@ macro_rules! main {
 #[doc(hidden)]
 #[macro_export]
 macro_rules! __print_version {
+    // TODO Take a writer instead of a write expression when `core::io::Write`
+    // is stabilized.
     ($string:ident, $write:expr) => {
         // Formatting the name at runtime costs more code.
         for $string in [
