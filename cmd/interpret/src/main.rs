@@ -17,8 +17,14 @@ extern crate std;
 mod options;
 
 // Dependencies of the libc backend are unused when both backends are enabled.
+#[cfg(all(
+    feature = "libc",
+    feature = "std",
+    any(target_os = "linux", target_os = "macos")
+))]
+use dlmalloc as _;
 #[cfg(all(feature = "libc", feature = "std"))]
-use {dlmalloc as _, stak_libc as _};
+use stak_libc as _;
 
 cfg_select! {
     feature = "std" => {

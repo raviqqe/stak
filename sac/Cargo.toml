@@ -10,7 +10,6 @@ keywords.workspace = true
 categories.workspace = true
 
 [dependencies]
-dlmalloc = { version = "0.2.14", features = ["global"], optional = true }
 main_error = { version = "0.1.2", optional = true }
 stak-configuration = { path = "../configuration", version = "0.12.36" }
 stak-device = { path = "../device", version = "0.12.36", default-features = false }
@@ -24,6 +23,9 @@ stak-vm = { path = "../vm", version = "0.12.36" }
 
 [dev-dependencies]
 stak = { path = "../root" }
+
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+dlmalloc = { version = "0.2.14", features = ["global"], optional = true }
 
 [features]
 default = ["libc", "std"]
