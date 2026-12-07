@@ -51,14 +51,14 @@ build_stak() (
 
   build_libc() (
     cargo build --release --target-dir target/libc -p $1 --no-default-features --features float,libc $options
-    cp target/libc/$target/release/$1 tmp/$1-libc
+    cp target/libc/$target/release/$2 tmp/$2-libc
   )
 
-  build stak
+  build stak-run
   build stak-interpret
 
-  build_libc stak
-  build_libc stak-interpret
+  build_libc stak-run stak
+  build_libc stak-interpret stak-interpret
 )
 
 cd $(dirname $0)/..

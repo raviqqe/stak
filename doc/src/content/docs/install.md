@@ -15,7 +15,7 @@ This page explains how to install Stak Scheme as command line tools or libraries
 To install the Stak Scheme interpreter, run the following command in your terminal.
 
 ```sh
-cargo install stak
+cargo install stak-run
 ```
 
 Now, you can run programs written in [R7RS Scheme][r7rs] with the `stak` command as follows.
@@ -35,7 +35,7 @@ The content of the `hello.scm` would look like:
 To install the interpreter as a smaller executable based on libc on Unix, run the following command in your terminal.
 
 ```sh
-cargo install stak --no-default-features --features float,libc
+cargo install stak-run --no-default-features --features float,libc
 ```
 
 ### Development tools

@@ -3,7 +3,7 @@ builds:
   - &rust
     binary: stak
     builder: rust
-    flags: --release -p=stak
+    flags: --release -p=stak-run
     id: stak
   - <<: *rust
     binary: stak-compile
