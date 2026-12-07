@@ -38,7 +38,7 @@ jobs:
           - directory: cmd/repl
             options: --release --no-default-features --features float,libc
           - directory: engine
-            options: --features libc
+            options: --no-default-features --features libc
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1

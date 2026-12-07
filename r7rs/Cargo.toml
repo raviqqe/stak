@@ -10,12 +10,12 @@ keywords.workspace = true
 categories.workspace = true
 
 [dependencies]
-stak-device = { path = "../device", version = "0.12.36" }
-stak-file = { path = "../file", version = "0.12.36" }
+stak-device = { path = "../device", version = "0.12.36", default-features = false }
+stak-file = { path = "../file", version = "0.12.36", default-features = false }
 stak-inexact = { path = "../inexact", version = "0.12.36" }
 stak-native = { path = "../native", version = "0.12.36" }
-stak-process-context = { path = "../process-context", version = "0.12.36" }
-stak-time = { path = "../time", version = "0.12.36" }
+stak-process-context = { path = "../process-context", version = "0.12.36", default-features = false }
+stak-time = { path = "../time", version = "0.12.36", default-features = false }
 stak-vm = { path = "../vm", version = "0.12.36" }
 winter-maybe-async = "0.13.1"
 

@@ -1,11 +1,11 @@
-#[cfg(feature = "libc")]
+#[cfg(all(feature = "libc", unix))]
 mod libc;
 #[cfg(feature = "std")]
 mod os;
 mod void;
 
 use core::error::Error;
-#[cfg(feature = "libc")]
+#[cfg(all(feature = "libc", unix))]
 pub use libc::LibcClock;
 #[cfg(feature = "std")]
 pub use os::OsClock;

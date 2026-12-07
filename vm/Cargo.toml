@@ -18,12 +18,12 @@ winter-maybe-async = "0.13.1"
 
 [dev-dependencies]
 insta = "1.47.2"
-stak-device = { path = "../device" }
-stak-file = { path = "../file" }
+stak-device = { path = "../device", default-features = false }
+stak-file = { path = "../file", default-features = false }
 stak-macro = { path = "../macro" }
-stak-process-context = { path = "../process-context" }
+stak-process-context = { path = "../process-context", default-features = false }
 stak-r7rs = { path = "../r7rs" }
-stak-time = { path = "../time" }
+stak-time = { path = "../time", default-features = false }
 
 [features]
 async = [

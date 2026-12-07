@@ -1,6 +1,6 @@
 mod buffer_error;
 mod fixed_buffer;
-#[cfg(feature = "libc")]
+#[cfg(all(feature = "libc", unix))]
 pub mod libc;
 #[cfg(feature = "std")]
 mod read_write;

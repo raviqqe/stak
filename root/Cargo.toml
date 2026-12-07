@@ -14,15 +14,15 @@ name = "stak"
 required-features = ["cli"]
 
 [dependencies]
-stak-device = { path = "../device", version = "0.12.36" }
+stak-device = { path = "../device", version = "0.12.36", default-features = false }
 stak-dynamic = { path = "../dynamic", version = "0.12.36", optional = true }
-stak-engine = { path = "../engine", version = "0.12.36", optional = true }
-stak-file = { path = "../file", version = "0.12.36" }
+stak-engine = { path = "../engine", version = "0.12.36", default-features = false, optional = true }
+stak-file = { path = "../file", version = "0.12.36", default-features = false }
 stak-module = { path = "../module", version = "0.12.36" }
-stak-process-context = { path = "../process-context", version = "0.12.36" }
+stak-process-context = { path = "../process-context", version = "0.12.36", default-features = false }
 stak-r7rs = { path = "../r7rs", version = "0.12.36" }
-stak-sac = { path = "../sac", version = "0.12.36" }
-stak-time = { path = "../time", version = "0.12.36" }
+stak-sac = { path = "../sac", version = "0.12.36", default-features = false }
+stak-time = { path = "../time", version = "0.12.36", default-features = false }
 stak-vm = { path = "../vm", version = "0.12.36" }
 
 [dev-dependencies]
@@ -32,7 +32,7 @@ stak-build = { path = "../build" }
 stak-build = { path = "../build", version = "0.12.36" }
 
 [features]
-default = ["float", "std"]
+default = ["float", "libc", "std"]
 alloc = ["dep:stak-dynamic", "dep:stak-engine"]
 async = [
   "stak-build/async",

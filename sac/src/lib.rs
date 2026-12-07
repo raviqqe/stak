@@ -16,7 +16,7 @@ pub mod __private {
     pub use crate::options::Options;
     #[cfg(feature = "std")]
     pub use crate::run::run;
-    #[cfg(feature = "libc")]
+    #[cfg(all(feature = "libc", unix))]
     pub use crate::run::run_libc;
     #[cfg(feature = "libc")]
     pub use dlmalloc;

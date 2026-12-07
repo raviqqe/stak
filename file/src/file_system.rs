@@ -1,5 +1,5 @@
 mod error;
-#[cfg(feature = "libc")]
+#[cfg(all(feature = "libc", unix))]
 mod libc;
 mod memory;
 #[cfg(feature = "std")]
@@ -9,7 +9,7 @@ mod void;
 
 pub use self::error::FileError;
 use core::error::Error;
-#[cfg(feature = "libc")]
+#[cfg(all(feature = "libc", unix))]
 pub use libc::LibcFileSystem;
 pub use memory::MemoryFileSystem;
 #[cfg(feature = "std")]

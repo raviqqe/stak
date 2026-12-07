@@ -11,6 +11,13 @@ categories.workspace = true
 
 [dependencies]
 heapless = { version = "0.9.3", default-features = false }
+stak-vm = { path = "../vm", version = "0.12.36" }
+winter-maybe-async = "0.13.1"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+[target."cfg(unix)".dependencies]
 rustix = {
   version = "1.1.4",
   default-features = false,
@@ -19,13 +26,9 @@ rustix = {
   ],
   optional = true
 }
-stak-vm = { path = "../vm", version = "0.12.36" }
-winter-maybe-async = "0.13.1"
-
-[dev-dependencies]
-tempfile = "3.27.0"
 
 [features]
+default = ["libc", "std"]
 async = ["stak-vm/async", "winter-maybe-async/async"]
 libc = ["dep:rustix"]
 std = []
