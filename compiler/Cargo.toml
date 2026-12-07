@@ -9,6 +9,17 @@ license.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
+[features]
+async = [
+  "stak-device/async",
+  "stak-file/async",
+  "stak-process-context/async",
+  "stak-r7rs/async",
+  "stak-time/async",
+  "stak-vm/async",
+]
+float = ["stak-vm/float"]
+
 [dependencies]
 stak-configuration = { path = "../configuration", version = "0.12.36" }
 stak-device = { path = "../device", version = "0.12.36", features = ["std"] }
@@ -20,17 +31,6 @@ stak-vm = { path = "../vm", version = "0.12.36" }
 
 [dev-dependencies]
 indoc = "2.0.7"
-
-[features]
-async = [
-  "stak-device/async",
-  "stak-file/async",
-  "stak-process-context/async",
-  "stak-r7rs/async",
-  "stak-time/async",
-  "stak-vm/async",
-]
-float = ["stak-vm/float"]
 
 [lints]
 workspace = true

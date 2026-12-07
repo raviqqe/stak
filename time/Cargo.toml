@@ -12,6 +12,11 @@ categories.workspace = true
 [package.metadata.docs.rs]
 features = ["libc", "std"]
 
+[features]
+async = ["stak-vm/async", "winter-maybe-async/async"]
+libc = ["dep:rustix"]
+std = []
+
 [dependencies]
 rustix = {
   version = "1.1.4",
@@ -23,11 +28,6 @@ rustix = {
 }
 stak-vm = { path = "../vm", version = "0.12.36" }
 winter-maybe-async = "0.13.1"
-
-[features]
-async = ["stak-vm/async", "winter-maybe-async/async"]
-libc = ["dep:rustix"]
-std = []
 
 [lints]
 workspace = true

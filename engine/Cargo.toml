@@ -9,19 +9,6 @@ license.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
-[dependencies]
-any-fn = "0.6.3"
-stak-device = { path = "../device", version = "0.12.36" }
-stak-dynamic = { path = "../dynamic", version = "0.12.36" }
-stak-file = { path = "../file", version = "0.12.36" }
-stak-module = { path = "../module", version = "0.12.36" }
-stak-process-context = { path = "../process-context", version = "0.12.36" }
-stak-r7rs = { path = "../r7rs", version = "0.12.36" }
-stak-time = { path = "../time", version = "0.12.36" }
-stak-util = { path = "../util", version = "0.12.36" }
-stak-vm = { path = "../vm", version = "0.12.36" }
-winter-maybe-async = "0.13.1"
-
 [features]
 async = [
   "stak-device/async",
@@ -34,6 +21,19 @@ async = [
 ]
 libc = ["stak-device/libc"]
 std = ["stak-device/std"]
+
+[dependencies]
+any-fn = "0.6.3"
+stak-device = { path = "../device", version = "0.12.36" }
+stak-dynamic = { path = "../dynamic", version = "0.12.36" }
+stak-file = { path = "../file", version = "0.12.36" }
+stak-module = { path = "../module", version = "0.12.36" }
+stak-process-context = { path = "../process-context", version = "0.12.36" }
+stak-r7rs = { path = "../r7rs", version = "0.12.36" }
+stak-time = { path = "../time", version = "0.12.36" }
+stak-util = { path = "../util", version = "0.12.36" }
+stak-vm = { path = "../vm", version = "0.12.36" }
+winter-maybe-async = "0.13.1"
 
 [lints]
 workspace = true

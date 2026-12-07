@@ -9,6 +9,9 @@ license.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
+[features]
+cli = ["dep:clap"]
+
 [[bin]]
 name = "stak-lzss"
 required-features = ["cli"]
@@ -20,9 +23,6 @@ clap = { version = "4.6.1", features = ["derive"], optional = true }
 pretty_assertions = "1.4.1"
 quickcheck = "1.1.0"
 quickcheck_macros = "1.2.0"
-
-[features]
-cli = ["dep:clap"]
 
 [lints]
 workspace = true
