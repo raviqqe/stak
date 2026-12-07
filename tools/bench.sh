@@ -38,7 +38,7 @@ cd bench/src
 for file in $(ls */main.scm | sort | grep $filter); do
   base=${file%.scm}
 
-  scripts="stak $file,stak-interpret $base.bc,chibi-scheme $file,gosh $file,guile $file"
+  scripts="stak $file,stak-vm $base.bc,chibi-scheme $file,gosh $file,guile $file"
 
   if [ $(dirname $base) != eval ]; then
     scripts="$scripts,gsi $file"

@@ -43,10 +43,10 @@ cargo install stak-run --no-default-features --features float,libc
 To install development tools of Stak Scheme, run the following command in your terminal:
 
 ```sh
-cargo install stak-compile stak-interpret
+cargo install stak-compile stak-vm-run
 ```
 
-The `stak-compile` command is a Scheme-to-bytecode compiler. The `stak-interpret` command is a bytecode interpreter that ingests and runs bytecode files built by the `stak-compile` command.
+The `stak-compile` command is a Scheme-to-bytecode compiler. The `stak-vm` command is a bytecode interpreter that ingests and runs bytecode files built by the `stak-compile` command.
 
 ## Libraries
 
