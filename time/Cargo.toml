@@ -9,6 +9,9 @@ license.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
+[package.metadata.docs.rs]
+features = ["libc", "std"]
+
 [dependencies]
 rustix = {
   version = "1.1.4",
