@@ -59,6 +59,22 @@ macro_rules! main {
     };
 }
 
+#[doc(hidden)]
+#[macro_export]
+macro_rules! __print_version {
+    // TODO Take a writer instead of a write expression when `core::io::Write`
+    // is stabilized.
+    ($string:ident, $write:expr) => {
+        // Formatting the name at runtime costs more code.
+        for $string in [
+            option_env!("CARGO_BIN_NAME").unwrap_or(env!("CARGO_PKG_NAME")),
+            concat!(" ", env!("CARGO_PKG_VERSION"), "\n"),
+        ] {
+            $write;
+        }
+    };
+}
+
 cfg_select! {
     feature = "std" => {
         #[doc(hidden)]
@@ -79,13 +95,7 @@ cfg_select! {
                     let options = Options::parse(args())?;
 
                     if options.version() {
-                        // Formatting the name at runtime costs more code.
-                        for string in [
-                            option_env!("CARGO_BIN_NAME").unwrap_or(env!("CARGO_PKG_NAME")),
-                            concat!(" ", env!("CARGO_PKG_VERSION"), "\n"),
-                        ] {
-                            stdout().write_all(string.as_bytes())?;
-                        }
+                        $crate::__print_version!(string, stdout().write_all(string.as_bytes())?);
 
                         return Ok(ExitCode::SUCCESS);
                     }
@@ -149,13 +159,9 @@ cfg_select! {
                     });
 
                     if options.version() {
-                        // Formatting the name at runtime costs more code.
-                        for string in [
-                            option_env!("CARGO_BIN_NAME").unwrap_or(env!("CARGO_PKG_NAME")),
-                            concat!(" ", env!("CARGO_PKG_VERSION"), "\n"),
-                        ] {
+                        $crate::__print_version!(string, {
                             let _ = Stdout::new().write_str(string);
-                        }
+                        });
 
                         exit(0);
                     }
@@ -190,10 +196,23 @@ cfg_select! {
 
 #[cfg(test)]
 mod tests {
+    use alloc::string::String;
     use std::panic::catch_unwind;
 
     #[test]
     fn catch_panic() {
         assert!(catch_unwind(|| panic!()).is_err());
+    }
+
+    #[test]
+    fn print_version() {
+        let mut message = String::new();
+
+        __print_version!(string, message.push_str(string));
+
+        assert_eq!(
+            message,
+            concat!("stak-sac ", env!("CARGO_PKG_VERSION"), "\n")
+        );
     }
 }
