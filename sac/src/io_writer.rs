@@ -1,21 +1,25 @@
 use core::fmt;
 use std::io::Write;
 
-/// A formatting writer that writes bytes into a writer.
+/// A formatting writer for an I/O writer.
 // TODO Remove this when `core::io::Write` is stabilized.
 #[derive(Debug)]
-pub struct IoWriter<W: Write>(W);
+pub struct IoWriter<W: Write> {
+    writer: W,
+}
 
 impl<W: Write> IoWriter<W> {
     /// Creates a formatting writer.
     pub const fn new(writer: W) -> Self {
-        Self(writer)
+        Self { writer }
     }
 }
 
 impl<W: Write> fmt::Write for IoWriter<W> {
     fn write_str(&mut self, string: &str) -> fmt::Result {
-        self.0.write_all(string.as_bytes()).map_err(|_| fmt::Error)
+        self.writer
+            .write_all(string.as_bytes())
+            .map_err(|_| fmt::Error)
     }
 }
 
