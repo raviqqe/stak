@@ -9,6 +9,9 @@ license.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
+[package.metadata.docs.rs]
+features = ["libc", "std"]
+
 [dependencies]
 dlmalloc = { version = "0.2.14", features = ["global"], optional = true }
 main_error = { version = "0.1.2", optional = true }

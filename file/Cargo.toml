@@ -9,6 +9,9 @@ license.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
+[package.metadata.docs.rs]
+features = ["libc", "std"]
+
 [dependencies]
 heapless = { version = "0.9.3", default-features = false }
 rustix = {
