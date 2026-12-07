@@ -13,11 +13,11 @@ Feature: Tools
     Then the stdout should contain "<command> "
 
     Examples:
-      | command        |
-      | stak           |
-      | stak-compile   |
-      | stak-interpret |
-      | stak-repl      |
+      | command      |
+      | stak         |
+      | stak-compile |
+      | stak-repl    |
+      | stak-vm      |
 
   Scenario Outline: Set a heap size
     Given a file named "main.scm" with:
@@ -53,7 +53,7 @@ Feature: Tools
       """sh
       cat prelude.scm main.scm | stak-compile > main.bc
       """
-    When I run `stak-interpret <option> main.bc`
+    When I run `stak-vm <option> main.bc`
     Then the exit status should be 1
     And the stderr should contain "Error: out of memory"
 
@@ -63,7 +63,7 @@ Feature: Tools
       | --heap-size 0 |
 
   Scenario Outline: Set an invalid heap size for bytecode
-    When I run `stak-interpret <option>`
+    When I run `stak-vm <option>`
     Then the exit status should be 1
     And the stderr should contain "Error: invalid heap size"
 
@@ -94,7 +94,7 @@ Feature: Tools
       """sh
       cat prelude.scm main.scm | stak-compile > main.bc
       """
-    When I successfully run `stak-interpret main.bc --version`
+    When I successfully run `stak-vm main.bc --version`
     Then the stdout should contain exactly "--version"
 
   Scenario: Strip options from a command line of a script
@@ -134,7 +134,7 @@ Feature: Tools
       """sh
       cat prelude.scm main.scm | stak-compile > main.bc
       """
-    When I successfully run `stak-interpret -s 1000000 main.bc foo`
+    When I successfully run `stak-vm -s 1000000 main.bc foo`
     Then the stdout should contain exactly:
       """
       ("main.bc" "foo")
@@ -151,18 +151,18 @@ Feature: Tools
       """sh
       cat prelude.scm main.scm | stak-compile > main.bc
       """
-    When I successfully run `stak-interpret -- main.bc foo`
+    When I successfully run `stak-vm -- main.bc foo`
     Then the stdout should contain exactly:
       """
       ("main.bc" "foo")
       """
 
-  Scenario: Interpret no bytecode file
-    When I run `stak-interpret`
+  Scenario: Run no bytecode file
+    When I run `stak-vm`
     Then the exit status should be 1
     And the stderr should contain "Error: bytecode file missing"
 
-  Scenario: Interpret a nonexistent bytecode file
-    When I run `stak-interpret foo.bc`
+  Scenario: Run a nonexistent bytecode file
+    When I run `stak-vm foo.bc`
     Then the exit status should be 1
     And the stderr should contain "Error: "

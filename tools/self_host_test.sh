@@ -14,7 +14,7 @@ compile() (
   if [ $1 -eq 0 ]; then
     log stak compile.scm
   else
-    log $target/stak-interpret $directory/stage$1.bc
+    log $target/stak-vm $directory/stage$1.bc
   fi
 )
 
