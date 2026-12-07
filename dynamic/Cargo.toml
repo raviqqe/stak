@@ -9,6 +9,9 @@ license.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
+[features]
+async = ["stak-vm/async", "winter-maybe-async/async"]
+
 [dependencies]
 any-fn = { version = "0.6.3" }
 bitvec = { version = "1.0.1", default-features = false, features = ["alloc"] }
@@ -18,9 +21,6 @@ winter-maybe-async = { version = "0.13.1" }
 
 [dev-dependencies]
 tokio = { version = "1.52.3", features = ["macros", "rt-multi-thread"] }
-
-[features]
-async = ["stak-vm/async", "winter-maybe-async/async"]
 
 [lints]
 workspace = true

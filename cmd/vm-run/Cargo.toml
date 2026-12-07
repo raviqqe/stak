@@ -9,6 +9,32 @@ license.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
+[features]
+default = ["float", "std"]
+cli = []
+float = ["stak-vm/float"]
+float62 = ["stak-vm/float62"]
+gc_always = ["stak-vm/gc_always"]
+libc = [
+  "dep:dlmalloc",
+  "dep:stak-libc",
+  "cli",
+  "stak-device/libc",
+  "stak-file/libc",
+  "stak-process-context/libc",
+  "stak-time/libc",
+]
+std = [
+  "dep:main_error",
+  "cli",
+  "stak-device/std",
+  "stak-file/std",
+  "stak-process-context/std",
+  "stak-time/std",
+]
+trace_instruction = ["stak-vm/trace_instruction"]
+trace_memory = ["stak-vm/trace_memory"]
+
 [[bin]]
 doc = false
 name = "stak-vm"
@@ -26,32 +52,6 @@ stak-process-context = { path = "../../process-context", version = "0.12.36" }
 stak-r7rs = { path = "../../r7rs", version = "0.12.36" }
 stak-time = { path = "../../time", version = "0.12.36" }
 stak-vm = { path = "../../vm", version = "0.12.36" }
-
-[features]
-default = ["float", "std"]
-cli = []
-float = ["stak-vm/float"]
-float62 = ["stak-vm/float62"]
-gc_always = ["stak-vm/gc_always"]
-libc = [
-  "cli",
-  "dep:dlmalloc",
-  "dep:stak-libc",
-  "stak-device/libc",
-  "stak-file/libc",
-  "stak-process-context/libc",
-  "stak-time/libc",
-]
-std = [
-  "cli",
-  "dep:main_error",
-  "stak-device/std",
-  "stak-file/std",
-  "stak-process-context/std",
-  "stak-time/std",
-]
-trace_instruction = ["stak-vm/trace_instruction"]
-trace_memory = ["stak-vm/trace_memory"]
 
 [lints]
 workspace = true

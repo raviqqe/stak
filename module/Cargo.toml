@@ -9,11 +9,11 @@ license.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
-[dependencies]
-hmr = { version = "0.2.5", optional = true }
-
 [features]
 hot-reload = ["dep:hmr"]
+
+[dependencies]
+hmr = { version = "0.2.5", optional = true }
 
 [lints]
 workspace = true

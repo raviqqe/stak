@@ -9,6 +9,14 @@ license.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
+[features]
+default = ["float", "std"]
+cli = []
+float = ["stak-sac/float"]
+float62 = ["stak-sac/float62"]
+libc = ["cli", "stak-sac/libc"]
+std = ["cli", "stak-sac/std"]
+
 [[bin]]
 doc = false
 name = "stak"
@@ -17,14 +25,6 @@ required-features = ["cli"]
 
 [dependencies]
 stak-sac = { path = "../../sac", version = "0.12.36" }
-
-[features]
-default = ["float", "std"]
-cli = []
-float = ["stak-sac/float"]
-float62 = ["stak-sac/float62"]
-libc = ["cli", "stak-sac/libc"]
-std = ["cli", "stak-sac/std"]
 
 [lints]
 workspace = true

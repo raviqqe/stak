@@ -12,14 +12,14 @@ categories.workspace = true
 [package.metadata.docs.rs]
 features = ["libc", "std"]
 
-[dependencies]
-stak-vm = { path = "../vm", version = "0.12.36" }
-winter-maybe-async = "0.13.1"
-
 [features]
 async = ["stak-vm/async", "winter-maybe-async/async"]
 libc = []
 std = []
+
+[dependencies]
+stak-vm = { path = "../vm", version = "0.12.36" }
+winter-maybe-async = "0.13.1"
 
 [lints]
 workspace = true
