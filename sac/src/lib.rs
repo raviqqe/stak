@@ -5,19 +5,24 @@
 
 #[cfg(any(feature = "libc", feature = "std"))]
 extern crate alloc;
-#[cfg(test)]
+#[cfg(any(feature = "std", test))]
 extern crate std;
 
+#[cfg(feature = "std")]
+mod io_writer;
 mod options;
 mod run;
+mod version;
 
 #[doc(hidden)]
 pub mod __private {
-    pub use crate::options::Options;
+    #[cfg(feature = "std")]
+    pub use crate::io_writer::IoWriter;
     #[cfg(feature = "std")]
     pub use crate::run::run;
     #[cfg(feature = "libc")]
     pub use crate::run::run_libc;
+    pub use crate::{options::Options, version::print_version};
     #[cfg(feature = "libc")]
     pub use dlmalloc;
     #[cfg(feature = "std")]
@@ -65,27 +70,22 @@ cfg_select! {
         #[macro_export]
         macro_rules! __main {
             ($path:expr, $heap_size:expr) => {
-                use std::{
-                    env::args,
-                    io::{Write, stdout},
-                    process::ExitCode,
-                };
+                use std::{env::args, io::stdout, process::ExitCode};
                 use $crate::__private::{
-                    Options, main_error::MainError, run, stak_macro::include_r7rs,
-                    stak_r7rs::SmallError,
+                    IoWriter, Options, main_error::MainError, print_version, run,
+                    stak_macro::include_r7rs, stak_r7rs::SmallError,
                 };
 
                 fn main() -> Result<ExitCode, MainError> {
                     let options = Options::parse(args())?;
 
                     if options.version() {
-                        // Formatting the name at runtime costs more code.
-                        for string in [
-                            option_env!("CARGO_BIN_NAME").unwrap_or(env!("CARGO_PKG_NAME")),
-                            concat!(" ", env!("CARGO_PKG_VERSION"), "\n"),
-                        ] {
-                            stdout().write_all(string.as_bytes())?;
-                        }
+                        print_version(
+                            IoWriter::new(stdout()),
+                            option_env!("CARGO_BIN_NAME"),
+                            env!("CARGO_PKG_NAME"),
+                            env!("CARGO_PKG_VERSION"),
+                        );
 
                         return Ok(ExitCode::SUCCESS);
                     }
@@ -119,7 +119,7 @@ cfg_select! {
                 use $crate::__private::{
                     Options,
                     dlmalloc::GlobalDlmalloc,
-                    run_libc,
+                    print_version, run_libc,
                     stak_device::libc::{Stderr, Stdout},
                     stak_libc::exit,
                     stak_macro::include_r7rs,
@@ -149,13 +149,12 @@ cfg_select! {
                     });
 
                     if options.version() {
-                        // Formatting the name at runtime costs more code.
-                        for string in [
-                            option_env!("CARGO_BIN_NAME").unwrap_or(env!("CARGO_PKG_NAME")),
-                            concat!(" ", env!("CARGO_PKG_VERSION"), "\n"),
-                        ] {
-                            let _ = Stdout::new().write_str(string);
-                        }
+                        print_version(
+                            Stdout::new(),
+                            option_env!("CARGO_BIN_NAME"),
+                            env!("CARGO_PKG_NAME"),
+                            env!("CARGO_PKG_VERSION"),
+                        );
 
                         exit(0);
                     }
