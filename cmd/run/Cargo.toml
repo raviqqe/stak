@@ -16,10 +16,10 @@ path = "src/main.rs"
 required-features = ["cli"]
 
 [dependencies]
-stak-sac = { path = "../../sac", version = "0.12.36" }
+stak-sac = { path = "../../sac", version = "0.12.36", default-features = false }
 
 [features]
-default = ["float", "std"]
+default = ["float", "libc", "std"]
 cli = []
 float = ["stak-sac/float"]
 float62 = ["stak-sac/float62"]
