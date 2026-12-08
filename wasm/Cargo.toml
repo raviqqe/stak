@@ -9,30 +9,6 @@ license.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
-[lib]
-crate-type = ["cdylib", "rlib"]
-
-[dependencies]
-stak-compiler = { path = "../compiler", version = "0.12.36", features = ["float"], optional = true }
-stak-device = { path = "../device", version = "0.12.36", default-features = false, features = ["std"], optional = true }
-stak-file = { path = "../file", version = "0.12.36", default-features = false, optional = true }
-stak-module = { path = "../module", version = "0.12.36", optional = true }
-stak-process-context = { path = "../process-context", version = "0.12.36", default-features = false, optional = true }
-stak-r7rs = { path = "../r7rs", version = "0.12.36", optional = true }
-stak-time = { path = "../time", version = "0.12.36", default-features = false, optional = true }
-stak-vm = { path = "../vm", version = "0.12.36", features = ["float"], optional = true }
-wasm-bindgen = { version = "0.2.97", optional = true }
-wasm-bindgen-futures = { version = "0.4.50", optional = true }
-winter-maybe-async = { version = "0.13.1", optional = true }
-
-[dev-dependencies]
-stak-configuration = { path = "../configuration" }
-stak-macro = { path = "../macro" }
-wasm-bindgen-test = "0.3.47"
-
-[build-dependencies]
-stak-build = { path = "../build", version = "0.12.36" }
-
 [features]
 default = ["compile", "repl", "run", "run_vm"]
 async = [
@@ -78,6 +54,30 @@ run_vm = [
   "dep:stak-vm",
   "dep:wasm-bindgen",
 ]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+stak-compiler = { path = "../compiler", version = "0.12.36", features = ["float"], optional = true }
+stak-device = { path = "../device", version = "0.12.36", default-features = false, features = ["std"], optional = true }
+stak-file = { path = "../file", version = "0.12.36", default-features = false, optional = true }
+stak-module = { path = "../module", version = "0.12.36", optional = true }
+stak-process-context = { path = "../process-context", version = "0.12.36", default-features = false, optional = true }
+stak-r7rs = { path = "../r7rs", version = "0.12.36", optional = true }
+stak-time = { path = "../time", version = "0.12.36", default-features = false, optional = true }
+stak-vm = { path = "../vm", version = "0.12.36", features = ["float"], optional = true }
+wasm-bindgen = { version = "0.2.97", optional = true }
+wasm-bindgen-futures = { version = "0.4.50", optional = true }
+winter-maybe-async = { version = "0.13.1", optional = true }
+
+[dev-dependencies]
+stak-configuration = { path = "../configuration" }
+stak-macro = { path = "../macro" }
+wasm-bindgen-test = "0.3.47"
+
+[build-dependencies]
+stak-build = { path = "../build", version = "0.12.36" }
 
 [lints]
 workspace = true

@@ -9,6 +9,10 @@ license.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
+[features]
+default = ["float"]
+float = ["stak-vm/float"]
+
 [dependencies]
 clap = { version = "4.6.1", features = ["derive"] }
 main_error = "0.1.2"
@@ -27,10 +31,6 @@ stak-profiler = { path = "../../profiler", version = "0.12.36" }
 stak-r7rs = { path = "../../r7rs", version = "0.12.36" }
 stak-time = { path = "../../time", version = "0.12.36", default-features = false, features = ["std"] }
 stak-vm = { path = "../../vm", version = "0.12.36", features = ["profile"] }
-
-[features]
-default = ["float"]
-float = ["stak-vm/float"]
 
 [lints]
 workspace = true

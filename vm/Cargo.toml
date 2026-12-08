@@ -9,22 +9,6 @@ license.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
-[dependencies]
-libm = { version = "0.2.16", default-features = false, optional = true }
-nonbox = { version = "0.5.18", optional = true }
-stak-lzss = { path = "../lzss", version = "0.12.36" }
-stak-util = { path = "../util", version = "0.12.36" }
-winter-maybe-async = "0.13.1"
-
-[dev-dependencies]
-insta = "1.47.2"
-stak-device = { path = "../device", default-features = false }
-stak-file = { path = "../file", default-features = false }
-stak-macro = { path = "../macro" }
-stak-process-context = { path = "../process-context", default-features = false }
-stak-r7rs = { path = "../r7rs" }
-stak-time = { path = "../time", default-features = false }
-
 [features]
 async = [
   "stak-device/async",
@@ -41,6 +25,22 @@ gc_always = []
 profile = []
 trace_instruction = []
 trace_memory = []
+
+[dependencies]
+libm = { version = "0.2.16", default-features = false, optional = true }
+nonbox = { version = "0.5.18", optional = true }
+stak-lzss = { path = "../lzss", version = "0.12.36" }
+stak-util = { path = "../util", version = "0.12.36" }
+winter-maybe-async = "0.13.1"
+
+[dev-dependencies]
+insta = "1.47.2"
+stak-device = { path = "../device", default-features = false }
+stak-file = { path = "../file", default-features = false }
+stak-macro = { path = "../macro" }
+stak-process-context = { path = "../process-context", default-features = false }
+stak-r7rs = { path = "../r7rs" }
+stak-time = { path = "../time", default-features = false }
 
 [lints]
 workspace = true

@@ -9,6 +9,17 @@ license.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
+[features]
+async = [
+  "stak-compiler/async",
+  "stak-device/async",
+  "stak-file/async",
+  "stak-process-context/async",
+  "stak-r7rs/async",
+  "stak-time/async",
+  "stak-vm/async",
+]
+
 [lib]
 proc-macro = true
 
@@ -26,17 +37,6 @@ stak-process-context = { path = "../process-context", default-features = false }
 stak-r7rs = { path = "../r7rs" }
 stak-time = { path = "../time", default-features = false }
 stak-vm = { path = "../vm" }
-
-[features]
-async = [
-  "stak-compiler/async",
-  "stak-device/async",
-  "stak-file/async",
-  "stak-process-context/async",
-  "stak-r7rs/async",
-  "stak-time/async",
-  "stak-vm/async",
-]
 
 [lints]
 workspace = true
