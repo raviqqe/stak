@@ -10,7 +10,7 @@ keywords.workspace = true
 categories.workspace = true
 
 [package.metadata.docs.rs]
-features = ["libc", "std"]
+features = ["hot-reload", "libc", "std"]
 
 [features]
 default = ["float", "std"]
