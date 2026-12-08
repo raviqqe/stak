@@ -1,5 +1,6 @@
 //! Modules in Stak Scheme.
 
+#![cfg_attr(all(doc, not(doctest)), feature(doc_cfg))]
 #![no_std]
 
 mod guard;
