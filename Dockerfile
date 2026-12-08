@@ -4,11 +4,12 @@ RUN apk update && apk add build-base
 RUN cargo install --locked stak
 
 ARG BINARY=stak
+ARG FEATURES=float,libc
 ARG PACKAGE=stak-run
 
 ADD . /src
 WORKDIR /src
-RUN cargo build --locked --release -p $PACKAGE --target $(uname -m)-unknown-linux-musl
+RUN cargo build --locked --release -p $PACKAGE --no-default-features --features $FEATURES --target $(uname -m)-unknown-linux-musl
 RUN cp target/*-unknown-linux-musl/release/$BINARY /app
 
 FROM scratch
