@@ -68,7 +68,9 @@ jobs:
             package: stak-run
           - binary: stak-compile
           - binary: stak-decode
+            features: libc
           - binary: stak-profile
+            features: float
           - binary: stak-repl
           - binary: stak-vm
             package: stak-vm-run
@@ -108,6 +110,7 @@ jobs:
         with:
           build-args: |
             BINARY=${{ matrix.image.binary }}
+            FEATURES=${{ matrix.image.features || 'float,libc' }}
             PACKAGE=${{ matrix.image.package || matrix.image.binary }}
           platforms: |
             linux/amd64
