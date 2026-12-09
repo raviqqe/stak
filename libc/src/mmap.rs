@@ -115,7 +115,7 @@ mod tests {
 
         #[test]
         fn fail_to_map_too_large_memory() {
-            // The size in bytes wraps around to that of one element.
+            // The size in bytes would wrap around to that of one element.
             // spell-checker: disable-next-line
             assert_eq!(map(usize::MAX / size_of::<u64>() + 2), Err(Errno::NOMEM));
         }

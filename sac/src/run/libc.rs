@@ -79,7 +79,7 @@ mod tests {
     #[test]
     fn run_with_too_large_heap() {
         assert_eq!(
-            // The size in bytes wraps around to that of one element.
+            // The size in bytes would wrap around to that of one element.
             run_bytecode(compile_r7rs!(""), usize::MAX / size_of::<Value>() + 2),
             Err(SmallError::Vm(Error::OutOfMemory))
         );
