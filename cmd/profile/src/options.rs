@@ -1,6 +1,6 @@
 mod error;
 
-pub use error::OptionError;
+use error::OptionError;
 
 #[derive(Debug, Eq, PartialEq)]
 pub enum Command<T> {
@@ -33,7 +33,7 @@ impl<T: AsRef<str>> Command<T> {
         {
             Some("--version") => Ok(Self::Version),
             Some("run") => Self::parse_run(arguments),
-            Some("analyze") => Self::parse_analyze(arguments),
+            Some("analyze") => Self::parse_analyze(arguments.map(|(_, argument)| argument)),
             _ => Err(OptionError::Command),
         }
     }
@@ -75,12 +75,8 @@ impl<T: AsRef<str>> Command<T> {
         })
     }
 
-    fn parse_analyze(mut arguments: impl Iterator<Item = (usize, T)>) -> Result<Self, OptionError> {
-        let analysis = match arguments
-            .next()
-            .as_ref()
-            .map(|(_, argument)| argument.as_ref())
-        {
+    fn parse_analyze(mut arguments: impl Iterator<Item = T>) -> Result<Self, OptionError> {
+        let analysis = match arguments.next().as_ref().map(AsRef::as_ref) {
             Some("duration") => Analysis::Duration,
             Some("stack-collapse") => Analysis::StackCollapse,
             Some("stack-reverse") => Analysis::StackReverse,
