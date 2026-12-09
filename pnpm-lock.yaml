@@ -234,8 +234,8 @@ importers:
         specifier: ^1.88.0
         version: 1.88.0(preact@11.3.0)
       monza-editor:
-        specifier: ^0.6.1
-        version: 0.6.1
+        specifier: ^0.6.2
+        version: 0.6.2
       nanostores:
         specifier: ^1.5.5
         version: 1.5.5
@@ -1983,9 +1983,6 @@ packages:
 
   micromark@4.0.2:
     resolution: {integrity: sha512-zpe98Q6kvavpCr1NPVSCMebCKfD7CA2NqZ+rykeNhONIJBpc1tFKt9hucLGwha3jNTNI8lHpctWJWoimVF4PfA==}
-
-  monza-editor@0.6.1:
-    resolution: {integrity: sha512-AbeoE00nzbob96ETgaKd2iKLE5BccKII0puNYSx9N6rXrBikywaKgoUw/TGZIl6liLZFprFNmoL0VnI/bokWrg==}
 
   monza-editor@0.6.2:
     resolution: {integrity: sha512-zN4n8hH6oxuwLUzpUzg5uyCfb56rjAcXF8heuePpFHWhLsMn07dPIk6W3BDhZKRZxDSFwHaOaJb00k8H/HmA8g==}
@@ -4503,8 +4500,6 @@ snapshots:
       micromark-util-types: 2.0.2
     transitivePeerDependencies:
       - supports-color
-
-  monza-editor@0.6.1: {}
 
   monza-editor@0.6.2: {}
 
