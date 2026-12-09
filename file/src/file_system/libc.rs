@@ -162,8 +162,7 @@ mod tests {
         );
 
         file_system.close(descriptor).unwrap();
-
-        assert!(file_system.open(&path, false).is_ok());
+        file_system.open(&path, false).unwrap();
     }
 
     #[test]
