@@ -41,6 +41,7 @@ fn main() -> Result<(), MainError> {
             bytecode_file,
             bytecode_file_index,
         } => {
+            let bytecode = read(bytecode_file)?;
             let mut profiler = StackProfiler::new(BufWriter::new(
                 OpenOptions::new()
                     .write(true)
@@ -59,7 +60,7 @@ fn main() -> Result<(), MainError> {
                 ),
             )?
             .with_profiler(&mut profiler)
-            .run(read(bytecode_file)?)?;
+            .run(bytecode)?;
         }
         Command::Analyze(analysis) => {
             let reader = stdin().lock();
