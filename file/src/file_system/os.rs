@@ -103,6 +103,24 @@ mod tests {
     use std::fs;
 
     #[test]
+    fn open() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("foo");
+        let other_path = directory.path().join("bar");
+        fs::write(&other_path, []).unwrap();
+
+        let mut file_system = OsFileSystem::new();
+
+        let descriptor = file_system.open(&path, true).unwrap();
+        file_system.close(descriptor).unwrap();
+
+        assert_eq!(
+            fs::metadata(&path).unwrap().permissions(),
+            fs::metadata(&other_path).unwrap().permissions()
+        );
+    }
+
+    #[test]
     fn close() {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join("foo");
