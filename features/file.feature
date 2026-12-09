@@ -20,6 +20,19 @@ Feature: File
       | open-binary-input-file  |
       | open-binary-output-file |
 
+  Scenario: Open many files
+    Given a file named "main.scm" with:
+      """scheme
+      (import (scheme base) (scheme file))
+
+      (map open-input-file (make-list 100 "foo.txt"))
+      """
+    And a file named "foo.txt" with:
+      """text
+      """
+    When I successfully run `stak main.scm`
+    Then the exit status should be 0
+
   Scenario Outline: Close a file
     Given a file named "main.scm" with:
       """scheme
