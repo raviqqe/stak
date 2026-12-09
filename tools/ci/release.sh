@@ -28,6 +28,15 @@ opt-level = 3
 debug-assertions = false
 overflow-checks = false
 EOF
+
+      # Cargo warns about profile overrides for packages that a crate does not depend on.
+      if [ $directory != lzss ]; then
+        cat <<EOF
+
+[profile.$profile.package.libm]
+opt-level = "s"
+EOF
+      fi
     done >>$file
 
     git add $file
