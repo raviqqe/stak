@@ -243,13 +243,6 @@ mod tests {
         pack_bits(&bits)
     }
 
-    fn compress(data: &[u8]) -> Vec<u8> {
-        data.iter()
-            .map(|x| x >> 1)
-            .compress::<{ MAX_WINDOW_SIZE + MAX_LENGTH }>()
-            .collect()
-    }
-
     fn encode(tokens: &[u8]) -> Vec<u8> {
         let mut counts = [[0; SYMBOL_COUNT]; 2];
 
@@ -258,6 +251,13 @@ mod tests {
         }
 
         encode_with_lengths(counts.map(build_lengths), tokens)
+    }
+
+    fn compress(data: &[u8]) -> Vec<u8> {
+        data.iter()
+            .map(|x| x >> 1)
+            .compress::<{ MAX_WINDOW_SIZE + MAX_LENGTH }>()
+            .collect()
     }
 
     fn decode(bytes: &[u8]) -> Vec<u8> {
@@ -338,7 +338,7 @@ mod tests {
     }
 
     #[test]
-    fn decode_invalid_code() {
+    fn decode_unassigned_code() {
         let mut lengths = [[0; SYMBOL_COUNT]; 2];
         lengths[0][0] = 1;
         let mut bits = Vec::new();

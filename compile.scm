@@ -2308,7 +2308,8 @@
             nodes))))))
 
 (define (write-huffman-codes bytes)
-  ; Cells hold counts, code lengths, and then codes of symbols. The first 256 cells are for tokens and the rest for offsets.
+  ; Cells hold counts, code lengths, and then codes of symbols.
+  ; The first 256 cells are for tokens and the rest for offsets.
   ; We use nested lists because they are faster than vectors in Stak Scheme.
   (define table
     (do ((index 0 (+ index 1))
