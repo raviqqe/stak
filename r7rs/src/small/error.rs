@@ -38,10 +38,9 @@ impl Display for Error {
         match self {
             Self::Device(error) => write!(formatter, "{error}"),
             Self::File(error) => write!(formatter, "{error}"),
+            // Formatting integers with the core library costs more code.
             Self::Halt(code) => {
                 write!(formatter, "halt ")?;
-
-                // The integer formatter of the core library costs more code.
                 write_decimal(formatter, *code)
             }
             Self::Time(error) => write!(formatter, "{error}"),
