@@ -9,7 +9,7 @@ use rustix::{
 use stak_vm::{Heap, Memory, Value};
 
 const PATH_SIZE: usize = 256;
-const DEFAULT_FILE_CAPACITY: usize = 32;
+const DEFAULT_FILE_CAPACITY: usize = 256;
 
 /// A file system based on the libc API.
 #[derive(Debug, Default)]
@@ -23,7 +23,9 @@ impl LibcFileSystem {
     pub fn new() -> Self {
         Self::default()
     }
+}
 
+impl<const N: usize> LibcFileSystem<N> {
     fn file(&mut self, descriptor: FileDescriptor) -> Result<BorrowedFd<'_>, FileError> {
         Ok(self
             .files
@@ -33,7 +35,7 @@ impl LibcFileSystem {
     }
 }
 
-impl FileSystem for LibcFileSystem {
+impl<const N: usize> FileSystem for LibcFileSystem<N> {
     type Path = CStr;
     type PathBuf = CString<PATH_SIZE>;
     type Error = FileError;
@@ -135,6 +137,33 @@ mod tests {
             fs::metadata(&path).unwrap().permissions(),
             fs::metadata(&other_path).unwrap().permissions()
         );
+    }
+
+    #[test]
+    fn open_too_many_files() {
+        const CAPACITY: usize = 4;
+
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("foo");
+        fs::write(&path, []).unwrap();
+        let path = decode_c_str(&path);
+
+        let mut file_system = LibcFileSystem::<CAPACITY>::default();
+
+        let descriptor = file_system.open(&path, false).unwrap();
+
+        for _ in 1..CAPACITY {
+            file_system.open(&path, false).unwrap();
+        }
+
+        assert_eq!(
+            file_system.open(&path, false),
+            Err(FileError::InvalidFileDescriptor)
+        );
+
+        file_system.close(descriptor).unwrap();
+
+        assert!(file_system.open(&path, false).is_ok());
     }
 
     #[test]
@@ -240,7 +269,7 @@ mod tests {
         let list = memory.build_raw_string("foo").unwrap();
 
         assert_eq!(
-            LibcFileSystem::decode_path(&memory, list.into())
+            <LibcFileSystem>::decode_path(&memory, list.into())
                 .unwrap()
                 .to_str(),
             Ok("foo")
@@ -254,7 +283,7 @@ mod tests {
         let list = memory.build_raw_string(&path).unwrap();
 
         assert_eq!(
-            LibcFileSystem::decode_path(&memory, list.into())
+            <LibcFileSystem>::decode_path(&memory, list.into())
                 .unwrap()
                 .to_str(),
             Ok(path.as_str())
@@ -267,7 +296,7 @@ mod tests {
         let list = memory.build_raw_string(&"a".repeat(PATH_SIZE)).unwrap();
 
         assert_eq!(
-            LibcFileSystem::decode_path(&memory, list.into()),
+            <LibcFileSystem>::decode_path(&memory, list.into()),
             Err(FileError::PathDecode)
         );
     }
