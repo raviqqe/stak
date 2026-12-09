@@ -57,7 +57,7 @@ impl Drop for Mmap {
 ///
 /// Zeroed memory should be valid as values of the element type. The alignment
 /// of the element type should not exceed the page size.
-pub unsafe fn map_anonymous<T: 'static>(len: usize) -> io::Result<&'static mut [T]> {
+pub unsafe fn map_anonymous<T>(len: usize) -> io::Result<&'static mut [T]> {
     Ok(
         // SAFETY: The passed pointer is null. The mapping is as large as the
         // layout, aligned to a page, zeroed, and never unmapped.
@@ -85,39 +85,39 @@ mod tests {
         Mmap::new(c"src/lib.rs").unwrap();
     }
 
-    #[test]
-    fn map_zeroed_memory() {
-        // SAFETY: Zeroed integers are valid.
-        assert_eq!(unsafe { map_anonymous::<u64>(42) }.unwrap(), [0; 42]);
-    }
+    mod map_anonymous {
+        use super::*;
 
-    #[test]
-    fn map_writable_memory() {
-        // SAFETY: Zeroed integers are valid.
-        let memory = unsafe { map_anonymous::<u64>(42) }.unwrap();
-
-        memory.fill(42);
-
-        assert_eq!(memory, [42; 42]);
-    }
-
-    #[test]
-    fn fail_to_map_no_memory() {
-        assert_eq!(
+        fn map(len: usize) -> io::Result<&'static mut [u64]> {
             // SAFETY: Zeroed integers are valid.
-            unsafe { map_anonymous::<u64>(0) },
-            // spell-checker: disable-next-line
-            Err(Errno::INVAL)
-        );
-    }
+            unsafe { map_anonymous(len) }
+        }
 
-    #[test]
-    fn fail_to_map_too_large_memory() {
-        assert_eq!(
-            // SAFETY: Zeroed integers are valid.
-            unsafe { map_anonymous::<u64>(usize::MAX) },
+        #[test]
+        fn map_zeroed_memory() {
+            assert_eq!(map(42).unwrap(), [0; 42]);
+        }
+
+        #[test]
+        fn map_writable_memory() {
+            let memory = map(42).unwrap();
+
+            memory.fill(42);
+
+            assert_eq!(memory, [42; 42]);
+        }
+
+        #[test]
+        fn fail_to_map_empty_memory() {
             // spell-checker: disable-next-line
-            Err(Errno::NOMEM)
-        );
+            assert_eq!(map(0), Err(Errno::INVAL));
+        }
+
+        #[test]
+        fn fail_to_map_too_large_memory() {
+            // The size in bytes wraps around to that of one element.
+            // spell-checker: disable-next-line
+            assert_eq!(map(usize::MAX / size_of::<u64>() + 2), Err(Errno::NOMEM));
+        }
     }
 }

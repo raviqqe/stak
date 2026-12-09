@@ -16,7 +16,7 @@ extern crate std;
 
 mod options;
 
-// The dependency of the libc backend is unused when both backends are enabled.
+// A dependency of the libc backend is unused when both backends are enabled.
 #[cfg(all(feature = "libc", feature = "std"))]
 use stak_libc as _;
 
