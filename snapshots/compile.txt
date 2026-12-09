@@ -4046,24 +4046,23 @@ constant list
   make-constant-set
   compressor?
   buffer
+  back
   ahead
   compressor-last
   compressor-set-last!
   compressor-set-current!
   compressor-set-ahead!
+  compressor-back
   compressor-set-buffer!
   d
   compressor-set-back!
   window-size
-  compressor-back
   compressor-buffer
-  current
   ys
   loop
-  i
   minimum-match
-  back
   match
+  current
   n
   compressor-pop!
   compressor-push!
@@ -19420,11 +19419,6 @@ constant list
           list
             compressor-current
             compressor
-        list
-          back
-          list
-            compressor-back
-            compressor
       list
         let*
         list
@@ -19437,22 +19431,25 @@ constant list
                 list
                   xs
                   list
-                    compressor-buffer
-                    compressor
-                list
-                  i
-                  0
+                    memq
+                    list
+                      car
+                      current
+                    list
+                      compressor-buffer
+                      compressor
                 list
                   match
                   list
                     quote
-                    (0 . 0)
+                    (#f . 0)
               list
                 if
                 list
-                  <
-                  i
-                  back
+                  eq?
+                  xs
+                  current
+                match
                 list
                   let
                   list
@@ -19463,19 +19460,23 @@ constant list
                         list
                           list
                             xs
-                            xs
+                            list
+                              cdr
+                              xs
                             list
                               cdr
                               xs
                           list
                             ys
-                            current
+                            list
+                              cdr
+                              current
                             list
                               cdr
                               ys
                           list
                             n
-                            0
+                            1
                             list
                               +
                               n
@@ -19504,12 +19505,13 @@ constant list
                   list
                     loop
                     list
-                      cdr
-                      xs
-                    list
-                      +
-                      i
-                      1
+                      memq
+                      list
+                        car
+                        current
+                      list
+                        cdr
+                        xs
                     list
                       if
                       list
@@ -19521,9 +19523,8 @@ constant list
                       match
                       list
                         cons
-                        i
+                        xs
                         m
-                match
           list
             n
             list
@@ -19553,10 +19554,14 @@ constant list
               write-u8
               list
                 -
-                back
                 list
-                  car
-                  match
+                  length
+                  list
+                    car
+                    match
+                list
+                  length
+                  current
                 1
             list
               compressor-pop!
