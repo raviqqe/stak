@@ -3,7 +3,7 @@
 #![cfg_attr(all(doc, not(doctest)), feature(doc_cfg))]
 #![no_std]
 
-#[cfg(any(feature = "libc", feature = "std"))]
+#[cfg(any(feature = "std", test))]
 extern crate alloc;
 #[cfg(test)]
 extern crate std;
@@ -18,8 +18,6 @@ pub mod __private {
     pub use crate::run::run;
     #[cfg(feature = "libc")]
     pub use crate::run::run_libc;
-    #[cfg(feature = "libc")]
-    pub use dlmalloc;
     #[cfg(feature = "std")]
     pub use main_error;
     pub use stak_configuration;
@@ -127,17 +125,12 @@ cfg_select! {
             ($path:expr, $heap_size:expr) => {
                 use core::fmt::Write;
                 use $crate::__private::{
-                    Options,
-                    dlmalloc::GlobalDlmalloc,
-                    run_libc,
+                    Options, run_libc,
                     stak_device::libc::{Stderr, Stdout},
                     stak_libc::exit,
                     stak_macro::include_r7rs,
                     stak_r7rs::SmallError,
                 };
-
-                #[global_allocator]
-                static GLOBAL_ALLOCATOR: GlobalDlmalloc = GlobalDlmalloc;
 
                 #[cfg(not(test))]
                 #[panic_handler]

@@ -9,16 +9,16 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![cfg_attr(all(not(feature = "std"), not(test)), no_main)]
 
-#[cfg(not(feature = "std"))]
+#[cfg(all(not(feature = "std"), test))]
 extern crate alloc;
 #[cfg(all(not(feature = "std"), test))]
 extern crate std;
 
 mod options;
 
-// Dependencies of the libc backend are unused when both backends are enabled.
+// The dependency of the libc backend is unused when both backends are enabled.
 #[cfg(all(feature = "libc", feature = "std"))]
-use {dlmalloc as _, stak_libc as _};
+use stak_libc as _;
 
 cfg_select! {
     feature = "std" => {

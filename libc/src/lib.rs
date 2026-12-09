@@ -6,4 +6,4 @@ mod exit;
 mod mmap;
 
 pub use exit::exit;
-pub use mmap::Mmap;
+pub use mmap::{Mmap, map_anonymous};

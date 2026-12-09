@@ -40,7 +40,6 @@
     "ctypes",
     "debuginfo",
     "deque",
-    "dlmalloc",
     "doctest",
     "dylib",
     "elif",
