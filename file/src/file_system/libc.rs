@@ -49,7 +49,7 @@ impl FileSystem for LibcFileSystem {
                 OFlags::RDONLY
             },
             // spell-checker: disable-next-line
-            Mode::RUSR | Mode::WUSR,
+            Mode::RUSR | Mode::WUSR | Mode::RGRP | Mode::WGRP | Mode::ROTH | Mode::WOTH,
         )
         .map_err(|_| FileError::Open)?;
 
@@ -117,6 +117,24 @@ mod tests {
 
     fn decode_c_str(path: &Path) -> CString {
         CString::new(path.as_os_str().as_encoded_bytes()).unwrap()
+    }
+
+    #[test]
+    fn open() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("foo");
+        let other_path = directory.path().join("bar");
+        fs::write(&other_path, []).unwrap();
+
+        let mut file_system = LibcFileSystem::new();
+
+        let descriptor = file_system.open(&decode_c_str(&path), true).unwrap();
+        file_system.close(descriptor).unwrap();
+
+        assert_eq!(
+            fs::metadata(&path).unwrap().permissions(),
+            fs::metadata(&other_path).unwrap().permissions()
+        );
     }
 
     #[test]
