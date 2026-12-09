@@ -2264,7 +2264,7 @@
 
 ; Huffman coding
 
-; We encode bytecode outside the backend because the backend is evaluated on every compilation.
+; We apply Huffman coding outside the backend because the backend is evaluated on every compilation.
 
 ; A match token of a length that the compressor never emits.
 (define end-token 1)
