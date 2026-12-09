@@ -2264,6 +2264,8 @@
 
 ; Huffman coding
 
+; We encode bytecode outside the backend because the backend is evaluated on every compilation.
+
 ; A match token of a length that the compressor never emits.
 (define end-token 1)
 (define maximum-code-length 15)
@@ -2288,25 +2290,25 @@
 
 ; Replace counts in a table with code lengths.
 (define (build-lengths! table nodes)
-  (when (and
-         (pair? nodes)
-         (> (let loop ((tree (build-tree nodes)) (length 0))
-             (if (pair? tree)
-               (max
-                 (loop (car tree) (+ length 1))
-                 (loop (cdr tree) (+ length 1)))
-               (begin
-                 (set-car! (table-cell table tree) (max length 1))
-                 length)))
-           maximum-code-length))
-    (build-lengths!
-      table
-      (map
-        (lambda (node) (cons (quotient (+ (car node) 1) 2) (cdr node)))
-        nodes))))
+  (when (pair? nodes)
+    (let ((depth
+            (let loop ((tree (build-tree nodes)) (length 0))
+              (if (pair? tree)
+                (max
+                  (loop (car tree) (+ length 1))
+                  (loop (cdr tree) (+ length 1)))
+                (begin
+                  (set-car! (table-cell table tree) (max length 1))
+                  length)))))
+      (when (> depth maximum-code-length)
+        (build-lengths!
+          table
+          (map
+            (lambda (node) (cons (quotient (+ (car node) 1) 2) (cdr node)))
+            nodes))))))
 
 (define (write-huffman-codes bytes)
-  ; Cells hold counts, code lengths, and then codes of symbols where offsets follow 256 tokens.
+  ; Cells hold counts, code lengths, and then codes of symbols. The first 256 cells are for tokens and the rest for offsets.
   ; We use nested lists because they are faster than vectors in Stak Scheme.
   (define table
     (do ((index 0 (+ index 1))
@@ -2359,22 +2361,22 @@
               '(2 . 0)
               (cons 32 (+ 16 length))))))
 
-      (let loop ((length 1) (code 0))
-        (when (<= length maximum-code-length)
-          (loop
-            (+ length 1)
-            (* 2
-              (do ((symbol 0 (+ symbol 1))
-                   (code
-                     code
-                     (let ((cell (table-cell table symbol)))
-                       (if (eqv? (car cell) length)
-                         (begin
-                           (set-car! cell (cons (expt 2 length) code))
-                           (+ code 1))
-                         code))))
-                ((= symbol 256)
-                  code)))))))
+      (do ((length 1 (+ length 1))
+           (code
+             0
+             (* 2
+               (do ((symbol 0 (+ symbol 1))
+                    (code
+                      code
+                      (let ((cell (table-cell table symbol)))
+                        (if (eqv? (car cell) length)
+                          (begin
+                            (set-car! cell (cons (expt 2 length) code))
+                            (+ code 1))
+                          code))))
+                 ((= symbol 256)
+                   code)))))
+        ((> length maximum-code-length))))
     (list table (list-tail table 16)))
 
   (do ((cells bytes (cdr cells)))

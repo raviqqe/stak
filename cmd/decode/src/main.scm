@@ -16,7 +16,7 @@
 
 (define end-token 1)
 (define maximum-code-length 15)
-(define code-length-size 4)
+(define code-length-bits 4)
 
 ; Bit reader
 
@@ -57,7 +57,7 @@
                  (cons
                    (if (zero? (bit-reader-read reader 1))
                      (if (< symbol 2) 0 (cadr lengths))
-                     (bit-reader-read reader code-length-size))
+                     (bit-reader-read reader code-length-bits))
                    lengths)))
             ((= symbol 256)
               lengths))))
@@ -78,7 +78,7 @@
       ((zero? length)
         table))))
 
-(define (huffman-decode reader table)
+(define (decode-huffman-code reader table)
   (let loop ((table table) (code 0))
     (let ((bit (if (null? table) (eof-object) (bit-reader-read reader 1))))
       (if (eof-object? bit)
@@ -129,7 +129,7 @@
   (window-push! (decompressor-window decompressor) x))
 
 (define (decompressor-decode decompressor table)
-  (huffman-decode (decompressor-reader decompressor) table))
+  (decode-huffman-code (decompressor-reader decompressor) table))
 
 (define (decompressor-read decompressor)
   (cond
