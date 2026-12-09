@@ -72,6 +72,7 @@ impl Table {
     #[inline(never)]
     fn read(&mut self, reader: &mut BitReader<impl Iterator<Item = u8>>) -> Option<()> {
         let mut lengths = [0; 2];
+        let mut space = 0;
 
         for symbol in 0..=u8::MAX {
             let length = &mut lengths[symbol as usize % 2];
@@ -85,7 +86,14 @@ impl Table {
                 let index = self.counts[..*length].iter().sum::<u16>() as usize - 1;
                 self.symbols.copy_within(index..SYMBOL_COUNT - 1, index + 1);
                 self.symbols[index] = symbol;
+                space += 1 << (MAX_CODE_LENGTH - *length);
             }
+        }
+
+        // Reject over-subscribed codes.
+        if space > 1 << MAX_CODE_LENGTH {
+            self.counts = [0; MAX_CODE_LENGTH];
+            return None;
         }
 
         Some(())
@@ -341,7 +349,7 @@ mod tests {
             lengths[0][symbol] = 1;
         }
 
-        assert_eq!(decode(&encode_with_lengths(lengths, &[0])), [0]);
+        assert_eq!(decode(&encode_with_lengths(lengths, &[0])), []);
     }
 
     #[test]
