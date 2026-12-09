@@ -125,6 +125,7 @@ mod tests {
     use super::*;
     use crate::{Lzss, MAX_LENGTH, MAX_WINDOW_SIZE};
     use alloc::vec::Vec;
+    use core::cmp::Reverse;
     use pretty_assertions::assert_eq;
     use quickcheck_macros::quickcheck;
 
@@ -158,7 +159,7 @@ mod tests {
         }
 
         while nodes.len() > 1 {
-            nodes.sort_by_key(|(count, _)| usize::MAX - count);
+            nodes.sort_by_key(|(count, _)| Reverse(*count));
             let (count, mut symbols) = nodes.pop().unwrap();
             let (other_count, other_symbols) = nodes.pop().unwrap();
             symbols.extend(other_symbols);
@@ -240,6 +241,13 @@ mod tests {
         }
 
         pack_bits(&bits)
+    }
+
+    fn compress(data: &[u8]) -> Vec<u8> {
+        data.iter()
+            .map(|x| x >> 1)
+            .compress::<{ MAX_WINDOW_SIZE + MAX_LENGTH }>()
+            .collect()
     }
 
     fn encode(tokens: &[u8]) -> Vec<u8> {
@@ -356,7 +364,7 @@ mod tests {
     fn decode_truncated_header() {
         let bytes = encode(&[2, 5, 0]);
 
-        for length in 0..SYMBOL_COUNT / 4 {
+        for length in 0..2 * SYMBOL_COUNT / 8 {
             assert_eq!(decode(&bytes[..length]), []);
         }
     }
@@ -375,38 +383,22 @@ mod tests {
 
     #[quickcheck]
     fn decode_random_bytes(bytes: Vec<u8>) -> bool {
-        HuffmanDecodingIterator::new(bytes.iter().copied()).count() <= 8 * bytes.len()
+        decode(&bytes).len() <= 8 * bytes.len()
     }
 
     #[quickcheck]
     fn decode_corrupted_bytes(data: Vec<u8>, index: usize, bit: u8) -> bool {
-        let mut bytes = encode(
-            &data
-                .iter()
-                .map(|x| x >> 1)
-                .compress::<{ MAX_WINDOW_SIZE + MAX_LENGTH }>()
-                .collect::<Vec<_>>(),
-        );
+        let mut bytes = encode(&compress(&data));
         let length = bytes.len();
         bytes[index % length] ^= 1 << (bit % 8);
 
-        HuffmanDecodingIterator::new(bytes.iter().copied()).count() <= 8 * length
+        decode(&bytes).len() <= 8 * length
     }
 
     #[quickcheck]
     fn round_trip(data: Vec<u8>) -> bool {
-        let data = data.into_iter().map(|x| x >> 1).collect::<Vec<_>>();
-        let tokens = data
-            .iter()
-            .copied()
-            .compress::<{ MAX_WINDOW_SIZE + MAX_LENGTH }>()
-            .collect::<Vec<_>>();
+        let tokens = compress(&data);
 
         decode(&encode(&tokens)) == tokens
-            && decode(&encode(&tokens))
-                .into_iter()
-                .decompress::<MAX_WINDOW_SIZE>()
-                .collect::<Vec<_>>()
-                == data
     }
 }

@@ -32,7 +32,7 @@ pub trait Lzss {
     /// Decompresses bytes.
     fn decompress<const W: usize>(self) -> impl Iterator<Item = u8>;
 
-    /// Decodes Huffman codes of compressed bytes.
+    /// Decodes Huffman codes into compressed bytes.
     fn decode_huffman(self) -> impl Iterator<Item = u8>;
 }
 
