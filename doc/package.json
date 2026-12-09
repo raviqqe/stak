@@ -11,7 +11,7 @@
     "@astrojs/preact": "^6.1.6",
     "@astrojs/sitemap": "^3.7.7",
     "@astrojs/starlight": "^0.43.2",
-    "@monza-editor/preact": "^0.6.1",
+    "@monza-editor/preact": "^0.6.2",
     "@nanostores/async": "^0.1.1",
     "@nanostores/preact": "^1.1.1",
     "@preact/signals": "^2.11.4",
