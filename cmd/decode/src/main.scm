@@ -14,6 +14,81 @@
 
 (define window-size 256)
 
+(define end-token 1)
+(define maximum-code-length 15)
+(define code-length-size 4)
+
+; Bit reader
+
+(define-record-type bit-reader
+  (make-bit-reader byte limit)
+  bit-reader?
+  (byte bit-reader-byte bit-reader-set-byte!)
+  (limit bit-reader-limit bit-reader-set-limit!))
+
+(define (bit-reader-read reader count)
+  (let loop ((count count) (bits 0))
+    (cond
+      ((zero? count)
+        bits)
+      ((= (bit-reader-limit reader) 1)
+        (let ((byte (read-u8)))
+          (if (eof-object? byte)
+            byte
+            (begin
+              (bit-reader-set-byte! reader byte)
+              (bit-reader-set-limit! reader 256)
+              (loop count bits)))))
+      (else
+        (let ((byte (bit-reader-byte reader))
+              (limit (quotient (bit-reader-limit reader) 2)))
+          (bit-reader-set-byte! reader (remainder byte limit))
+          (bit-reader-set-limit! reader limit)
+          (loop (- count 1) (+ (* 2 bits) (quotient byte limit))))))))
+
+; Huffman decoding
+
+; A table is a list of symbol lists in the order of code lengths.
+(define (read-huffman-table reader)
+  (let ((lengths
+          (do ((symbol 0 (+ symbol 1))
+               (lengths
+                 '()
+                 (cons
+                   (if (zero? (bit-reader-read reader 1))
+                     (if (< symbol 2) 0 (cadr lengths))
+                     (bit-reader-read reader code-length-size))
+                   lengths)))
+            ((= symbol 256)
+              lengths))))
+    (do ((length maximum-code-length (- length 1))
+         (table
+           '()
+           (cons
+             (do ((symbol 255 (- symbol 1))
+                  (lengths lengths (cdr lengths))
+                  (symbols
+                    '()
+                    (if (= (car lengths) length)
+                      (cons symbol symbols)
+                      symbols)))
+               ((null? lengths)
+                 symbols))
+             table)))
+      ((zero? length)
+        table))))
+
+(define (huffman-decode reader table)
+  (let loop ((table table) (code 0))
+    (let ((bit (if (null? table) (eof-object) (bit-reader-read reader 1))))
+      (if (eof-object? bit)
+        bit
+        (let ((code (+ code bit))
+              (count (length (car table))))
+          (if (< code count)
+            (list-ref (car table) code)
+            (loop (cdr table) (* 2 (- code count)))))))))
+
 ; Window
 
 (define-record-type window
@@ -38,8 +113,11 @@
 ; Decompressor
 
 (define-record-type decompressor
-  (make-decompressor window offset length)
+  (make-decompressor reader tokens offsets window offset length)
   decompressor?
+  (reader decompressor-reader)
+  (tokens decompressor-tokens)
+  (offsets decompressor-offsets)
   (window decompressor-window)
   (offset decompressor-offset decompressor-set-offset!)
   (length decompressor-length decompressor-set-length!))
@@ -50,21 +128,26 @@
 (define (decompressor-push! decompressor x)
   (window-push! (decompressor-window decompressor) x))
 
+(define (decompressor-decode decompressor table)
+  (huffman-decode (decompressor-reader decompressor) table))
+
 (define (decompressor-read decompressor)
   (cond
-    ((eof-object? (peek-u8))
-      (eof-object))
     ((zero? (decompressor-length decompressor))
-      (let* ((x (read-u8))
-             (y (quotient x 2)))
-        (if (zero? (remainder x 2))
-          (begin
-            (decompressor-push! decompressor y)
-            y)
-          (begin
-            (decompressor-set-length! decompressor (+ y 1))
-            (decompressor-set-offset! decompressor (read-u8))
-            (decompressor-read decompressor)))))
+      (let ((x (decompressor-decode decompressor (decompressor-tokens decompressor))))
+        (if (or (eof-object? x) (= x end-token))
+          (eof-object)
+          (let ((y (quotient x 2)))
+            (if (zero? (remainder x 2))
+              (begin
+                (decompressor-push! decompressor y)
+                y)
+              (begin
+                (decompressor-set-length! decompressor (+ y 1))
+                (decompressor-set-offset!
+                  decompressor
+                  (decompressor-decode decompressor (decompressor-offsets decompressor)))
+                (decompressor-read decompressor)))))))
     (else
       (let ((x
               (decompressor-ref
@@ -132,10 +215,15 @@
   (define dictionary (make-stack '()))
   (define stack (make-stack '()))
   (define decompressor
-    (make-decompressor
-      (make-window (make-list window-size 0) 0)
-      0
-      0))
+    (let* ((reader (make-bit-reader 0 1))
+           (tokens (read-huffman-table reader)))
+      (make-decompressor
+        reader
+        tokens
+        (read-huffman-table reader)
+        (make-window (make-list window-size 0) 0)
+        0
+        0)))
 
   (do ((byte (decompressor-read decompressor) (decompressor-read decompressor)))
     ((eof-object? byte))

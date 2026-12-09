@@ -4048,6 +4048,8 @@ constant list
   buffer
   back
   ahead
+  output
+  compressor-set-output!
   compressor-last
   compressor-set-last!
   compressor-set-current!
@@ -4064,12 +4066,14 @@ constant list
   match
   current
   n
+  compressor-emit!
   compressor-pop!
   compressor-push!
   compressor-ahead
   maximum-match
   compressor-current
   compressor-write-next
+  compressor-output
   encode-context
   encode-context?
   null
@@ -4134,12 +4138,12 @@ constant list
   encode-context-set-counts!
   encode-rib
   codes
-  compressor-flush
-  encode-context-compressor
   encode-context-dictionary
   size
   encode-context-counts
   counts
+  compressor-flush
+  encode-context-compressor
   expression1
   expression2
   optimize-custom
@@ -19264,6 +19268,7 @@ constant list
       last
       back
       ahead
+      output
     compressor?
     list
       buffer
@@ -19285,6 +19290,25 @@ constant list
       ahead
       compressor-ahead
       compressor-set-ahead!
+    list
+      output
+      compressor-output
+      compressor-set-output!
+  list
+    define
+    list
+      compressor-emit!
+      compressor
+      x
+    list
+      compressor-set-output!
+      compressor
+      list
+        cons
+        x
+        list
+          compressor-output
+          compressor
   list
     define
     list
@@ -19539,7 +19563,8 @@ constant list
           list
             begin
             list
-              write-u8
+              compressor-emit!
+              compressor
               list
                 +
                 1
@@ -19551,7 +19576,8 @@ constant list
                     n
                     1
             list
-              write-u8
+              compressor-emit!
+              compressor
               list
                 -
                 list
@@ -19568,7 +19594,8 @@ constant list
               compressor
               n
           list
-            write-u8
+            compressor-emit!
+            compressor
             list
               *
               2
@@ -19613,6 +19640,11 @@ constant list
             compressor
       list
         compressor-write-next
+        compressor
+    list
+      reverse
+      list
+        compressor-output
         compressor
   list
     define-record-type
@@ -20474,6 +20506,9 @@ constant list
               #f
               0
               0
+              list
+                quote
+                ()
             list
               quote
               ()
@@ -20511,11 +20546,6 @@ constant list
         encode-rib
         context
         codes
-      list
-        compressor-flush
-        list
-          encode-context-compressor
-          context
       list
         let
         list
@@ -20564,6 +20594,11 @@ constant list
               map
               cdr
               counts
+      list
+        compressor-flush
+        list
+          encode-context-compressor
+          context
   list
     define
     list
@@ -21806,6 +21841,438 @@ constant procedure 1 #f
   call 1 #f ||
   call 2 #f cons
 set ||
+constant 1
+set ||
+constant 15
+set ||
+constant procedure 2 #f
+  get 1
+  get 1
+  constant 16
+  call 2 #f quotient
+  call 2 #f list-ref
+  get 1
+  constant 16
+  call 2 #f remainder
+  call 2 #f list-tail
+set ||
+constant procedure 2 #f
+  get 0
+  call 1 #f null?
+  get 0
+  if
+    get 0
+    continue
+  get 1
+  call 1 #f caar
+  get 3
+  call 1 #f car
+  call 2 #f ||
+  constant #f
+  call 2 #f eq?
+  call 2 #f $$unbind
+  if
+    get 1
+    get 1
+    call 2 #f cons
+  get 0
+  call 1 #f car
+  get 2
+  get 2
+  call 1 #f cdr
+  call 2 #f ||
+  call 2 #f cons
+set ||
+constant procedure 1 #f
+  get 0
+  call 1 #f cdr
+  call 1 #f null?
+  if
+    get 0
+    call 1 #f cdar
+  get 0
+  call 1 #f car
+  get 1
+  call 1 #f cadr
+  get 1
+  call 1 #f car
+  get 1
+  call 1 #f car
+  call 2 #f ||
+  get 2
+  call 1 #f cdr
+  get 2
+  call 1 #f cdr
+  call 2 #f cons
+  call 2 #f cons
+  get 3
+  call 1 #f cddr
+  call 2 #f ||
+  call 1 #f ||
+set ||
+constant procedure 2 #f
+  get 0
+  call 1 #f pair?
+  if
+    get ||
+    constant #f
+    constant procedure 2 #f
+      get 1
+      call 1 #f pair?
+      if
+        get 1
+        call 1 #f car
+        get 1
+        constant 1
+        call 2 #f ||
+        call 2 #f 5
+        get 2
+        call 1 #f cdr
+        get 2
+        constant 1
+        call 2 #f ||
+        call 2 #f 6
+        call 2 #f max
+      get 6
+      get 2
+      call 2 #f ||
+      get 1
+      constant 1
+      call 2 #f max
+      call 2 #f set-car!
+      set 0
+      get 0
+    call 1 #f $$close
+    set 1
+    get 2
+    call 1 #f ||
+    constant 0
+    call 2 #f 2
+    call 2 #f $$unbind
+    call 2 #f ||
+    continue
+  constant #f
+  if
+    get 1
+    constant procedure 1 #f
+      get 0
+      call 1 #f car
+      constant 1
+      call 2 #f ||
+      constant 2
+      call 2 #f quotient
+      get 1
+      call 1 #f cdr
+      call 2 #f cons
+    get 2
+    call 2 #f map
+    call 2 #f ||
+  constant #f
+set ||
+constant procedure 1 #f
+  constant #f
+  constant #f
+  constant #f
+  constant #f
+  constant #f
+  constant procedure 2 #f
+    get 1
+    constant 32
+    call 2 #f eq?
+    if
+      get 0
+    get 1
+    constant 1
+    call 2 #f ||
+    constant 16
+    constant 0
+    call 2 #f make-list
+    get 2
+    call 2 #f cons
+    call 2 #f 5
+  call 1 #f $$close
+  set 1
+  constant 0
+  constant ()
+  call 2 #f 2
+  call 2 #f $$unbind
+  set 4
+  constant 0
+  set 3
+  constant 1
+  set 2
+  constant procedure 1 #f
+    get 4
+    get 1
+    call 1 #f car
+    call 2 #f ||
+    get 1
+    call 1 #f cdr
+    call 2 #f ||
+    set 5
+    get 3
+    get 1
+    call 1 #f car
+    call 2 #f ||
+    set 4
+    constant #f
+    constant procedure 0 #f
+      get 5
+      constant 256
+      call 2 #f ||
+      if
+        constant #f
+      get 5
+      constant 256
+      call 2 #f quotient
+      set 6
+      get 6
+      get 6
+      call 2 #f quotient
+      call 1 #f write-u8
+      set 0
+      get 6
+      get 6
+      call 2 #f remainder
+      set 7
+      call 0 #f 1
+    call 1 #f $$close
+    set 1
+    call 0 #f 0
+  call 1 #f $$close
+  set 1
+  constant #f
+  constant procedure 2 #f
+    get 1
+    call 1 #f null?
+    constant #f
+    call 2 #f eq?
+    if
+      get 1
+      call 1 #f car
+      get 8
+      get 2
+      if
+        constant 256
+        get 2
+        call 2 #f ||
+        continue
+      get 1
+      call 2 #f ||
+      get 0
+      get 1
+      call 1 #f car
+      constant 1
+      call 2 #f ||
+      call 2 #f set-car!
+      set 0
+      get 3
+      get 1
+      call 2 #f set-car!
+      set 0
+      get 3
+      call 1 #f cdr
+      get 3
+      constant #f
+      call 2 #f eq?
+      if
+        get 2
+        call 1 #f odd?
+        continue
+      constant #f
+      call 2 #f 7
+    constant #f
+  call 1 #f $$close
+  set 1
+  get 5
+  constant #f
+  call 2 #f 2
+  call 2 #f $$unbind
+  set 0
+  get 3
+  get ||
+  call 2 #f ||
+  constant 1
+  call 2 #f set-car!
+  set 0
+  constant procedure 1 #f
+    get 0
+    constant #f
+    constant procedure 2 #f
+      get 1
+      constant 256
+      call 2 #f eq?
+      if
+        get 0
+      get 1
+      constant 1
+      call 2 #f ||
+      get 6
+      get 3
+      call 2 #f ||
+      call 1 #f car
+      get 0
+      constant 0
+      call 2 #f eq?
+      if
+        get 2
+        continue
+      get 0
+      get 4
+      call 2 #f cons
+      get 3
+      call 2 #f ||
+      call 2 #f $$unbind
+      call 2 #f 5
+    call 1 #f $$close
+    set 1
+    constant 0
+    constant ()
+    call 2 #f 2
+    call 2 #f $$unbind
+    call 2 #f ||
+    set 0
+    constant #f
+    constant procedure 1 #f
+      get 0
+      constant 256
+      call 2 #f eq?
+      if
+        constant #f
+      get 3
+      get 1
+      call 2 #f ||
+      call 1 #f car
+      get 0
+      get 2
+      constant 2
+      call 2 #f ||
+      if
+        constant 0
+        continue
+      get 5
+      get 3
+      constant 2
+      call 2 #f ||
+      call 2 #f ||
+      call 1 #f car
+      call 2 #f eq?
+      if
+        constant (2 . 0)
+        continue
+      constant 32
+      constant 16
+      get 2
+      call 2 #f ||
+      call 2 #f cons
+      call 1 #f 7
+      call 2 #f $$unbind
+      set 0
+      get 0
+      constant 1
+      call 2 #f ||
+      call 1 #f 3
+    call 1 #f $$close
+    set 1
+    constant 0
+    call 1 #f 1
+    call 2 #f $$unbind
+    set 0
+    constant #f
+    constant procedure 2 #f
+      get ||
+      get 2
+      call 2 #f ||
+      constant #f
+      call 2 #f eq?
+      if
+        get 1
+        constant 1
+        call 2 #f ||
+        constant 2
+        constant #f
+        constant procedure 2 #f
+          get 1
+          constant 256
+          call 2 #f eq?
+          if
+            get 0
+          get 1
+          constant 1
+          call 2 #f ||
+          get 11
+          get 3
+          call 2 #f ||
+          get 0
+          call 1 #f car
+          get 10
+          call 2 #f eqv?
+          if
+            get 0
+            constant 2
+            get 11
+            call 2 #f expt
+            get 4
+            call 2 #f cons
+            call 2 #f set-car!
+            set 0
+            get 2
+            constant 1
+            call 2 #f ||
+            continue
+          get 2
+          call 2 #f $$unbind
+          call 2 #f 5
+        call 1 #f $$close
+        set 1
+        constant 0
+        get 4
+        call 2 #f 2
+        call 2 #f $$unbind
+        call 2 #f ||
+        call 2 #f 5
+      constant #f
+    call 1 #f $$close
+    set 1
+    constant 1
+    constant 0
+    call 2 #f 2
+  call 1 #f $$close
+  get 4
+  get 5
+  constant 16
+  call 2 #f list-tail
+  call 2 #f list
+  call 2 #f for-each
+  set 0
+  constant #f
+  constant procedure 1 #f
+    get 0
+    call 1 #f null?
+    if
+      constant #f
+    get 0
+    call 1 #f caar
+    call 1 #f 4
+    set 0
+    get 0
+    call 1 #f cdr
+    call 1 #f 3
+  call 1 #f $$close
+  set 1
+  get 5
+  call 1 #f 1
+  call 2 #f $$unbind
+  set 0
+  get 3
+  get ||
+  call 2 #f ||
+  call 1 #f car
+  call 1 #f 1
+  set 0
+  constant (128 . 0)
+  call 1 #f 1
+set ||
 constant procedure 2 #f
   constant #f
   constant procedure 2 #f
@@ -21930,5 +22397,6 @@ constant procedure 0 #f
   call 0 #f ||
   call 1 #f ||
   call 3 #f 4
+  call 1 #f ||
 set ||
 call 0 #f ||

@@ -7,11 +7,16 @@ extern crate alloc;
 #[cfg(test)]
 extern crate std;
 
+mod bit_reader;
 mod compress;
 mod decompress;
+mod huffman;
 mod ring_buffer;
 
-use self::{compress::LzssCompressionIterator, decompress::LzssDecompressionIterator};
+use self::{
+    compress::LzssCompressionIterator, decompress::LzssDecompressionIterator,
+    huffman::HuffmanDecodingIterator,
+};
 
 /// The maximum window size.
 pub const MAX_WINDOW_SIZE: usize = 1 << 8;
@@ -26,6 +31,9 @@ pub trait Lzss {
 
     /// Decompresses bytes.
     fn decompress<const W: usize>(self) -> impl Iterator<Item = u8>;
+
+    /// Decodes Huffman codes of compressed bytes.
+    fn decode_huffman(self) -> impl Iterator<Item = u8>;
 }
 
 impl<I: IntoIterator<Item = u8>> Lzss for I {
@@ -35,6 +43,10 @@ impl<I: IntoIterator<Item = u8>> Lzss for I {
 
     fn decompress<const W: usize>(self) -> impl Iterator<Item = u8> {
         LzssDecompressionIterator::<W, _>::new(self.into_iter())
+    }
+
+    fn decode_huffman(self) -> impl Iterator<Item = u8> {
+        HuffmanDecodingIterator::new(self.into_iter())
     }
 }
 
