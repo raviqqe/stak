@@ -25,13 +25,7 @@ Feature: File
       """scheme
       (import (scheme base) (scheme file))
 
-      (define ports
-        (let loop ((count 100))
-          (if (zero? count)
-            '()
-            (cons (open-input-file "foo.txt") (loop (- count 1))))))
-
-      (for-each close-port ports)
+      (map open-input-file (make-list 100 "foo.txt"))
       """
     And a file named "foo.txt" with:
       """text
