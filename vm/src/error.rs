@@ -57,7 +57,8 @@ impl Display for Error {
             Self::BytecodeEnd => write!(formatter, "unexpected end of bytecode"),
             Self::ConsExpected => write!(formatter, "cons expected"),
             Self::DivisionByZero => write!(formatter, "division by zero"),
-            Self::Format(error) => write!(formatter, "{error}"),
+            // Formatting the inner error costs more code.
+            Self::Format(_) => write!(formatter, "an error occurred when formatting an argument"),
             Self::InvalidMemoryAccess => write!(formatter, "invalid memory access"),
             Self::IllegalInstruction => write!(formatter, "illegal instruction"),
             Self::IllegalPrimitive => write!(formatter, "illegal primitive"),
@@ -71,5 +72,19 @@ impl Display for Error {
 impl From<fmt::Error> for Error {
     fn from(error: fmt::Error) -> Self {
         Self::Format(error)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use alloc::format;
+
+    #[test]
+    fn format_format_error() {
+        assert_eq!(
+            format!("{}", Error::Format(fmt::Error)),
+            "an error occurred when formatting an argument"
+        );
     }
 }
