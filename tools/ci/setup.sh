@@ -7,7 +7,7 @@ set -e
 lua_version=5.5
 
 brew install lua@$lua_version pkgconf
-cargo install --locked stak
+cargo install --locked stak-run
 
 # Download Go commands by running it.
 # https://github.com/actions/setup-go/issues/358
