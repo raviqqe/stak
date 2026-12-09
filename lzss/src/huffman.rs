@@ -36,6 +36,8 @@ impl<I: Iterator<Item = u8>> HuffmanDecodingIterator<I> {
 impl<I: Iterator<Item = u8>> Iterator for HuffmanDecodingIterator<I> {
     type Item = u8;
 
+    // Keep the code size small.
+    #[inline(never)]
     fn next(&mut self) -> Option<Self::Item> {
         let offset = replace(&mut self.offset, false);
         let symbol = self.tables[offset as usize].decode(&mut self.reader)?;
@@ -66,6 +68,8 @@ impl Table {
         }
     }
 
+    // Keep the code size small.
+    #[inline(never)]
     fn read(&mut self, reader: &mut BitReader<impl Iterator<Item = u8>>) -> Option<()> {
         let mut lengths = [0; 2];
 

@@ -1,32 +1,31 @@
 #[derive(Debug)]
 pub struct BitReader<I: Iterator<Item = u8>> {
     iterator: I,
-    byte: u8,
-    length: u8,
+    buffer: usize,
+    length: usize,
 }
 
 impl<I: Iterator<Item = u8>> BitReader<I> {
     pub const fn new(iterator: I) -> Self {
         Self {
             iterator,
-            byte: 0,
+            buffer: 0,
             length: 0,
         }
     }
 
     /// Reads bits from the most significant one of each byte.
+    ///
+    /// The count must be at most 8.
     pub fn read(&mut self, count: usize) -> Option<usize> {
-        let mut bits = 0;
-
-        for _ in 0..count {
-            if self.length == 0 {
-                self.byte = self.iterator.next()?;
-                self.length = 8;
-            }
-
-            self.length -= 1;
-            bits = bits << 1 | (self.byte >> self.length & 1) as usize;
+        if self.length < count {
+            self.buffer = self.buffer << 8 | self.iterator.next()? as usize;
+            self.length += 8;
         }
+
+        self.length -= count;
+        let bits = self.buffer >> self.length;
+        self.buffer &= (1 << self.length) - 1;
 
         Some(bits)
     }
@@ -60,6 +59,16 @@ mod tests {
         assert_eq!(reader.read(3), Some(0b101));
         assert_eq!(reader.read(7), Some(0b100_1111));
         assert_eq!(reader.read(6), Some(0));
+        assert_eq!(reader.read(1), None);
+    }
+
+    #[test]
+    fn read_byte_across_bytes() {
+        let mut reader = BitReader::new([0b1010_1100, 0b0011_0101].into_iter());
+
+        assert_eq!(reader.read(4), Some(0b1010));
+        assert_eq!(reader.read(8), Some(0b1100_0011));
+        assert_eq!(reader.read(4), Some(0b0101));
         assert_eq!(reader.read(1), None);
     }
 }
