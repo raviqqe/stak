@@ -116,53 +116,57 @@ mod tests {
         assert_eq!(Command::parse([""; 0]), Err(OptionError::Command));
     }
 
-    #[test]
-    fn reject_missing_command() {
-        assert_eq!(Command::parse(["stak-profile"]), Err(OptionError::Command));
-    }
+    mod command {
+        use super::*;
 
-    #[test]
-    fn reject_unknown_command() {
-        assert_eq!(
-            Command::parse(["stak-profile", "foo"]),
-            Err(OptionError::Command)
-        );
-        assert_eq!(
-            Command::parse(["stak-profile", ""]),
-            Err(OptionError::Command)
-        );
-        assert_eq!(
-            Command::parse(["stak-profile", "--help"]),
-            Err(OptionError::Command)
-        );
-    }
+        #[test]
+        fn reject_missing_command() {
+            assert_eq!(Command::parse(["stak-profile"]), Err(OptionError::Command));
+        }
 
-    #[test]
-    fn reject_option_before_command() {
-        assert_eq!(
-            Command::parse(["stak-profile", "-p", "profile.txt", "run", "foo.bc"]),
-            Err(OptionError::Command)
-        );
-        assert_eq!(
-            Command::parse([
-                "stak-profile",
-                "-s",
-                "42",
-                "run",
-                "-p",
-                "profile.txt",
-                "foo.bc"
-            ]),
-            Err(OptionError::Command)
-        );
-    }
+        #[test]
+        fn reject_unknown_command() {
+            assert_eq!(
+                Command::parse(["stak-profile", "foo"]),
+                Err(OptionError::Command)
+            );
+            assert_eq!(
+                Command::parse(["stak-profile", ""]),
+                Err(OptionError::Command)
+            );
+            assert_eq!(
+                Command::parse(["stak-profile", "--help"]),
+                Err(OptionError::Command)
+            );
+        }
 
-    #[test]
-    fn reject_delimiter_before_command() {
-        assert_eq!(
-            Command::parse(["stak-profile", "--", "run", "-p", "profile.txt", "foo.bc"]),
-            Err(OptionError::Command)
-        );
+        #[test]
+        fn reject_option_before_command() {
+            assert_eq!(
+                Command::parse(["stak-profile", "-p", "profile.txt", "run", "foo.bc"]),
+                Err(OptionError::Command)
+            );
+            assert_eq!(
+                Command::parse([
+                    "stak-profile",
+                    "-s",
+                    "42",
+                    "run",
+                    "-p",
+                    "profile.txt",
+                    "foo.bc"
+                ]),
+                Err(OptionError::Command)
+            );
+        }
+
+        #[test]
+        fn reject_delimiter_before_command() {
+            assert_eq!(
+                Command::parse(["stak-profile", "--", "run", "-p", "profile.txt", "foo.bc"]),
+                Err(OptionError::Command)
+            );
+        }
     }
 
     mod version {
@@ -228,7 +232,7 @@ mod tests {
         }
 
         #[test]
-        fn ignore_command_name() {
+        fn reject_option_as_command_name() {
             assert_eq!(Command::parse(["--version"]), Err(OptionError::Command));
         }
 
