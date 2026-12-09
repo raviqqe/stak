@@ -3,17 +3,34 @@ builds:
   - &rust
     binary: stak
     builder: rust
-    flags: --release -p=stak-run
+    flags:
+      - --release
+      - -p=stak-run
+      - --no-default-features
+      # The libc backend does not support Windows.
+      - &features --features=float,{{ if eq .Os "windows" }}std{{ else }}libc{{ end }}
     id: stak
   - <<: *rust
     binary: stak-compile
-    flags: --release -p=stak-compile
+    flags:
+      - --release
+      - -p=stak-compile
+      - --no-default-features
+      - *features
     id: stak-compile
   - <<: *rust
     binary: stak-repl
-    flags: --release -p=stak-repl
+    flags:
+      - --release
+      - -p=stak-repl
+      - --no-default-features
+      - *features
     id: stak-repl
   - <<: *rust
     binary: stak-vm
-    flags: --release -p=stak-vm-run
+    flags:
+      - --release
+      - -p=stak-vm-run
+      - --no-default-features
+      - *features
     id: stak-vm
