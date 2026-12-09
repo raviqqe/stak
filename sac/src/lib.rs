@@ -112,13 +112,6 @@ cfg_select! {
         }
     }
     feature = "libc" => {
-        // The `libc` crate links the C library on musl only as a dependency of
-        // `std`. The dynamic kind places it after the compiler built-ins, which
-        // need it.
-        #[cfg(target_env = "musl")]
-        #[link(name = "c", kind = "dylib")]
-        unsafe extern "C" {}
-
         #[doc(hidden)]
         #[macro_export]
         macro_rules! __main {
