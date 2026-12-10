@@ -1620,6 +1620,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "stak-option"
+version = "0.12.36"
+
+[[package]]
 name = "stak-process-context"
 version = "0.12.36"
 dependencies = [
@@ -1691,6 +1695,7 @@ dependencies = [
  "stak-file",
  "stak-libc",
  "stak-macro",
+ "stak-option",
  "stak-process-context",
  "stak-r7rs",
  "stak-time",
@@ -1740,6 +1745,7 @@ dependencies = [
  "stak-device",
  "stak-file",
  "stak-libc",
+ "stak-option",
  "stak-process-context",
  "stak-r7rs",
  "stak-time",

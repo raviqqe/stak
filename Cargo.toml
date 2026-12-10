@@ -18,6 +18,7 @@ members = [
   "macro-util",
   "module",
   "native",
+  "option",
   "process-context",
   "profiler",
   "r7rs",
