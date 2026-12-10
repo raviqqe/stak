@@ -1620,6 +1620,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "stak-option"
+version = "0.12.36"
+
+[[package]]
 name = "stak-process-context"
 version = "0.12.36"
 dependencies = [
