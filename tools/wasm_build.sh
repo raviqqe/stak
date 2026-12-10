@@ -19,7 +19,7 @@ jq '
   . + input |
   .files += [$ARGS.positional[] | "\(.)_bg.wasm", "\(.).js", "\(.).d.ts"] |
   .exports = {".": {types: "./\(.types)", default: "./\(.main)"}} + (
-    [$ARGS.positional[] | {"./\(.)": {types: "./\(.).d.ts", default: "./\(.).js"}}] | add
+    [$ARGS.positional[] | {"./\(gsub("_"; "-"))": {types: "./\(.).d.ts", default: "./\(.).js"}}] | add
   ) + {"./*": "./*"}
 ' pkg/package.json package.template.json --args $features >tmp/package.json
 mv tmp/package.json pkg
