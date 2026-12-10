@@ -5,6 +5,9 @@
 
 #![no_std]
 
+#[cfg(test)]
+extern crate alloc;
+
 mod small;
 
 pub use small::{Error as SmallError, SmallPrimitiveSet};

@@ -1748,32 +1748,32 @@
       (car xs)))
 
     (define (compressor-write-next compressor)
-     (let ((current (compressor-current compressor)))
-      (let* ((match
-              (let loop ((xs (memq (car current) (compressor-buffer compressor)))
-                         (match '(#f . 0)))
-               (if (eq? xs current)
-                match
-                (let ((m
-                       (do ((xs (cdr xs) (cdr xs))
-                            (ys (cdr current) (cdr ys))
-                            (n 1 (+ n 1)))
-                        ((not
-                          (and
-                           (pair? ys)
-                           (eq? (car xs) (car ys))
-                           (< n maximum-match)))
-                         n))))
-                 (loop
-                  (memq (car current) (cdr xs))
-                  (if (< m (cdr match)) match (cons xs m)))))))
-             (n (cdr match)))
-       (if (> n minimum-match)
-        (begin
-         (compressor-emit! compressor (+ 1 (* 2 (- n 1))))
-         (compressor-emit! compressor (- (length (car match)) (length current) 1))
-         (compressor-pop! compressor n))
-        (compressor-emit! compressor (* 2 (compressor-pop! compressor 1)))))))
+     (let* ((current (compressor-current compressor))
+            (match
+             (let loop ((xs (memq (car current) (compressor-buffer compressor)))
+                        (match '(#f . 0)))
+              (if (eq? xs current)
+               match
+               (let ((m
+                      (do ((xs (cdr xs) (cdr xs))
+                           (ys (cdr current) (cdr ys))
+                           (n 1 (+ n 1)))
+                       ((not
+                         (and
+                          (pair? ys)
+                          (eq? (car xs) (car ys))
+                          (< n maximum-match)))
+                        n))))
+                (loop
+                 (memq (car current) (cdr xs))
+                 (if (< m (cdr match)) match (cons xs m)))))))
+            (n (cdr match)))
+      (if (> n minimum-match)
+       (begin
+        (compressor-emit! compressor (+ 1 (* 2 (- n 1))))
+        (compressor-emit! compressor (- (length (car match)) (length current) 1))
+        (compressor-pop! compressor n))
+       (compressor-emit! compressor (* 2 (compressor-pop! compressor 1))))))
 
     (define (compressor-write compressor x)
      (compressor-push! compressor x)
