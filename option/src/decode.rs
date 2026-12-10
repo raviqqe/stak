@@ -7,8 +7,7 @@ use core::{ffi::CStr, slice};
 /// # Safety
 ///
 /// The `argc` and `argv` arguments should be the ones passed down as
-/// arguments to the `main` function in C. The strings in `argv` should not be
-/// modified while the decoded arguments are alive.
+/// arguments to the `main` function in C.
 pub unsafe fn decode_arguments(
     argc: isize,
     argv: *const *const i8,
