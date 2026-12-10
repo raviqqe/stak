@@ -31,8 +31,7 @@ pub mod __private {
 /// Defines a `main` function that runs a given source file.
 ///
 /// With the `std` feature, the R7RS standard libraries are based on [the `std` crate](https://doc.rust-lang.org/std/).
-/// Otherwise, they are based on [the `libc` crate](https://docs.rs/libc), and
-/// no global allocator is defined.
+/// Otherwise, they are based on [the `libc` crate](https://docs.rs/libc).
 ///
 /// The given source file is compiled into bytecode and bundled into a
 /// resulting binary.
