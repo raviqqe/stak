@@ -1635,11 +1635,11 @@ dependencies = [
 name = "stak-profile"
 version = "0.12.36"
 dependencies = [
- "clap",
  "main_error",
  "stak-configuration",
  "stak-device",
  "stak-file",
+ "stak-option",
  "stak-process-context",
  "stak-profiler",
  "stak-r7rs",
