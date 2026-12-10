@@ -147,7 +147,7 @@ mod tests {
         use super::*;
 
         #[test]
-        fn peek_option() {
+        fn peek_first_option() {
             let mut parser = Parser::new(["stak", "--foo"]);
 
             assert_eq!(parser.peek_option(), Some("--foo"));
@@ -191,7 +191,7 @@ mod tests {
         }
 
         #[test]
-        fn peek_option_after_value_of_delimiter() {
+        fn peek_option_after_delimiter_as_value() {
             let mut parser = Parser::new(["stak", "--foo", "--", "--bar"]);
 
             parser.next();
