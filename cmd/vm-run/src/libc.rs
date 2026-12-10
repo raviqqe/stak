@@ -1,21 +1,16 @@
 mod error;
 
 use crate::options::Options;
-use alloc::boxed::Box;
 use core::{ffi::CStr, fmt::Write};
-use dlmalloc::GlobalDlmalloc;
 use error::Error;
 use stak_configuration::DEFAULT_HEAP_SIZE;
 use stak_device::libc::{BufferedReader, LineWriter, ReadWriteDevice, Stderr, Stdin, Stdout};
 use stak_file::{FileError, LibcFileSystem};
-use stak_libc::{Mmap, exit};
+use stak_libc::{Mmap, exit, map_memory};
 use stak_process_context::LibcProcessContext;
 use stak_r7rs::{SmallError, SmallPrimitiveSet};
 use stak_time::LibcClock;
 use stak_vm::{Value, Vm};
-
-#[global_allocator]
-static GLOBAL_ALLOCATOR: GlobalDlmalloc = GlobalDlmalloc;
 
 #[cfg(not(test))]
 #[panic_handler]
@@ -71,15 +66,10 @@ unsafe fn run(argc: isize, argv: *const *const i8) -> Result<(), Error> {
 
     let index = options.last_index();
 
-    // Leak a heap to keep deallocation out of a binary.
     Vm::new(
         // SAFETY: `Value`s are scalar values.
-        unsafe {
-            Box::leak(Box::<[Value]>::new_uninit_slice(
-                options.heap_size().unwrap_or(DEFAULT_HEAP_SIZE),
-            ))
-            .assume_init_mut()
-        },
+        unsafe { map_memory::<Value>(options.heap_size().unwrap_or(DEFAULT_HEAP_SIZE)) }
+            .map_err(|_| stak_vm::Error::OutOfMemory)?,
         SmallPrimitiveSet::new(
             ReadWriteDevice::new(
                 BufferedReader::<_>::new(Stdin::new()),

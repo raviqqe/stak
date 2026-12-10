@@ -38,7 +38,7 @@ impl Display for Error {
         match self {
             Self::Device(error) => write!(formatter, "{error}"),
             Self::File(error) => write!(formatter, "{error}"),
-            Self::Halt(code) => write!(formatter, "halt {code}"),
+            Self::Halt(_) => write!(formatter, "halt"),
             Self::Time(error) => write!(formatter, "{error}"),
             Self::Vm(error) => write!(formatter, "{error}"),
         }
@@ -66,5 +66,16 @@ impl From<stak_file::PrimitiveError> for Error {
 impl From<stak_time::PrimitiveError> for Error {
     fn from(error: stak_time::PrimitiveError) -> Self {
         Self::Time(error)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use alloc::format;
+
+    #[test]
+    fn format_halt() {
+        assert_eq!(format!("{}", Error::Halt(42)), "halt");
     }
 }

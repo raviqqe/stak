@@ -4046,24 +4046,23 @@ constant list
   make-constant-set
   compressor?
   buffer
+  back
   ahead
   compressor-last
   compressor-set-last!
   compressor-set-current!
   compressor-set-ahead!
+  compressor-back
   compressor-set-buffer!
   d
   compressor-set-back!
   window-size
-  compressor-back
   compressor-buffer
-  current
   ys
   loop
-  i
   minimum-match
-  back
   match
+  current
   n
   compressor-pop!
   compressor-push!
@@ -19413,7 +19412,7 @@ constant list
       compressor-write-next
       compressor
     list
-      let
+      let*
       list
         list
           current
@@ -19421,156 +19420,159 @@ constant list
             compressor-current
             compressor
         list
-          back
+          match
           list
-            compressor-back
-            compressor
-      list
-        let*
-        list
-          list
-            match
+            let
+            loop
             list
-              let
-              loop
               list
+                xs
                 list
-                  xs
+                  memq
+                  list
+                    car
+                    current
                   list
                     compressor-buffer
                     compressor
-                list
-                  i
-                  0
-                list
-                  match
-                  list
-                    quote
-                    (0 . 0)
               list
-                if
+                match
                 list
-                  <
-                  i
-                  back
+                  quote
+                  (#f . 0)
+            list
+              if
+              list
+                eq?
+                xs
+                current
+              match
+              list
+                let
                 list
-                  let
                   list
+                    m
                     list
-                      m
+                      do
                       list
-                        do
                         list
+                          xs
                           list
+                            cdr
                             xs
-                            xs
-                            list
-                              cdr
-                              xs
                           list
-                            ys
+                            cdr
+                            xs
+                        list
+                          ys
+                          list
+                            cdr
                             current
-                            list
-                              cdr
-                              ys
                           list
-                            n
-                            0
-                            list
-                              +
-                              n
-                              1
+                            cdr
+                            ys
                         list
-                          list
-                            not
-                            list
-                              and
-                              list
-                                pair?
-                                ys
-                              list
-                                eq?
-                                list
-                                  car
-                                  xs
-                                list
-                                  car
-                                  ys
-                              list
-                                <
-                                n
-                                maximum-match
                           n
+                          1
+                          list
+                            +
+                            n
+                            1
+                      list
+                        list
+                          not
+                          list
+                            and
+                            list
+                              pair?
+                              ys
+                            list
+                              eq?
+                              list
+                                car
+                                xs
+                              list
+                                car
+                                ys
+                            list
+                              <
+                              n
+                              maximum-match
+                        n
+                list
+                  loop
                   list
-                    loop
+                    memq
+                    list
+                      car
+                      current
                     list
                       cdr
                       xs
-                    list
-                      +
-                      i
-                      1
-                    list
-                      if
-                      list
-                        <
-                        m
-                        list
-                          cdr
-                          match
-                      match
-                      list
-                        cons
-                        i
-                        m
-                match
-          list
-            n
-            list
-              cdr
-              match
-        list
-          if
-          list
-            >
-            n
-            minimum-match
-          list
-            begin
-            list
-              write-u8
-              list
-                +
-                1
-                list
-                  *
-                  2
                   list
-                    -
-                    n
-                    1
-            list
-              write-u8
-              list
-                -
-                back
-                list
-                  car
-                  match
-                1
-            list
-              compressor-pop!
-              compressor
-              n
+                    if
+                    list
+                      <
+                      m
+                      list
+                        cdr
+                        match
+                    match
+                    list
+                      cons
+                      xs
+                      m
+        list
+          n
+          list
+            cdr
+            match
+      list
+        if
+        list
+          >
+          n
+          minimum-match
+        list
+          begin
           list
             write-u8
             list
-              *
-              2
+              +
+              1
               list
-                compressor-pop!
-                compressor
-                1
+                *
+                2
+                list
+                  -
+                  n
+                  1
+          list
+            write-u8
+            list
+              -
+              list
+                length
+                list
+                  car
+                  match
+              list
+                length
+                current
+              1
+          list
+            compressor-pop!
+            compressor
+            n
+        list
+          write-u8
+          list
+            *
+            2
+            list
+              compressor-pop!
+              compressor
+              1
   list
     define
     list

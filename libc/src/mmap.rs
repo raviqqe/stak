@@ -1,8 +1,8 @@
-use core::{ffi::CStr, ops::Deref, ptr::null_mut, slice};
+use core::{alloc::Layout, ffi::CStr, ops::Deref, ptr::null_mut, slice};
 use rustix::{
     fs::{self, Mode, OFlags},
-    io,
-    mm::{MapFlags, ProtFlags, mmap, munmap},
+    io::{self, Errno},
+    mm::{MapFlags, ProtFlags, mmap, mmap_anonymous, munmap},
 };
 
 /// A mmap.
@@ -51,6 +51,31 @@ impl Drop for Mmap {
     }
 }
 
+/// Maps zeroed anonymous memory that is never unmapped.
+///
+/// # Safety
+///
+/// Zeroed memory should be valid as values of the element type. The alignment
+/// of the element type should not exceed the page size.
+pub unsafe fn map_memory<T>(len: usize) -> io::Result<&'static mut [T]> {
+    Ok(
+        // SAFETY: The passed pointer is null. The mapping is as large as the
+        // layout, aligned to a page, zeroed, and never unmapped.
+        unsafe {
+            slice::from_raw_parts_mut(
+                mmap_anonymous(
+                    null_mut(),
+                    // spell-checker: disable-next-line
+                    Layout::array::<T>(len).map_err(|_| Errno::NOMEM)?.size(),
+                    ProtFlags::READ | ProtFlags::WRITE,
+                    MapFlags::PRIVATE,
+                )? as _,
+                len,
+            )
+        },
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -58,5 +83,41 @@ mod tests {
     #[test]
     fn read_file() {
         Mmap::new(c"src/lib.rs").unwrap();
+    }
+
+    mod map_memory {
+        use super::*;
+
+        fn map(len: usize) -> io::Result<&'static mut [u64]> {
+            // SAFETY: Zeroed integers are valid.
+            unsafe { map_memory(len) }
+        }
+
+        #[test]
+        fn map_zeroed_memory() {
+            assert_eq!(map(42).unwrap(), [0; 42]);
+        }
+
+        #[test]
+        fn map_writable_memory() {
+            let memory = map(42).unwrap();
+
+            memory.fill(42);
+
+            assert_eq!(memory, [42; 42]);
+        }
+
+        #[test]
+        fn fail_to_map_empty_memory() {
+            // spell-checker: disable-next-line
+            assert_eq!(map(0), Err(Errno::INVAL));
+        }
+
+        #[test]
+        fn fail_to_map_too_large_memory() {
+            // The size in bytes would wrap around to that of one element.
+            // spell-checker: disable-next-line
+            assert_eq!(map(usize::MAX / size_of::<u64>() + 2), Err(Errno::NOMEM));
+        }
     }
 }
