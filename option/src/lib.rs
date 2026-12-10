@@ -1,4 +1,4 @@
-//! Command line option parsing for Stak Scheme.
+//! A command line option parser for Stak Scheme.
 
 #![no_std]
 
