@@ -6,4 +6,11 @@ mod exit;
 mod mmap;
 
 pub use exit::exit;
-pub use mmap::Mmap;
+pub use mmap::{Mmap, map_memory};
+
+// No dependency links the C library where `rustix` makes raw system calls on
+// Linux, and the `libc` crate does so on musl only as a dependency of `std`.
+// The dynamic kind places it after the compiler built-ins, which need it.
+#[cfg(target_os = "linux")]
+#[link(name = "c", kind = "dylib")]
+unsafe extern "C" {}
