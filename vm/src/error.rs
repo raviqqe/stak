@@ -16,7 +16,7 @@ pub enum Error {
     /// An unexpected end of bytecode.
     BytecodeEnd,
     /// A format error.
-    Format(fmt::Error),
+    Format,
     /// Invalid memory access.
     InvalidMemoryAccess,
     /// An illegal instruction detected.
@@ -41,9 +41,7 @@ impl Exception for Error {
             | Self::ConsExpected
             | Self::DivisionByZero
             | Self::ProcedureExpected => false,
-            Self::BytecodeEnd | Self::Format(_) | Self::IllegalInstruction | Self::OutOfMemory => {
-                true
-            }
+            Self::BytecodeEnd | Self::Format | Self::IllegalInstruction | Self::OutOfMemory => true,
         }
     }
 }
@@ -57,7 +55,7 @@ impl Display for Error {
             Self::BytecodeEnd => write!(formatter, "unexpected end of bytecode"),
             Self::ConsExpected => write!(formatter, "cons expected"),
             Self::DivisionByZero => write!(formatter, "division by zero"),
-            Self::Format(error) => write!(formatter, "{error}"),
+            Self::Format => write!(formatter, "value format failure"),
             Self::InvalidMemoryAccess => write!(formatter, "invalid memory access"),
             Self::IllegalInstruction => write!(formatter, "illegal instruction"),
             Self::IllegalPrimitive => write!(formatter, "illegal primitive"),
@@ -69,7 +67,18 @@ impl Display for Error {
 }
 
 impl From<fmt::Error> for Error {
-    fn from(error: fmt::Error) -> Self {
-        Self::Format(error)
+    fn from(_: fmt::Error) -> Self {
+        Self::Format
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use alloc::format;
+
+    #[test]
+    fn format_format_error() {
+        assert_eq!(format!("{}", Error::Format), "value format failure");
     }
 }
