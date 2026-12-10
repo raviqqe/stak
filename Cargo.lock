@@ -1745,6 +1745,7 @@ dependencies = [
  "stak-device",
  "stak-file",
  "stak-libc",
+ "stak-option",
  "stak-process-context",
  "stak-r7rs",
  "stak-time",
