@@ -1,6 +1,7 @@
 mod error;
 
 use error::OptionError;
+use stak_option::Parser;
 
 #[derive(Debug, Eq, PartialEq)]
 pub enum Command<T> {
@@ -24,48 +25,41 @@ pub enum Analysis {
 
 impl<T: AsRef<str>> Command<T> {
     pub fn parse(arguments: impl IntoIterator<Item = T>) -> Result<Self, OptionError> {
-        let mut arguments = arguments.into_iter().enumerate().skip(1);
+        let mut parser = Parser::new(arguments);
 
-        match arguments
-            .next()
-            .as_ref()
-            .map(|(_, argument)| argument.as_ref())
-        {
+        match parser.next().as_ref().map(AsRef::as_ref) {
             Some("--version") => Ok(Self::Version),
-            Some("run") => Self::parse_run(arguments),
-            Some("analyze") => Self::parse_analyze(arguments.map(|(_, argument)| argument)),
+            Some("run") => Self::parse_run(parser),
+            Some("analyze") => Self::parse_analyze(parser),
             _ => Err(OptionError::Command),
         }
     }
 
-    fn parse_run(mut arguments: impl Iterator<Item = (usize, T)>) -> Result<Self, OptionError> {
+    fn parse_run(mut parser: Parser<impl Iterator<Item = T>>) -> Result<Self, OptionError> {
         let mut profile_file = None;
         let mut heap_size = None;
 
-        let (bytecode_file_index, bytecode_file) = loop {
-            let (index, argument) = arguments.next().ok_or(OptionError::MissingBytecodeFile)?;
-
-            match argument.as_ref() {
+        while let Some(option) = parser.peek_option() {
+            match option {
                 "-p" | "--profile" => {
-                    profile_file = Some(
-                        arguments
-                            .next()
-                            .map(|(_, file)| file)
-                            .ok_or(OptionError::MissingProfileFile)?,
-                    );
+                    parser.next();
+                    profile_file = Some(parser.next().ok_or(OptionError::MissingProfileFile)?);
                 }
                 "-s" | "--heap-size" => {
+                    parser.next();
                     heap_size = Some(
-                        arguments
+                        parser
                             .next()
-                            .and_then(|(_, size)| size.as_ref().parse().ok())
+                            .and_then(|size| size.as_ref().parse().ok())
                             .ok_or(OptionError::HeapSize)?,
                     );
                 }
-                "--" => break arguments.next().ok_or(OptionError::MissingBytecodeFile)?,
-                _ => break (index, argument),
+                _ => break,
             }
-        };
+        }
+
+        let bytecode_file_index = parser.index();
+        let bytecode_file = parser.next().ok_or(OptionError::MissingBytecodeFile)?;
 
         Ok(Self::Run {
             profile_file: profile_file.ok_or(OptionError::MissingProfileFile)?,
