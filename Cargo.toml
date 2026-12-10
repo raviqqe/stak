@@ -87,6 +87,10 @@ lto = true
 panic = "abort"
 codegen-units = 1
 
+# Mathematical functions are large and off the hot path of the virtual machine.
+[profile.release.package.libm]
+opt-level = "s"
+
 # Stripping symbols removes the target features section that `wasm-bindgen` and `wasm-opt` need.
 [profile.release.package.stak-wasm]
 strip = "debuginfo"
