@@ -58,14 +58,13 @@ impl<T: AsRef<str>> Command<T> {
             }
         }
 
-        let bytecode_file_index = parser.index();
         let bytecode_file = parser.next().ok_or(OptionError::MissingBytecodeFile)?;
 
         Ok(Self::Run {
             profile_file: profile_file.ok_or(OptionError::MissingProfileFile)?,
             heap_size,
             bytecode_file,
-            bytecode_file_index,
+            bytecode_file_index: parser.index() - 1,
         })
     }
 
