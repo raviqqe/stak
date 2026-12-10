@@ -207,8 +207,8 @@ importers:
         specifier: ^0.43.2
         version: 0.43.2(astro@7.4.14(@types/node@26.6.11)(yaml@2.9.1))(typescript@6.0.3)
       '@monza-editor/preact':
-        specifier: ^0.6.1
-        version: 0.6.1(preact-render-to-string@6.8.3)
+        specifier: ^0.6.2
+        version: 0.6.2(preact-render-to-string@6.8.3)
       '@nanostores/async':
         specifier: ^0.1.1
         version: 0.1.1(nanostores@1.5.5)
@@ -234,8 +234,8 @@ importers:
         specifier: ^1.88.0
         version: 1.88.0(preact@11.3.0)
       monza-editor:
-        specifier: ^0.6.1
-        version: 0.6.1
+        specifier: ^0.6.2
+        version: 0.6.2
       nanostores:
         specifier: ^1.5.5
         version: 1.5.5
@@ -937,8 +937,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@monza-editor/preact@0.6.1':
-    resolution: {integrity: sha512-0SgFEAMUFlR00OGfpjHkKsoLeOTtOvA2pU+D1M2w+qZ/EvbOgx3AhAkEUQcXWc0aURwgu1fC4Uvgb6ZnZTd9Vg==}
+  '@monza-editor/preact@0.6.2':
+    resolution: {integrity: sha512-ZL9oTNhcwScYPJWX3qs/ontup3guL3Q5ADBJ6CYCbXrn1QZEgBzMRcGJj9DZElXm4+IKs5kj0QpYdgZZgir4jA==}
 
   '@nanostores/async@0.1.1':
     resolution: {integrity: sha512-eXGcuE/iG4S0op/sj/0oNORta9N7Gbh93YUUwkeR16it9vkEWTW4Ss62ZHIm0pzQPB/Zqm4l25MBa/xkIfKXiQ==}
@@ -1984,8 +1984,8 @@ packages:
   micromark@4.0.2:
     resolution: {integrity: sha512-zpe98Q6kvavpCr1NPVSCMebCKfD7CA2NqZ+rykeNhONIJBpc1tFKt9hucLGwha3jNTNI8lHpctWJWoimVF4PfA==}
 
-  monza-editor@0.6.1:
-    resolution: {integrity: sha512-AbeoE00nzbob96ETgaKd2iKLE5BccKII0puNYSx9N6rXrBikywaKgoUw/TGZIl6liLZFprFNmoL0VnI/bokWrg==}
+  monza-editor@0.6.2:
+    resolution: {integrity: sha512-zN4n8hH6oxuwLUzpUzg5uyCfb56rjAcXF8heuePpFHWhLsMn07dPIk6W3BDhZKRZxDSFwHaOaJb00k8H/HmA8g==}
 
   mri@1.2.0:
     resolution: {integrity: sha512-tzzskb3bG8LvYGFF/mDTpq3jpI6Q9wc3LEmBaghu+DdCssd1FakN7Bc0hVNmEyGq1bq3RgfkCb3cmQLpNPOroA==}
@@ -3353,9 +3353,9 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@monza-editor/preact@0.6.1(preact-render-to-string@6.8.3)':
+  '@monza-editor/preact@0.6.2(preact-render-to-string@6.8.3)':
     dependencies:
-      monza-editor: 0.6.1
+      monza-editor: 0.6.2
       preact: 11.3.0(preact-render-to-string@6.8.3)
     transitivePeerDependencies:
       - preact-render-to-string
@@ -4501,7 +4501,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  monza-editor@0.6.1: {}
+  monza-editor@0.6.2: {}
 
   mri@1.2.0: {}
 
