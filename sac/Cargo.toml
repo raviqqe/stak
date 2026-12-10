@@ -37,6 +37,7 @@ stak-device = { path = "../device", version = "0.12.36" }
 stak-file = { path = "../file", version = "0.12.36" }
 stak-libc = { path = "../libc", version = "0.12.36", optional = true }
 stak-macro = { path = "../macro", version = "0.12.36" }
+stak-option = { path = "../option", version = "0.12.36" }
 stak-process-context = { path = "../process-context", version = "0.12.36" }
 stak-r7rs = { path = "../r7rs", version = "0.12.36" }
 stak-time = { path = "../time", version = "0.12.36" }

@@ -1,8 +1,9 @@
 mod error;
 
-#[cfg(feature = "libc")]
-use core::{ffi::CStr, slice};
 use error::OptionError;
+use stak_option::Parser;
+#[cfg(feature = "libc")]
+use stak_option::decode_arguments;
 
 /// Command line options.
 #[derive(Debug)]
@@ -17,39 +18,33 @@ impl Options {
     pub fn parse(
         arguments: impl IntoIterator<Item = impl AsRef<str>>,
     ) -> Result<Self, OptionError> {
+        let mut parser = Parser::new(arguments);
         let mut version = false;
         let mut heap_size = None;
-        let mut heap_size_option = false;
-        let mut argument_index = 1;
 
-        for argument in arguments.into_iter().skip(1) {
-            let argument = argument.as_ref();
-
-            if heap_size_option {
-                heap_size = Some(argument.parse().map_err(|_| OptionError::HeapSize)?);
-                heap_size_option = false;
-            } else if argument == "--" {
-                argument_index += 1;
-                break;
-            } else if argument == "--version" {
-                version = true;
-            } else if matches!(argument, "-s" | "--heap-size") {
-                heap_size_option = true;
-            } else {
-                break;
+        while let Some(option) = parser.peek_option() {
+            match option {
+                "--version" => {
+                    parser.next();
+                    version = true;
+                }
+                "-s" | "--heap-size" => {
+                    parser.next();
+                    heap_size = Some(
+                        parser
+                            .next()
+                            .and_then(|size| size.as_ref().parse().ok())
+                            .ok_or(OptionError::HeapSize)?,
+                    );
+                }
+                _ => break,
             }
-
-            argument_index += 1;
-        }
-
-        if heap_size_option {
-            return Err(OptionError::HeapSize);
         }
 
         Ok(Self {
             version,
             heap_size,
-            argument_index,
+            argument_index: parser.index(),
         })
     }
 
@@ -61,19 +56,8 @@ impl Options {
     /// arguments to the `main` function in C.
     #[cfg(feature = "libc")]
     pub unsafe fn parse_c(argc: isize, argv: *const *const i8) -> Result<Self, OptionError> {
-        Self::parse(
-            // SAFETY: Operating systems guarantee the length of `argv` to be
-            // `argc`.
-            unsafe { slice::from_raw_parts(argv, argc as _) }
-                .iter()
-                .map(|&argument| {
-                    // SAFETY: Operating systems guarantee elements in `argv` to
-                    // be C strings.
-                    unsafe { CStr::from_ptr(argument as _) }
-                        .to_str()
-                        .unwrap_or_default()
-                }),
-        )
+        // SAFETY: `argc` and `argv` are provided by operating systems.
+        Self::parse(unsafe { decode_arguments(argc, argv) })
     }
 
     /// Returns `true` if a version is requested.
@@ -492,6 +476,7 @@ mod tests {
     #[cfg(feature = "libc")]
     mod parse_c {
         use super::*;
+        use core::ffi::CStr;
 
         fn parse<const N: usize>(arguments: [&CStr; N]) -> Result<Options, OptionError> {
             let arguments = arguments.map(|argument| argument.as_ptr().cast());
