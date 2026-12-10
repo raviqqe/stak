@@ -1,6 +1,6 @@
 use stak_device::libc::{BufferedReader, LineWriter, ReadWriteDevice, Stderr, Stdin, Stdout};
 use stak_file::LibcFileSystem;
-use stak_libc::map_anonymous;
+use stak_libc::map_memory;
 use stak_process_context::LibcProcessContext;
 use stak_r7rs::{SmallError, SmallPrimitiveSet};
 use stak_time::LibcClock;
@@ -22,7 +22,7 @@ pub unsafe fn run_libc(
 ) -> Result<(), SmallError> {
     Vm::new(
         // SAFETY: `Value`s are scalar values.
-        unsafe { map_anonymous::<Value>(heap_size) }.map_err(|_| Error::OutOfMemory)?,
+        unsafe { map_memory::<Value>(heap_size) }.map_err(|_| Error::OutOfMemory)?,
         SmallPrimitiveSet::new(
             ReadWriteDevice::new(
                 BufferedReader::<_>::new(Stdin::new()),

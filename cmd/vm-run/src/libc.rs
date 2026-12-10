@@ -6,7 +6,7 @@ use error::Error;
 use stak_configuration::DEFAULT_HEAP_SIZE;
 use stak_device::libc::{BufferedReader, LineWriter, ReadWriteDevice, Stderr, Stdin, Stdout};
 use stak_file::{FileError, LibcFileSystem};
-use stak_libc::{Mmap, exit, map_anonymous};
+use stak_libc::{Mmap, exit, map_memory};
 use stak_process_context::LibcProcessContext;
 use stak_r7rs::{SmallError, SmallPrimitiveSet};
 use stak_time::LibcClock;
@@ -68,7 +68,7 @@ unsafe fn run(argc: isize, argv: *const *const i8) -> Result<(), Error> {
 
     Vm::new(
         // SAFETY: `Value`s are scalar values.
-        unsafe { map_anonymous::<Value>(options.heap_size().unwrap_or(DEFAULT_HEAP_SIZE)) }
+        unsafe { map_memory::<Value>(options.heap_size().unwrap_or(DEFAULT_HEAP_SIZE)) }
             .map_err(|_| stak_vm::Error::OutOfMemory)?,
         SmallPrimitiveSet::new(
             ReadWriteDevice::new(

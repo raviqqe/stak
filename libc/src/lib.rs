@@ -6,7 +6,7 @@ mod exit;
 mod mmap;
 
 pub use exit::exit;
-pub use mmap::{Mmap, map_anonymous};
+pub use mmap::{Mmap, map_memory};
 
 // No dependency links the C library where `rustix` makes raw system calls on
 // Linux, and the `libc` crate does so on musl only as a dependency of `std`.

@@ -57,7 +57,7 @@ impl Drop for Mmap {
 ///
 /// Zeroed memory should be valid as values of the element type. The alignment
 /// of the element type should not exceed the page size.
-pub unsafe fn map_anonymous<T>(len: usize) -> io::Result<&'static mut [T]> {
+pub unsafe fn map_memory<T>(len: usize) -> io::Result<&'static mut [T]> {
     Ok(
         // SAFETY: The passed pointer is null. The mapping is as large as the
         // layout, aligned to a page, zeroed, and never unmapped.
@@ -85,12 +85,12 @@ mod tests {
         Mmap::new(c"src/lib.rs").unwrap();
     }
 
-    mod map_anonymous {
+    mod map_memory {
         use super::*;
 
         fn map(len: usize) -> io::Result<&'static mut [u64]> {
             // SAFETY: Zeroed integers are valid.
-            unsafe { map_anonymous(len) }
+            unsafe { map_memory(len) }
         }
 
         #[test]
