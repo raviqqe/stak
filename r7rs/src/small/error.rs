@@ -1,6 +1,6 @@
 use core::{
     error,
-    fmt::{self, Display, Formatter, Write},
+    fmt::{self, Display, Formatter},
 };
 use stak_vm::Exception;
 
@@ -38,11 +38,7 @@ impl Display for Error {
         match self {
             Self::Device(error) => write!(formatter, "{error}"),
             Self::File(error) => write!(formatter, "{error}"),
-            // Formatting integers with the core library costs more code.
-            Self::Halt(code) => {
-                write!(formatter, "halt ")?;
-                write_decimal(formatter, *code)
-            }
+            Self::Halt(_) => write!(formatter, "halt"),
             Self::Time(error) => write!(formatter, "{error}"),
             Self::Vm(error) => write!(formatter, "{error}"),
         }
@@ -73,14 +69,6 @@ impl From<stak_time::PrimitiveError> for Error {
     }
 }
 
-fn write_decimal(formatter: &mut Formatter, number: u8) -> fmt::Result {
-    if number >= 10 {
-        write_decimal(formatter, number / 10)?;
-    }
-
-    formatter.write_char((b'0' + number % 10).into())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -88,11 +76,6 @@ mod tests {
 
     #[test]
     fn format_halt() {
-        assert_eq!(format!("{}", Error::Halt(0)), "halt 0");
-        assert_eq!(format!("{}", Error::Halt(9)), "halt 9");
-        assert_eq!(format!("{}", Error::Halt(10)), "halt 10");
-        assert_eq!(format!("{}", Error::Halt(99)), "halt 99");
-        assert_eq!(format!("{}", Error::Halt(100)), "halt 100");
-        assert_eq!(format!("{}", Error::Halt(255)), "halt 255");
+        assert_eq!(format!("{}", Error::Halt(42)), "halt");
     }
 }
