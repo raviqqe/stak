@@ -55,7 +55,7 @@ impl Display for Error {
             Self::BytecodeEnd => write!(formatter, "unexpected end of bytecode"),
             Self::ConsExpected => write!(formatter, "cons expected"),
             Self::DivisionByZero => write!(formatter, "division by zero"),
-            Self::Format => write!(formatter, "an error occurred when formatting an argument"),
+            Self::Format => write!(formatter, "value format failure"),
             Self::InvalidMemoryAccess => write!(formatter, "invalid memory access"),
             Self::IllegalInstruction => write!(formatter, "illegal instruction"),
             Self::IllegalPrimitive => write!(formatter, "illegal primitive"),
@@ -79,9 +79,6 @@ mod tests {
 
     #[test]
     fn format_format_error() {
-        assert_eq!(
-            format!("{}", Error::Format),
-            "an error occurred when formatting an argument"
-        );
+        assert_eq!(format!("{}", Error::Format), "value format failure");
     }
 }
