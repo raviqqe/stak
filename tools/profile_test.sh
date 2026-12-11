@@ -35,4 +35,4 @@ cat <<EOF >tmp/exit.scm
 EOF
 
 cat prelude.scm tmp/exit.scm | stak-compile >tmp/exit.bc
-stak-profile run --profile tmp/exit-profile.txt tmp/exit.bc && exit 1 || [ $? -eq 42 ]
+stak-profile run --profile tmp/exit_profile.txt tmp/exit.bc && exit 1 || [ $? -eq 42 ]
