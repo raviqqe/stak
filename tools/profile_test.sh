@@ -27,3 +27,12 @@ stak-profile analyze duration <tmp/profile.txt |
   stak-profile analyze stack-collapse |
   stak-profile analyze stack-reverse |
   stak-profile analyze flamegraph >tmp/flamegraph.txt
+
+cat <<EOF >tmp/exit.scm
+(import (scheme process-context))
+
+(exit 42)
+EOF
+
+cat prelude.scm tmp/exit.scm | stak-compile >tmp/exit.bc
+stak-profile run --profile tmp/exit-profile.txt tmp/exit.bc && exit 1 || [ $? -eq 42 ]
