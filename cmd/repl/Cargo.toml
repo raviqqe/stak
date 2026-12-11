@@ -21,7 +21,7 @@ name = "stak-repl"
 required-features = ["cli"]
 
 [dependencies]
-stak-sac = { path = "../../sac", version = "0.12.36" }
+stak-sac = { path = "../../sac", version = "0.12.37" }
 
 [lints]
 workspace = true
