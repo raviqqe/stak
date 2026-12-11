@@ -39,10 +39,9 @@ EOF
 
 cd $(dirname $0)/..
 
+mkdir -p tmp
 cargo build --release
 export PATH=$PWD/target/release:$PATH
-
-mkdir -p tmp
 
 test_version
 test_profile
