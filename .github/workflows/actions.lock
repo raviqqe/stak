@@ -11,7 +11,7 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'codspeedhq/action@v5.8.1'
         - 'k1low/octocov-action@v1.5.2'
-        - 'raviqqe/cargo-cache@v1.0.4'
+        - 'raviqqe/cargo-cache@v1.0.5'
         - 'raviqqe/enable-homebrew@v1.0.6'
     '.github/workflows/dependabot.yaml': []
     '.github/workflows/document.yaml':
@@ -22,7 +22,7 @@ workflows:
         - 'actions/setup-node@v7.2.0'
         - 'actions/upload-pages-artifact@v5.0.0'
         - 'pnpm/action-setup@v6.1.1'
-        - 'raviqqe/cargo-cache@v1.0.4'
+        - 'raviqqe/cargo-cache@v1.0.5'
         - 'raviqqe/enable-homebrew@v1.0.6'
         - 'raviqqe/muffy@v0.5.10'
     '.github/workflows/lint.yaml':
@@ -31,7 +31,7 @@ workflows:
         - 'actions/setup-node@v7.2.0'
         - 'lycheeverse/lychee-action@v2.9.0'
         - 'pnpm/action-setup@v6.1.1'
-        - 'raviqqe/cargo-cache@v1.0.4'
+        - 'raviqqe/cargo-cache@v1.0.5'
         - 'raviqqe/enable-homebrew@v1.0.6'
         - 'streetsidesoftware/cspell-action@v9.3.0'
     '.github/workflows/release.yaml':
@@ -45,7 +45,7 @@ workflows:
         - 'docker/setup-qemu-action@v4.4.0'
         - 'peter-evans/dockerhub-description@v5.0.0'
         - 'pnpm/action-setup@v6.1.1'
-        - 'raviqqe/cargo-cache@v1.0.4'
+        - 'raviqqe/cargo-cache@v1.0.5'
         - 'raviqqe/enable-homebrew@v1.0.6'
         - 'raviqqe/goreleaser-action@v1.0.2'
         - 'raviqqe/pnpm-publish@v1.1.2'
@@ -56,14 +56,9 @@ workflows:
         - 'actions/setup-node@v7.2.0'
         - 'codecov/codecov-action@v7.1.1'
         - 'pnpm/action-setup@v6.1.1'
-        - 'raviqqe/cargo-cache@v1.0.4'
+        - 'raviqqe/cargo-cache@v1.0.5'
         - 'raviqqe/enable-homebrew@v1.0.6'
 dependencies:
-    'actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae':
-        ref: 'v5.0.5'
-        commit: 'sha1-27d5ce7f107fe9357f9df03efb73ab90386fccae'
-        owner_id: 44036562
-        repo_id: 215566462
     'actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7':
         ref: 'v5.0.4'
         commit: 'sha1-668228422ae6a00e4ad889ee87cd7109ec5666a7'
@@ -209,13 +204,13 @@ dependencies:
         commit: 'sha1-73e46992e05b19abd31f2f3c20e0e7370d762115'
         owner_id: 21320719
         repo_id: 262289747
-    'raviqqe/cargo-cache@v1.0.4':
-        ref: 'v1.0.4'
-        commit: 'sha1-4c7db86c0f73cc94a5608ad8b09e7a8e136fd259'
+    'raviqqe/cargo-cache@v1.0.5':
+        ref: 'v1.0.5'
+        commit: 'sha1-5cddd5ecf7f81487428a900dd257e07497dd86c4'
         owner_id: 9584358
         repo_id: 743024449
         uses:
-            - 'actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae'
+            - 'actions/cache@v6.1.0'
     'raviqqe/enable-homebrew@v1.0.6':
         ref: 'v1.0.6'
         commit: 'sha1-98e3adf041d4f3c53ef592fe72a92ca692f22944'
