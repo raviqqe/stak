@@ -234,8 +234,8 @@ importers:
         specifier: ^1.88.0
         version: 1.88.0(preact@11.3.0)
       monza-editor:
-        specifier: ^0.6.2
-        version: 0.6.2
+        specifier: ^0.6.3
+        version: 0.6.3
       nanostores:
         specifier: ^1.5.5
         version: 1.5.5
@@ -1984,8 +1984,8 @@ packages:
   micromark@4.0.2:
     resolution: {integrity: sha512-zpe98Q6kvavpCr1NPVSCMebCKfD7CA2NqZ+rykeNhONIJBpc1tFKt9hucLGwha3jNTNI8lHpctWJWoimVF4PfA==}
 
-  monza-editor@0.6.2:
-    resolution: {integrity: sha512-zN4n8hH6oxuwLUzpUzg5uyCfb56rjAcXF8heuePpFHWhLsMn07dPIk6W3BDhZKRZxDSFwHaOaJb00k8H/HmA8g==}
+  monza-editor@0.6.3:
+    resolution: {integrity: sha512-1Ru3wgORQP2gx+ug4ed0cJ5eM+9PaSgw6yJUMwpspmQUpexQM0JV+B+yGkVsMt2ELqxTomd5068sCCQiqBN1WQ==}
 
   mri@1.2.0:
     resolution: {integrity: sha512-tzzskb3bG8LvYGFF/mDTpq3jpI6Q9wc3LEmBaghu+DdCssd1FakN7Bc0hVNmEyGq1bq3RgfkCb3cmQLpNPOroA==}
@@ -3355,7 +3355,7 @@ snapshots:
 
   '@monza-editor/preact@0.6.2(preact-render-to-string@6.8.3)':
     dependencies:
-      monza-editor: 0.6.2
+      monza-editor: 0.6.3
       preact: 11.3.0(preact-render-to-string@6.8.3)
     transitivePeerDependencies:
       - preact-render-to-string
@@ -4501,7 +4501,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  monza-editor@0.6.2: {}
+  monza-editor@0.6.3: {}
 
   mri@1.2.0: {}
 
