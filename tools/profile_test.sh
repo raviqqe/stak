@@ -2,11 +2,6 @@
 
 set -ex
 
-cd $(dirname $0)/..
-
-cargo build --release
-export PATH=$PWD/target/release:$PATH
-
 test_version() (
   stak-profile --version | grep stak-profile
 )
@@ -41,6 +36,11 @@ EOF
   cat prelude.scm tmp/exit.scm | stak-compile >tmp/exit.bc
   stak-profile run --profile tmp/exit_profile.txt tmp/exit.bc && exit 1 || [ $? -eq 42 ]
 )
+
+cd $(dirname $0)/..
+
+cargo build --release
+export PATH=$PWD/target/release:$PATH
 
 mkdir -p tmp
 
