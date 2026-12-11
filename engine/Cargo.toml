@@ -24,15 +24,15 @@ std = ["stak-device/std"]
 
 [dependencies]
 any-fn = "0.6.3"
-stak-device = { path = "../device", version = "0.12.37" }
-stak-dynamic = { path = "../dynamic", version = "0.12.37" }
-stak-file = { path = "../file", version = "0.12.37" }
-stak-module = { path = "../module", version = "0.12.37" }
-stak-process-context = { path = "../process-context", version = "0.12.37" }
-stak-r7rs = { path = "../r7rs", version = "0.12.37" }
-stak-time = { path = "../time", version = "0.12.37" }
-stak-util = { path = "../util", version = "0.12.37" }
-stak-vm = { path = "../vm", version = "0.12.37" }
+stak-device = { path = "../device", version = "0.13.0" }
+stak-dynamic = { path = "../dynamic", version = "0.13.0" }
+stak-file = { path = "../file", version = "0.13.0" }
+stak-module = { path = "../module", version = "0.13.0" }
+stak-process-context = { path = "../process-context", version = "0.13.0" }
+stak-r7rs = { path = "../r7rs", version = "0.13.0" }
+stak-time = { path = "../time", version = "0.13.0" }
+stak-util = { path = "../util", version = "0.13.0" }
+stak-vm = { path = "../vm", version = "0.13.0" }
 winter-maybe-async = "0.13.1"
 
 [lints]

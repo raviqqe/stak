@@ -22,13 +22,13 @@ async = [
 ]
 
 [dependencies]
-stak-device = { path = "../device", version = "0.12.37" }
-stak-file = { path = "../file", version = "0.12.37" }
-stak-inexact = { path = "../inexact", version = "0.12.37" }
-stak-native = { path = "../native", version = "0.12.37" }
-stak-process-context = { path = "../process-context", version = "0.12.37" }
-stak-time = { path = "../time", version = "0.12.37" }
-stak-vm = { path = "../vm", version = "0.12.37" }
+stak-device = { path = "../device", version = "0.13.0" }
+stak-file = { path = "../file", version = "0.13.0" }
+stak-inexact = { path = "../inexact", version = "0.13.0" }
+stak-native = { path = "../native", version = "0.13.0" }
+stak-process-context = { path = "../process-context", version = "0.13.0" }
+stak-time = { path = "../time", version = "0.13.0" }
+stak-vm = { path = "../vm", version = "0.13.0" }
 winter-maybe-async = "0.13.1"
 
 [lints]

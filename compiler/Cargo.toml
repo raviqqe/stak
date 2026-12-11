@@ -21,13 +21,13 @@ async = [
 float = ["stak-vm/float"]
 
 [dependencies]
-stak-configuration = { path = "../configuration", version = "0.12.37" }
-stak-device = { path = "../device", version = "0.12.37", features = ["std"] }
-stak-file = { path = "../file", version = "0.12.37" }
-stak-process-context = { path = "../process-context", version = "0.12.37" }
-stak-r7rs = { path = "../r7rs", version = "0.12.37" }
-stak-time = { path = "../time", version = "0.12.37" }
-stak-vm = { path = "../vm", version = "0.12.37" }
+stak-configuration = { path = "../configuration", version = "0.13.0" }
+stak-device = { path = "../device", version = "0.13.0", features = ["std"] }
+stak-file = { path = "../file", version = "0.13.0" }
+stak-process-context = { path = "../process-context", version = "0.13.0" }
+stak-r7rs = { path = "../r7rs", version = "0.13.0" }
+stak-time = { path = "../time", version = "0.13.0" }
+stak-vm = { path = "../vm", version = "0.13.0" }
 
 [dev-dependencies]
 indoc = "2.0.7"

@@ -48,22 +48,22 @@ std = [
 ]
 
 [dependencies]
-stak-device = { path = "../device", version = "0.12.37" }
-stak-dynamic = { path = "../dynamic", version = "0.12.37", optional = true }
-stak-engine = { path = "../engine", version = "0.12.37", optional = true }
-stak-file = { path = "../file", version = "0.12.37" }
-stak-module = { path = "../module", version = "0.12.37" }
-stak-process-context = { path = "../process-context", version = "0.12.37" }
-stak-r7rs = { path = "../r7rs", version = "0.12.37" }
-stak-sac = { path = "../sac", version = "0.12.37" }
-stak-time = { path = "../time", version = "0.12.37" }
-stak-vm = { path = "../vm", version = "0.12.37" }
+stak-device = { path = "../device", version = "0.13.0" }
+stak-dynamic = { path = "../dynamic", version = "0.13.0", optional = true }
+stak-engine = { path = "../engine", version = "0.13.0", optional = true }
+stak-file = { path = "../file", version = "0.13.0" }
+stak-module = { path = "../module", version = "0.13.0" }
+stak-process-context = { path = "../process-context", version = "0.13.0" }
+stak-r7rs = { path = "../r7rs", version = "0.13.0" }
+stak-sac = { path = "../sac", version = "0.13.0" }
+stak-time = { path = "../time", version = "0.13.0" }
+stak-vm = { path = "../vm", version = "0.13.0" }
 
 [dev-dependencies]
 stak-build = { path = "../build" }
 
 [build-dependencies]
-stak-build = { path = "../build", version = "0.12.37" }
+stak-build = { path = "../build", version = "0.13.0" }
 
 [lints]
 workspace = true

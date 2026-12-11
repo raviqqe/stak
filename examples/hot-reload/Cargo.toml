@@ -10,11 +10,11 @@ hot-reload = ["stak/hot-reload"]
 
 [dependencies]
 axum = "0.8.9"
-stak = { path = "../../root", version = "0.12.37" }
+stak = { path = "../../root", version = "0.13.0" }
 tokio = { version = "1.52.3", features = ["rt-multi-thread"] }
 
 [build-dependencies]
-stak-build = { path = "../../build", version = "0.12.37" }
+stak-build = { path = "../../build", version = "0.13.0" }
 
 [lints]
 workspace = true

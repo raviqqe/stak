@@ -24,7 +24,7 @@ path = "src/main.rs"
 required-features = ["cli"]
 
 [dependencies]
-stak-sac = { path = "../../sac", version = "0.12.37" }
+stak-sac = { path = "../../sac", version = "0.13.0" }
 
 [lints]
 workspace = true
