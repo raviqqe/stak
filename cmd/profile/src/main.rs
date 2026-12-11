@@ -18,16 +18,17 @@ use stak_profiler::{
     DurationRecord, ProcedureRecord, StackProfiler, calculate_durations, calculate_flamegraph,
     collapse_stacks, read_records, reverse_stacks, write_records,
 };
-use stak_r7rs::SmallPrimitiveSet;
+use stak_r7rs::{SmallError, SmallPrimitiveSet};
 use stak_time::OsClock;
 use stak_vm::Vm;
 use std::{
     env::args,
     fs::{OpenOptions, read},
     io::{BufWriter, Write, stdin, stdout},
+    process::ExitCode,
 };
 
-fn main() -> Result<(), MainError> {
+fn main() -> Result<ExitCode, MainError> {
     match Command::parse(args())? {
         Command::Version => writeln!(
             stdout(),
@@ -50,7 +51,7 @@ fn main() -> Result<(), MainError> {
                     .open(profile_file)?,
             ));
 
-            Vm::new(
+            match Vm::new(
                 vec![Default::default(); heap_size.unwrap_or(DEFAULT_HEAP_SIZE)],
                 SmallPrimitiveSet::new(
                     StdioDevice::new(),
@@ -60,7 +61,12 @@ fn main() -> Result<(), MainError> {
                 ),
             )?
             .with_profiler(&mut profiler)
-            .run(bytecode)?;
+            .run(bytecode)
+            {
+                Ok(()) => {}
+                Err(SmallError::Halt(code)) => return Ok(code.into()),
+                Err(error) => return Err(error.into()),
+            }
         }
         Command::Analyze(analysis) => {
             let reader = stdin().lock();
@@ -84,5 +90,5 @@ fn main() -> Result<(), MainError> {
         }
     }
 
-    Ok(())
+    Ok(ExitCode::SUCCESS)
 }
