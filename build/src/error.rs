@@ -69,9 +69,7 @@ impl Display for BuildError {
         match self {
             Self::Compile(error) => write!(formatter, "{error}"),
             Self::EnvironmentVariable(error) => write!(formatter, "{error}"),
-            Self::ExternalCompile(status) => {
-                write!(formatter, "external compiler failed with {status}")
-            }
+            Self::ExternalCompile(status) => write!(formatter, "external compiler {status}"),
             Self::Glob(error) => write!(formatter, "{error}"),
             Self::GlobPattern(error) => write!(formatter, "{error}"),
             Self::Io(error) => write!(formatter, "{error}"),
