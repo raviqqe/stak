@@ -47,6 +47,7 @@ use tokio::{
 use which::which;
 
 const SOURCE_DIRECTORY: &str = "src";
+const METADATA_DIRECTORY: &str = ".stak";
 
 /// Builds R7RS Scheme source files into bytecode files.
 ///
@@ -112,7 +113,8 @@ async fn build(paths: Paths, build_script: &Path) -> Result<(), BuildError> {
         futures.push(compile(path, out_path, compiler.clone()))
     }
 
-    let fingerprint_path = out_directory.join(".fingerprint");
+    let metadata_directory = out_directory.join(METADATA_DIRECTORY);
+    let fingerprint_path = metadata_directory.join("fingerprint");
     let fingerprint = hasher.finish().to_string();
 
     if read_to_string(&fingerprint_path)
@@ -122,6 +124,7 @@ async fn build(paths: Paths, build_script: &Path) -> Result<(), BuildError> {
         return Ok(());
     }
 
+    create_dir_all(&metadata_directory).await?;
     write(&fingerprint_path, "").await?;
 
     for handle in futures.into_iter().map(spawn).collect::<Vec<_>>() {

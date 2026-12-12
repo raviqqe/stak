@@ -118,7 +118,7 @@ test_missing_fingerprint() (
   bytecode_pattern='*/embedded-script/*/out/src/fight.scm'
 
   cargo build -p embedded-script
-  find target -path '*/embedded-script/*/out/.fingerprint' -delete
+  find target -path '*/embedded-script/*/out/.stak/fingerprint' -delete
   touch tmp/timestamp $file
   cargo build -p embedded-script
 
