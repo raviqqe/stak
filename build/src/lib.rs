@@ -23,17 +23,22 @@ extern crate alloc;
 mod error;
 
 use alloc::sync::Arc;
+use core::{
+    hash::{Hash, Hasher},
+    iter,
+};
 pub use error::BuildError;
 use glob::{Paths, glob};
 use stak_compiler::compile_r7rs;
 use std::{
     env,
     ffi::OsStr,
+    hash::DefaultHasher,
     path::{Path, PathBuf},
     process::Stdio,
 };
 use tokio::{
-    fs::{create_dir_all, metadata, read, write},
+    fs::{canonicalize, create_dir_all, metadata, read, read_to_string, write},
     io::AsyncWriteExt,
     process::Command,
     runtime::Runtime,
@@ -42,6 +47,7 @@ use tokio::{
 use which::which;
 
 const SOURCE_DIRECTORY: &str = "src";
+const METADATA_DIRECTORY: &str = ".stak";
 
 /// Builds R7RS Scheme source files into bytecode files.
 ///
@@ -52,12 +58,12 @@ pub fn build_r7rs() -> Result<(), BuildError> {
     let runtime = Runtime::new()?;
     let _ = runtime.enter();
 
-    runtime.block_on(build(glob("**/*.scm")?))?;
+    runtime.block_on(build(glob("**/*.scm")?, &env::current_exe()?))?;
 
     Ok(())
 }
 
-async fn build(paths: Paths) -> Result<(), BuildError> {
+async fn build(paths: Paths, build_script: &Path) -> Result<(), BuildError> {
     let compiler = which("stak-compile").ok().map(Arc::new);
 
     if compiler.is_none() {
@@ -81,7 +87,11 @@ async fn build(paths: Paths) -> Result<(), BuildError> {
         println!("cargo::rerun-if-changed={SOURCE_DIRECTORY}");
     }
 
-    let mut handles = vec![];
+    let mut hasher =
+        hash_executables(iter::once(build_script).chain(compiler.as_deref().map(AsRef::as_ref)))
+            .await?;
+
+    let mut futures = vec![];
 
     for path in paths {
         let path = path?;
@@ -95,15 +105,50 @@ async fn build(paths: Paths) -> Result<(), BuildError> {
 
         println!("cargo::rerun-if-changed={}", path.display());
 
+        path.hash(&mut hasher);
+        metadata(&path).await?.modified()?.hash(&mut hasher);
+        read(&path).await?.hash(&mut hasher);
+
         let out_path = out_directory.join(&path);
-        handles.push(spawn(compile(path, out_path, compiler.clone())))
+        futures.push(compile(path, out_path, compiler.clone()))
     }
 
-    for handle in handles {
+    let metadata_directory = out_directory.join(METADATA_DIRECTORY);
+    let fingerprint_path = metadata_directory.join("fingerprint");
+    let fingerprint = hasher.finish().to_string();
+
+    if read_to_string(&fingerprint_path)
+        .await
+        .is_ok_and(|content| content == fingerprint)
+    {
+        return Ok(());
+    }
+
+    create_dir_all(&metadata_directory).await?;
+    write(&fingerprint_path, "").await?;
+
+    for handle in futures.into_iter().map(spawn).collect::<Vec<_>>() {
         handle.await??;
     }
 
+    write(fingerprint_path, fingerprint).await?;
+
     Ok(())
+}
+
+async fn hash_executables(
+    paths: impl IntoIterator<Item = impl AsRef<Path>>,
+) -> Result<DefaultHasher, BuildError> {
+    let mut hasher = DefaultHasher::new();
+
+    for path in paths {
+        let path = canonicalize(path).await?;
+        let metadata = metadata(&path).await?;
+
+        (path, metadata.len(), metadata.modified()?).hash(&mut hasher);
+    }
+
+    Ok(hasher)
 }
 
 async fn compile(
