@@ -2,7 +2,7 @@ mod compress;
 mod decompress;
 mod ring_buffer;
 
-use self::{compress::LzssCompressionIterator, decompress::LzssDecompressionIterator};
+use self::{compress::LzssCompressIterator, decompress::LzssDecompressIterator};
 
 /// The maximum window size.
 pub const MAX_WINDOW_SIZE: usize = 1 << 8;
@@ -21,11 +21,11 @@ pub trait Lzss {
 
 impl<I: IntoIterator<Item = u8>> Lzss for I {
     fn compress<const B: usize>(self) -> impl Iterator<Item = u8> {
-        LzssCompressionIterator::<B, _>::new(self.into_iter())
+        LzssCompressIterator::<B, _>::new(self.into_iter())
     }
 
     fn decompress<const W: usize>(self) -> impl Iterator<Item = u8> {
-        LzssDecompressionIterator::<W, _>::new(self.into_iter())
+        LzssDecompressIterator::<W, _>::new(self.into_iter())
     }
 }
 

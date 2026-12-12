@@ -3,14 +3,14 @@ use super::{MAX_LENGTH, ring_buffer::RingBuffer};
 const MIN_LENGTH: usize = 2;
 
 /// LZSS compression iterator.
-pub struct LzssCompressionIterator<const B: usize, I: Iterator<Item = u8>> {
+pub struct LzssCompressIterator<const B: usize, I: Iterator<Item = u8>> {
     iterator: I,
     buffer: RingBuffer<B>,
     ahead: usize,
     next: Option<u8>,
 }
 
-impl<const B: usize, I: Iterator<Item = u8>> LzssCompressionIterator<B, I> {
+impl<const B: usize, I: Iterator<Item = u8>> LzssCompressIterator<B, I> {
     const WINDOW_SIZE: usize = B - MAX_LENGTH;
 
     pub fn new(iterator: I) -> Self {
@@ -52,7 +52,7 @@ impl<const B: usize, I: Iterator<Item = u8>> LzssCompressionIterator<B, I> {
     }
 }
 
-impl<const B: usize, I: Iterator<Item = u8>> Iterator for LzssCompressionIterator<B, I> {
+impl<const B: usize, I: Iterator<Item = u8>> Iterator for LzssCompressIterator<B, I> {
     type Item = u8;
 
     fn next(&mut self) -> Option<Self::Item> {
@@ -102,7 +102,7 @@ mod tests {
 
     #[test]
     fn next() {
-        let mut iterator = LzssCompressionIterator::<BUFFER_SIZE, _>::new([1, 2, 3].into_iter());
+        let mut iterator = LzssCompressIterator::<BUFFER_SIZE, _>::new([1, 2, 3].into_iter());
 
         assert_eq!(iterator.next(), Some(1));
         assert_eq!(iterator.next(), Some(2));
@@ -113,7 +113,7 @@ mod tests {
     #[test]
     fn peek() {
         let mut iterator =
-            LzssCompressionIterator::<BUFFER_SIZE, _>::new([1, 2, 3, 4, 5, 6].into_iter());
+            LzssCompressIterator::<BUFFER_SIZE, _>::new([1, 2, 3, 4, 5, 6].into_iter());
 
         assert_eq!(iterator.peek(0), Some(1));
 
@@ -133,7 +133,7 @@ mod tests {
     #[test]
     fn byte() {
         assert_eq!(
-            LzssCompressionIterator::<BUFFER_SIZE, _>::new([1].into_iter()).collect::<Vec<_>>(),
+            LzssCompressIterator::<BUFFER_SIZE, _>::new([1].into_iter()).collect::<Vec<_>>(),
             [2]
         );
     }
@@ -141,7 +141,7 @@ mod tests {
     #[test]
     fn two_bytes() {
         assert_eq!(
-            LzssCompressionIterator::<BUFFER_SIZE, _>::new([1, 2].into_iter()).collect::<Vec<_>>(),
+            LzssCompressIterator::<BUFFER_SIZE, _>::new([1, 2].into_iter()).collect::<Vec<_>>(),
             [2, 4]
         );
     }
@@ -149,8 +149,7 @@ mod tests {
     #[test]
     fn three_bytes() {
         assert_eq!(
-            LzssCompressionIterator::<BUFFER_SIZE, _>::new([1, 2, 3].into_iter())
-                .collect::<Vec<_>>(),
+            LzssCompressIterator::<BUFFER_SIZE, _>::new([1, 2, 3].into_iter()).collect::<Vec<_>>(),
             [2, 4, 6]
         );
     }
@@ -158,8 +157,7 @@ mod tests {
     #[test]
     fn two_repetitions() {
         assert_eq!(
-            LzssCompressionIterator::<BUFFER_SIZE, _>::new([42, 42].into_iter())
-                .collect::<Vec<_>>(),
+            LzssCompressIterator::<BUFFER_SIZE, _>::new([42, 42].into_iter()).collect::<Vec<_>>(),
             [84, 84]
         );
     }
@@ -167,7 +165,7 @@ mod tests {
     #[test]
     fn three_repetitions() {
         assert_eq!(
-            LzssCompressionIterator::<BUFFER_SIZE, _>::new([42, 42, 42].into_iter())
+            LzssCompressIterator::<BUFFER_SIZE, _>::new([42, 42, 42].into_iter())
                 .collect::<Vec<_>>(),
             [84, 84, 84]
         );
@@ -176,7 +174,7 @@ mod tests {
     #[test]
     fn four_repetitions() {
         assert_eq!(
-            LzssCompressionIterator::<BUFFER_SIZE, _>::new([42, 42, 42, 42].into_iter())
+            LzssCompressIterator::<BUFFER_SIZE, _>::new([42, 42, 42, 42].into_iter())
                 .collect::<Vec<_>>(),
             [84, 5, 0]
         );
@@ -185,7 +183,7 @@ mod tests {
     #[test]
     fn repetitions() {
         assert_eq!(
-            LzssCompressionIterator::<BUFFER_SIZE, _>::new(
+            LzssCompressIterator::<BUFFER_SIZE, _>::new(
                 [42, 42, 42, 42, 7, 7, 7, 127, 127, 127, 127, 127].into_iter()
             )
             .collect::<Vec<_>>(),
@@ -196,8 +194,7 @@ mod tests {
     #[test]
     fn uninitialized_zeros() {
         assert_eq!(
-            LzssCompressionIterator::<BUFFER_SIZE, _>::new([0, 0, 0].into_iter())
-                .collect::<Vec<_>>(),
+            LzssCompressIterator::<BUFFER_SIZE, _>::new([0, 0, 0].into_iter()).collect::<Vec<_>>(),
             [5, 0]
         );
     }
@@ -205,7 +202,7 @@ mod tests {
     #[test]
     fn max_length() {
         assert_eq!(
-            LzssCompressionIterator::<{ 1 + MAX_LENGTH }, _>::new(repeat_n(42, MAX_LENGTH + 1))
+            LzssCompressIterator::<{ 1 + MAX_LENGTH }, _>::new(repeat_n(42, MAX_LENGTH + 1))
                 .collect::<Vec<_>>(),
             [84, u8::MAX, 0]
         );
@@ -216,7 +213,7 @@ mod tests {
         let chunk = (0..(1 << 7)).collect::<Vec<_>>();
 
         assert_eq!(
-            LzssCompressionIterator::<{ MAX_WINDOW_SIZE + MAX_LENGTH }, _>::new(
+            LzssCompressIterator::<{ MAX_WINDOW_SIZE + MAX_LENGTH }, _>::new(
                 chunk
                     .iter()
                     .rev()

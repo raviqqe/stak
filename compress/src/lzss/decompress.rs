@@ -1,14 +1,14 @@
 use super::ring_buffer::RingBuffer;
 
 /// LZSS decompression iterator.
-pub struct LzssDecompressionIterator<const W: usize, I: Iterator<Item = u8>> {
+pub struct LzssDecompressIterator<const W: usize, I: Iterator<Item = u8>> {
     iterator: I,
     buffer: RingBuffer<W>,
     offset: u8,
     length: u8,
 }
 
-impl<const W: usize, I: Iterator<Item = u8>> LzssDecompressionIterator<W, I> {
+impl<const W: usize, I: Iterator<Item = u8>> LzssDecompressIterator<W, I> {
     pub fn new(iterator: I) -> Self {
         Self {
             iterator,
@@ -19,7 +19,7 @@ impl<const W: usize, I: Iterator<Item = u8>> LzssDecompressionIterator<W, I> {
     }
 }
 
-impl<const W: usize, I: Iterator<Item = u8>> Iterator for LzssDecompressionIterator<W, I> {
+impl<const W: usize, I: Iterator<Item = u8>> Iterator for LzssDecompressIterator<W, I> {
     type Item = u8;
 
     fn next(&mut self) -> Option<Self::Item> {
@@ -58,8 +58,7 @@ mod tests {
     #[test]
     fn repetition() {
         assert_eq!(
-            LzssDecompressionIterator::<8, _>::new([2, 4, 6, 8, 9, 3].into_iter())
-                .collect::<Vec<_>>(),
+            LzssDecompressIterator::<8, _>::new([2, 4, 6, 8, 9, 3].into_iter()).collect::<Vec<_>>(),
             [1, 2, 3, 4, 1, 2, 3, 4, 1]
         );
     }
@@ -67,7 +66,7 @@ mod tests {
     #[test]
     fn repetitions() {
         assert_eq!(
-            LzssDecompressionIterator::<8, _>::new([2, 4, 6, 8, 9, 3, 10, 12, 5, 1].into_iter())
+            LzssDecompressIterator::<8, _>::new([2, 4, 6, 8, 9, 3, 10, 12, 5, 1].into_iter())
                 .collect::<Vec<_>>(),
             [1, 2, 3, 4, 1, 2, 3, 4, 1, 5, 6, 5, 6, 5]
         );
@@ -76,7 +75,7 @@ mod tests {
     #[test]
     fn max_length() {
         assert_eq!(
-            LzssDecompressionIterator::<1, _>::new(
+            LzssDecompressIterator::<1, _>::new(
                 [84, ((MAX_LENGTH - 1) << 1) as u8 | 1, 0].into_iter()
             )
             .collect::<Vec<_>>(),
@@ -90,7 +89,7 @@ mod tests {
         let chunk = (0..=offset).map(|x| x << 1).collect::<Vec<_>>();
 
         assert_eq!(
-            LzssDecompressionIterator::<MAX_WINDOW_SIZE, _>::new(
+            LzssDecompressIterator::<MAX_WINDOW_SIZE, _>::new(
                 chunk.iter().copied().chain([u8::MAX, offset])
             )
             .collect::<Vec<_>>(),
