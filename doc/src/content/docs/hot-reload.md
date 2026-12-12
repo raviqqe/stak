@@ -216,7 +216,7 @@ cargo build --release --no-default-features
 
 The `--no-default-features` option disables the `hot-reload` feature of your crate, which is its only default feature in this guide. Without the feature, the `include_module!` macro embeds bytecode into your program, and the program no longer needs the `target` directory.
 
-If you publish your crate to a registry such as crates.io, do not enable the `hot-reload` feature by default. The `cargo install` command builds crates from crates.io in a temporary target directory by default and deletes the directory after installation. As a result, programs installed with hot reloading fail to find their bytecode files.
+If you publish your crate to a registry such as crates.io, do not enable the `hot-reload` feature by default. Unless you specify a target directory, the `cargo install` command builds a crate from a registry in a temporary directory and deletes the directory after installation. As a result, programs installed with hot reloading fail to find their bytecode files.
 
 ## References
 
