@@ -121,7 +121,9 @@ async fn compile(
         output.stdout
     } else {
         let mut buffer = vec![];
+
         compile_r7rs(&*read(&src_path).await?, &mut buffer)?;
+
         buffer
     };
 
