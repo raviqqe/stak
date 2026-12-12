@@ -31,7 +31,7 @@ default = ["hot-reload"]
 hot-reload = ["stak/hot-reload"]
 ```
 
-The `default` entry enables hot reloading by default so that you do not need any options for `cargo run` and `cargo build` during development. The [Disabling hot reloading](#disabling-hot-reloading) section explains how to disable it.
+The `default` entry enables hot reloading by default so that you do not need any options for `cargo run` and `cargo build` during development. The [Disabling hot reloading](#disabling-hot-reloading) section explains how to disable it and when not to enable it by default.
 
 ## Preparing a Scheme script
 
@@ -113,7 +113,7 @@ async fn calculate(input: String) -> response::Result<(StatusCode, String)> {
     let mut error = vec![];
 
     let result = run(
-        // The method reloads the bytecode file after the file changes.
+        // Get the bytecode per request to pick up changes in the bytecode file.
         &include_module!("handler.scm").bytecode(),
         input.as_bytes(),
         &mut output,
@@ -122,7 +122,7 @@ async fn calculate(input: String) -> response::Result<(StatusCode, String)> {
     let error = decode_buffer(error)?;
 
     Ok(if !error.is_empty() {
-        // The script writes error messages to standard error on invalid input.
+        // The script writes an error message to standard error when it fails.
         (StatusCode::BAD_REQUEST, error)
     } else if let Err(error) = result {
         // Any other failure of the virtual machine is a server error.
@@ -216,7 +216,7 @@ cargo build --release --no-default-features
 
 The `--no-default-features` option disables the `hot-reload` feature of your crate, which is its only default feature in this guide. Without the feature, the `include_module!` macro embeds bytecode into your program, and the program no longer needs the `target` directory.
 
-If you publish your crate, for example, to crates.io, do not enable the `hot-reload` feature by default. The `cargo install` command builds crates from crates.io in a temporary target directory and deletes the directory after installation. As a result, programs installed with hot reloading fail to find their bytecode files.
+If you publish your crate to a registry such as crates.io, do not enable the `hot-reload` feature by default. The `cargo install` command builds crates from crates.io in a temporary target directory by default and deletes the directory after installation. As a result, programs installed with hot reloading fail to find their bytecode files.
 
 ## References
 

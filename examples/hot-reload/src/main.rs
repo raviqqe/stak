@@ -86,7 +86,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn fail_to_read_unterminated_list() {
+    async fn calculate_unterminated_list() {
         assert_eq!(
             calculate("(1 2".into()).await.unwrap().0,
             StatusCode::BAD_REQUEST
