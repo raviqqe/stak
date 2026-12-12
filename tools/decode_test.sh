@@ -25,3 +25,6 @@ decode() (
 list_scheme_files | parallel decode
 
 git diff --exit-code
+
+printf '\016' | stak-decode 2>&1 >/dev/null | grep 'unexpected end of bytecode'
+printf '\066' | stak-decode 2>&1 >/dev/null | grep 'unexpected end of bytecode'
