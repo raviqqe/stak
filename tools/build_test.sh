@@ -30,6 +30,7 @@ test_modified_rust_file() (
 
   trap "rm -f $timestamp_file" EXIT
 
+  touch $file
   cargo build -p embedded-script
   touch $timestamp_file $file
   cargo build -vv -p embedded-script 2>&1 | grep '^\[embedded-script '
