@@ -7,6 +7,7 @@ test_new_file() (
   bytecode_pattern='*/embedded-script/*/out/src/new.scm'
 
   trap "rm -f $file" EXIT
+  rm -f $file
 
   cargo build -p embedded-script
   cargo build -v -p embedded-script 2>&1 | grep 'Fresh embedded-script'
