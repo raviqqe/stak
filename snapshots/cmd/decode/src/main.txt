@@ -2271,6 +2271,16 @@ constant procedure 1 #f
   set 0
   get 0
 set ||
+constant procedure 1 #f
+  get 0
+  call 1 #f ||
+  get 0
+  call 1 #f ||
+  if
+    constant "unexpected end of bytecode"
+    call 1 #f ||
+  get 0
+set ||
 constant 0
 constant 0
 call 2 #f ||
