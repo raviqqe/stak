@@ -52,6 +52,20 @@ test_modified_file() (
   find target -path "$bytecode_pattern" -newer $timestamp_file | grep .
 )
 
+test_modified_other_file() (
+  file=root/src/hello.scm
+  bytecode_pattern='*/stak/*/out/src/fibonacci.scm'
+  timestamp_file=$(mktemp)
+
+  trap "rm -f $timestamp_file" EXIT
+
+  cargo build -p stak
+  touch $timestamp_file $file
+  cargo build -p stak
+
+  find target -path "$bytecode_pattern" -newer $timestamp_file | grep .
+)
+
 test_new_compiler() (
   file=examples/embedded-script/src/main.rs
   bytecode_pattern='*/embedded-script/*/out/src/fight.scm'
@@ -96,5 +110,6 @@ test_no_change
 test_new_file
 test_modified_rust_file
 test_modified_file
+test_modified_other_file
 test_new_compiler
 test_missing_fingerprint
