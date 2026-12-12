@@ -57,12 +57,12 @@ pub fn build_r7rs() -> Result<(), BuildError> {
     let runtime = Runtime::new()?;
     let _ = runtime.enter();
 
-    runtime.block_on(build(glob("**/*.scm")?, env::current_exe()?))?;
+    runtime.block_on(build(glob("**/*.scm")?, &env::current_exe()?))?;
 
     Ok(())
 }
 
-async fn build(paths: Paths, build_script: PathBuf) -> Result<(), BuildError> {
+async fn build(paths: Paths, build_script: &Path) -> Result<(), BuildError> {
     let compiler = which("stak-compile").ok().map(Arc::new);
 
     if compiler.is_none() {
@@ -86,7 +86,9 @@ async fn build(paths: Paths, build_script: PathBuf) -> Result<(), BuildError> {
         println!("cargo::rerun-if-changed={SOURCE_DIRECTORY}");
     }
 
-    let mut hasher = hash_executables(iter::once(&build_script).chain(compiler.as_deref())).await?;
+    let mut hasher =
+        hash_executables(iter::once(build_script).chain(compiler.as_deref().map(PathBuf::as_path)))
+            .await?;
 
     let mut futures = vec![];
 
