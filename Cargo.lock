@@ -1465,6 +1465,7 @@ version = "0.13.0"
 dependencies = [
  "glob",
  "stak-compiler",
+ "tempfile",
  "tokio",
  "which",
 ]

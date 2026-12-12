@@ -26,5 +26,9 @@ tokio = {
 }
 which = "8.0.3"
 
+[dev-dependencies]
+tempfile = "3.27.0"
+tokio = { version = "1.52.3", features = ["macros", "time"] }
+
 [lints]
 workspace = true
