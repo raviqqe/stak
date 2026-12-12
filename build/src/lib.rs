@@ -88,7 +88,7 @@ async fn build(paths: Paths, build_script: PathBuf) -> Result<(), BuildError> {
 
     let mut hasher = DefaultHasher::new();
 
-    for path in iter::once(build_script).chain(compiler.as_deref().cloned()) {
+    for path in iter::once(&build_script).chain(compiler.as_deref()) {
         let path = canonicalize(path).await?;
         let metadata = metadata(&path).await?;
 
