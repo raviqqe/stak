@@ -53,9 +53,6 @@ const SOURCE_DIRECTORY: &str = "src";
 /// This function builds all Scheme source files with the `.scm` file extension
 /// under the `src` directory. The resulting bytecode files are stored under the
 /// `target` directory.
-///
-/// Cargo reruns the build script whenever files under the `src` directory are
-/// added, removed, or modified.
 pub fn build_r7rs() -> Result<(), BuildError> {
     let runtime = Runtime::new()?;
     let _ = runtime.enter();
