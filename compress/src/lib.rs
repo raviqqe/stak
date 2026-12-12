@@ -22,7 +22,7 @@ pub const MAX_LENGTH: usize = 1 << 7;
 /// LZSS compression for 7-bit bytes.
 pub trait Lzss {
     /// Compresses bytes.
-    fn compress<const W: usize>(self) -> impl Iterator<Item = u8>;
+    fn compress<const B: usize>(self) -> impl Iterator<Item = u8>;
 
     /// Decompresses bytes.
     fn decompress<const W: usize>(self) -> impl Iterator<Item = u8>;
