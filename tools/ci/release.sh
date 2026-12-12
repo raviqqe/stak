@@ -30,7 +30,7 @@ overflow-checks = false
 EOF
 
       # Cargo warns about profile overrides for packages that a crate does not depend on.
-      if [ $directory != lzss ]; then
+      if [ $directory != compress ]; then
         cat <<EOF
 
 [profile.$profile.package.libm]

@@ -157,6 +157,12 @@
         (decompressor-set-length! decompressor (- (decompressor-length decompressor) 1))
         x))))
 
+(define (decompressor-read-byte decompressor)
+  (let ((byte (decompressor-read decompressor)))
+    (if (eof-object? byte)
+      (error "unexpected end of bytecode")
+      byte)))
+
 ; Stack
 
 (define-record-type stack
@@ -192,7 +198,7 @@
              (base base))
     (if (even? x)
       y
-      (let ((x (decompressor-read decompressor)))
+      (let ((x (decompressor-read-byte decompressor)))
         (loop x (+ y (* base (quotient x 2))) (* base integer-base))))))
 
 (define (decode-number decompressor integer)
@@ -206,7 +212,7 @@
              (m (* (if (even? x) 1 -1)
                  (decode-integer-tail
                    decompressor
-                   (decompressor-read decompressor)
+                   (decompressor-read-byte decompressor)
                    integer-base)))
              (e (- (modulo (quotient x 2) 2048) 1023)))
         (* m (expt 2 e))))))

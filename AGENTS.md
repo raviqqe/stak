@@ -1,5 +1,9 @@
 # Agent guidelines
 
+## Documentation
+
+- Follow [Google's technical writing guidelines](https://developers.google.com/tech-writing/overview) when writing documentation.
+
 ## Testing
 
 - Do not run all the integration tests of the `stak-tools` interpreter locally.

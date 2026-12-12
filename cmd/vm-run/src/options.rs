@@ -1,8 +1,9 @@
 mod error;
 
-#[cfg(any(not(feature = "std"), test))]
-use core::{ffi::CStr, slice};
 pub use error::OptionError;
+use stak_option::Parser;
+#[cfg(any(not(feature = "std"), test))]
+use stak_option::decode_arguments;
 
 #[derive(Debug)]
 pub struct Options<T> {
@@ -14,43 +15,36 @@ pub struct Options<T> {
 
 impl<T: AsRef<str>> Options<T> {
     pub fn parse(arguments: impl IntoIterator<Item = T>) -> Result<Self, OptionError> {
+        let mut parser = Parser::new(arguments);
         let mut version = false;
         let mut heap_size = None;
-        let mut heap_size_option = false;
-        let mut delimiter = false;
-        let mut file = None;
-        let mut last_index = 0;
 
-        for (index, argument) in arguments.into_iter().enumerate().skip(1) {
-            let string = argument.as_ref();
-            last_index = index;
-
-            if heap_size_option {
-                heap_size = Some(string.parse().map_err(|_| OptionError::HeapSize)?);
-            } else if delimiter {
-                file = Some(argument);
-                break;
-            } else if string == "--" {
-                delimiter = true;
-            } else if string == "--version" {
-                version = true;
-            } else if !matches!(string, "-s" | "--heap-size") {
-                file = Some(argument);
-                break;
+        while let Some(option) = parser.peek_option() {
+            match option {
+                "--version" => {
+                    parser.next();
+                    version = true;
+                }
+                "-s" | "--heap-size" => {
+                    parser.next();
+                    heap_size = Some(
+                        parser
+                            .next()
+                            .and_then(|size| size.as_ref().parse().ok())
+                            .ok_or(OptionError::HeapSize)?,
+                    );
+                }
+                _ => break,
             }
-
-            heap_size_option = matches!(string, "-s" | "--heap-size");
         }
 
-        if heap_size_option {
-            return Err(OptionError::HeapSize);
-        }
+        let file = parser.next();
 
         Ok(Self {
             version,
             heap_size,
             file,
-            last_index,
+            last_index: parser.index() - 1,
         })
     }
 
@@ -80,19 +74,8 @@ impl Options<&'static str> {
     /// The `argc` and `argv` arguments should be the ones passed down as
     /// arguments to the `main` function in C.
     pub unsafe fn parse_c(argc: isize, argv: *const *const i8) -> Result<Self, OptionError> {
-        Self::parse(
-            // SAFETY: Operating systems guarantee the length of `argv` to be
-            // `argc`.
-            unsafe { slice::from_raw_parts(argv, argc as _) }
-                .iter()
-                .map(|&argument| {
-                    // SAFETY: Operating systems guarantee elements in `argv` to
-                    // be C strings that live until the process exits.
-                    unsafe { CStr::from_ptr(argument as _) }
-                        .to_str()
-                        .unwrap_or_default()
-                }),
-        )
+        // SAFETY: `argc` and `argv` are provided by operating systems.
+        Self::parse(unsafe { decode_arguments(argc, argv) })
     }
 }
 
@@ -611,6 +594,7 @@ mod tests {
 
     mod parse_c {
         use super::*;
+        use core::ffi::CStr;
 
         fn parse<const N: usize>(
             arguments: [&CStr; N],

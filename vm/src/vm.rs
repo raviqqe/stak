@@ -18,7 +18,7 @@ use core::{
     fmt::{self, Display, Formatter, Write},
     marker::PhantomData,
 };
-use stak_lzss::{Lzss, MAX_WINDOW_SIZE};
+use stak_compress::{Lzss, MAX_WINDOW_SIZE};
 use stak_util::block_on;
 use winter_maybe_async::{maybe_async, maybe_await};
 
