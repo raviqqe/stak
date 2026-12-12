@@ -117,7 +117,7 @@ async fn compile(
         let output = command.wait_with_output().await?;
 
         if !output.status.success() {
-            return Err(BuildError::ExternalCompile(output.status));
+            return Err(BuildError::ExternalCompiler(output.status));
         }
 
         input.await??;
@@ -191,7 +191,7 @@ mod tests {
 
         assert!(matches!(
             compile(src_path, out_path.clone(), Some(Arc::new("false".into()))).await,
-            Err(BuildError::ExternalCompile(status)) if status.code() == Some(1)
+            Err(BuildError::ExternalCompiler(status)) if status.code() == Some(1)
         ));
         assert!(!try_exists(out_path).await.unwrap());
     }

@@ -14,8 +14,8 @@ pub enum BuildError {
     Compile(CompileError),
     /// An environment variable error.
     EnvironmentVariable(VarError),
-    /// An external compile error.
-    ExternalCompile(ExitStatus),
+    /// An external compiler error.
+    ExternalCompiler(ExitStatus),
     /// An I/O error.
     Io(io::Error),
     /// A future join error.
@@ -69,7 +69,7 @@ impl Display for BuildError {
         match self {
             Self::Compile(error) => write!(formatter, "{error}"),
             Self::EnvironmentVariable(error) => write!(formatter, "{error}"),
-            Self::ExternalCompile(status) => write!(formatter, "external compiler {status}"),
+            Self::ExternalCompiler(status) => write!(formatter, "external compiler {status}"),
             Self::Glob(error) => write!(formatter, "{error}"),
             Self::GlobPattern(error) => write!(formatter, "{error}"),
             Self::Io(error) => write!(formatter, "{error}"),
