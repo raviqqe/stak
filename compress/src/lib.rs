@@ -1,4 +1,4 @@
-//! LZSS compression.
+//! Bytecode compression.
 
 #![no_std]
 
