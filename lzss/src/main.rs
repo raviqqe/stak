@@ -21,6 +21,8 @@ enum Command {
     Compress,
     /// Decompresses data.
     Decompress,
+    /// Decodes Huffman codes in data.
+    DecodeHuffman,
     /// Bit-shift each byte in data to the left.
     LeftShift {
         #[arg()]
@@ -37,6 +39,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     match Arguments::parse().command {
         Command::Compress => run(Lzss::compress::<{ MAX_WINDOW_SIZE + MAX_LENGTH }>)?,
         Command::Decompress => run(Lzss::decompress::<{ MAX_WINDOW_SIZE }>)?,
+        Command::DecodeHuffman => run(Lzss::decode_huffman)?,
         Command::LeftShift { count } => run(|iterator| iterator.map(|x| x << count))?,
         Command::RightShift { count } => run(|iterator| iterator.map(|x| x >> count))?,
     }
