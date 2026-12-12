@@ -86,14 +86,7 @@ async fn build(paths: Paths, build_script: PathBuf) -> Result<(), BuildError> {
         println!("cargo::rerun-if-changed={SOURCE_DIRECTORY}");
     }
 
-    let mut hasher = DefaultHasher::new();
-
-    for path in iter::once(&build_script).chain(compiler.as_deref()) {
-        let path = canonicalize(path).await?;
-        let metadata = metadata(&path).await?;
-
-        (path, metadata.len(), metadata.modified()?).hash(&mut hasher);
-    }
+    let mut hasher = hash_executables(iter::once(&build_script).chain(compiler.as_deref())).await?;
 
     let mut futures = vec![];
 
@@ -136,6 +129,21 @@ async fn build(paths: Paths, build_script: PathBuf) -> Result<(), BuildError> {
     write(fingerprint_path, fingerprint).await?;
 
     Ok(())
+}
+
+async fn hash_executables(
+    paths: impl IntoIterator<Item = impl AsRef<Path>>,
+) -> Result<DefaultHasher, BuildError> {
+    let mut hasher = DefaultHasher::new();
+
+    for path in paths {
+        let path = canonicalize(path).await?;
+        let metadata = metadata(&path).await?;
+
+        (path, metadata.len(), metadata.modified()?).hash(&mut hasher);
+    }
+
+    Ok(hasher)
 }
 
 async fn compile(
