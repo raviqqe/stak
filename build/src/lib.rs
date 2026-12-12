@@ -55,12 +55,7 @@ const SOURCE_DIRECTORY: &str = "src";
 /// `target` directory.
 ///
 /// Cargo reruns the build script whenever files under the `src` directory are
-/// added, removed, or modified. This function compiles the source files again
-/// only if any of them, the compiler, or the build script has changed since its
-/// last run. It does not track other files that the source files include or
-/// import, and Cargo does not rerun the build script when you switch
-/// `stak-compile` versions. In those cases, update the modification time of one
-/// of the source files or run `cargo clean -p <package>`.
+/// added, removed, or modified.
 pub fn build_r7rs() -> Result<(), BuildError> {
     let runtime = Runtime::new()?;
     let _ = runtime.enter();
