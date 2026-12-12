@@ -41,11 +41,16 @@ use tokio::{
 };
 use which::which;
 
+const SOURCE_DIRECTORY: &str = "src";
+
 /// Builds R7RS Scheme source files into bytecode files.
 ///
 /// This function builds all Scheme source files with the `.scm` file extension
 /// under the `src` directory. The resulting bytecode files are stored under the
 /// `target` directory.
+///
+/// Cargo reruns the build script whenever files under the `src` directory are
+/// added, removed, or modified.
 pub fn build_r7rs() -> Result<(), BuildError> {
     let runtime = Runtime::new()?;
     let _ = runtime.enter();
@@ -72,6 +77,12 @@ async fn build(paths: Paths) -> Result<(), BuildError> {
     let out_directory_variable = env::var("OUT_DIR")?;
     let out_directory = Path::new(&out_directory_variable);
 
+    // Watch the source directory as well as source files so that Cargo reruns
+    // the build script when source files are added.
+    if let Some(path) = source_directory(Path::new("")) {
+        println!("cargo::rerun-if-changed={}", path.display());
+    }
+
     let mut handles = vec![];
 
     for path in paths {
@@ -95,6 +106,10 @@ async fn build(paths: Paths) -> Result<(), BuildError> {
     }
 
     Ok(())
+}
+
+fn source_directory(root: &Path) -> Option<PathBuf> {
+    Some(root.join(SOURCE_DIRECTORY)).filter(|path| path.is_dir())
 }
 
 async fn compile(
@@ -134,4 +149,23 @@ async fn compile(
     write(out_path, &buffer).await?;
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn find_source_directory() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+
+        assert_eq!(source_directory(root), Some(root.join("src")));
+    }
+
+    #[test]
+    fn find_no_source_directory() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+
+        assert_eq!(source_directory(&root), None);
+    }
 }
