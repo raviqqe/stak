@@ -4,7 +4,7 @@ use core::{
 };
 use glob::{GlobError, PatternError};
 use stak_compiler::CompileError;
-use std::env::VarError;
+use std::{env::VarError, process::ExitStatus};
 use tokio::{io, task::JoinError};
 
 /// A build error.
@@ -14,6 +14,8 @@ pub enum BuildError {
     Compile(CompileError),
     /// An environment variable error.
     EnvironmentVariable(VarError),
+    /// An external compile error.
+    ExternalCompile(ExitStatus),
     /// An I/O error.
     Io(io::Error),
     /// A future join error.
@@ -67,6 +69,9 @@ impl Display for BuildError {
         match self {
             Self::Compile(error) => write!(formatter, "{error}"),
             Self::EnvironmentVariable(error) => write!(formatter, "{error}"),
+            Self::ExternalCompile(status) => {
+                write!(formatter, "external compiler failed with {status}")
+            }
             Self::Glob(error) => write!(formatter, "{error}"),
             Self::GlobPattern(error) => write!(formatter, "{error}"),
             Self::Io(error) => write!(formatter, "{error}"),
