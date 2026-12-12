@@ -1,4 +1,4 @@
-use crate::ring_buffer::RingBuffer;
+use super::ring_buffer::RingBuffer;
 
 /// LZSS decompression iterator.
 pub struct LzssDecompressionIterator<const W: usize, I: Iterator<Item = u8>> {

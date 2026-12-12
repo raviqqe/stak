@@ -1,4 +1,4 @@
-use crate::{MAX_LENGTH, ring_buffer::RingBuffer};
+use super::{MAX_LENGTH, ring_buffer::RingBuffer};
 
 const MIN_LENGTH: usize = 2;
 
