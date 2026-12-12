@@ -79,8 +79,8 @@ async fn build(paths: Paths) -> Result<(), BuildError> {
 
     // Watch the source directory as well as source files so that Cargo reruns
     // the build script when source files are added.
-    if let Some(path) = source_directory(Path::new("")) {
-        println!("cargo::rerun-if-changed={}", path.display());
+    if Path::new(SOURCE_DIRECTORY).is_dir() {
+        println!("cargo::rerun-if-changed={SOURCE_DIRECTORY}");
     }
 
     let mut handles = vec![];
@@ -106,10 +106,6 @@ async fn build(paths: Paths) -> Result<(), BuildError> {
     }
 
     Ok(())
-}
-
-fn source_directory(root: &Path) -> Option<PathBuf> {
-    Some(root.join(SOURCE_DIRECTORY)).filter(|path| path.is_dir())
 }
 
 async fn compile(
@@ -149,23 +145,4 @@ async fn compile(
     write(out_path, &buffer).await?;
 
     Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn find_source_directory() {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-
-        assert_eq!(source_directory(root), Some(root.join("src")));
-    }
-
-    #[test]
-    fn find_no_source_directory() {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
-
-        assert_eq!(source_directory(&root), None);
-    }
 }
