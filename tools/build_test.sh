@@ -34,6 +34,17 @@ test_modified_file() (
   find target -path "$bytecode_pattern" -newer tmp/timestamp | grep .
 )
 
+test_modified_other_file() (
+  file=examples/custom-vm/src/foo.scm
+  bytecode_pattern='*/custom-vm/*/out/src/bar.scm'
+
+  cargo build -p custom-vm
+  touch tmp/timestamp $file
+  cargo build -p custom-vm
+
+  find target -path "$bytecode_pattern" -newer tmp/timestamp | grep .
+)
+
 test_modified_file_content() (
   file=examples/embedded-script/src/new.scm
   rust_file=examples/embedded-script/src/main.rs
@@ -51,17 +62,6 @@ test_modified_file_content() (
   touch -t 202001010000 $file
   touch tmp/timestamp $rust_file
   cargo build -p embedded-script
-
-  find target -path "$bytecode_pattern" -newer tmp/timestamp | grep .
-)
-
-test_modified_other_file() (
-  file=examples/custom-vm/src/foo.scm
-  bytecode_pattern='*/custom-vm/*/out/src/bar.scm'
-
-  cargo build -p custom-vm
-  touch tmp/timestamp $file
-  cargo build -p custom-vm
 
   find target -path "$bytecode_pattern" -newer tmp/timestamp | grep .
 )
@@ -94,15 +94,16 @@ test_new_compiler() (
   file=examples/embedded-script/src/main.rs
   bytecode_pattern='*/embedded-script/*/out/src/fight.scm'
 
-  cat <<EOF >tmp/stak-compile
+  mkdir -p tmp/bin
+  cat <<EOF >tmp/bin/stak-compile
 #!/bin/sh
 cat >/dev/null
 EOF
-  chmod +x tmp/stak-compile
+  chmod +x tmp/bin/stak-compile
 
   cargo build -p embedded-script
   touch $file
-  PATH=$PWD/tmp:$PATH cargo build -p embedded-script
+  PATH=$PWD/tmp/bin:$PATH cargo build -p embedded-script
 
   find target -path "$bytecode_pattern" -empty | grep .
 
@@ -131,8 +132,8 @@ mkdir -p tmp
 test_no_change
 test_new_file
 test_modified_file
-test_modified_file_content
 test_modified_other_file
+test_modified_file_content
 test_modified_rust_file
 test_modified_build_script
 test_new_compiler
