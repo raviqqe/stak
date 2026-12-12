@@ -89,11 +89,9 @@ async fn build(paths: Paths) -> Result<(), BuildError> {
         println!("cargo::rerun-if-changed={SOURCE_DIRECTORY}");
     }
 
-    // The build script embeds the prelude and the internal compiler. Its
-    // metadata also changes on toolchain updates, which might change the
-    // standard hasher.
     let mut hasher = DefaultHasher::new();
 
+    // The build script embeds the prelude and the internal compiler.
     for path in iter::once(env::current_exe()?).chain(compiler.as_deref().cloned()) {
         let path = canonicalize(path).await?;
         let metadata = metadata(&path).await?;
@@ -115,8 +113,8 @@ async fn build(paths: Paths) -> Result<(), BuildError> {
 
         println!("cargo::rerun-if-changed={}", path.display());
 
-        // Hash modification times as well as contents because the compiler
-        // reads the files again and they might change in between.
+        // Hash modification times as well as contents because the files might
+        // change between hashing and compilation.
         path.hash(&mut hasher);
         metadata(&path).await?.modified()?.hash(&mut hasher);
         read(&path).await?.hash(&mut hasher);
@@ -139,9 +137,7 @@ async fn build(paths: Paths) -> Result<(), BuildError> {
     // build never looks up to date.
     write(&fingerprint_path, "").await?;
 
-    let handles = futures.into_iter().map(spawn).collect::<Vec<_>>();
-
-    for handle in handles {
+    for handle in futures.into_iter().map(spawn).collect::<Vec<_>>() {
         handle.await??;
     }
 
