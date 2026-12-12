@@ -4,12 +4,6 @@ set -e
 
 . $(dirname $0)/utility.sh
 
-cd $(dirname $0)/..
-
-cargo build --profile release_test
-
-export PATH=$PWD/target/release_test:$PATH
-
 decode() (
   file=$1
 
@@ -22,9 +16,21 @@ decode() (
   stak-decode <$base.bc >$base.txt
 )
 
-list_scheme_files | parallel decode
+test_snapshot() (
+  list_scheme_files | parallel decode
+  git diff --exit-code
+)
 
-git diff --exit-code
+test_truncated_bytecode() (
+  printf '\016' | stak-decode 2>&1 >/dev/null | grep 'unexpected end of bytecode'
+  printf '\066' | stak-decode 2>&1 >/dev/null | grep 'unexpected end of bytecode'
+)
 
-printf '\016' | stak-decode 2>&1 >/dev/null | grep 'unexpected end of bytecode'
-printf '\066' | stak-decode 2>&1 >/dev/null | grep 'unexpected end of bytecode'
+cd $(dirname $0)/..
+
+cargo build --profile release_test
+
+export PATH=$PWD/target/release_test:$PATH
+
+test_snapshot
+test_truncated_bytecode
