@@ -70,7 +70,7 @@ fn main() -> Result<(), BuildError> {
 }
 ```
 
-The build script compiles the Scheme source files again only if any of them, the compiler, or the build script changes. After modifying other files that the source files include or import, or switching `stak-compile` versions, run `touch src/fight.scm` or `cargo clean -p <package>`, where `<package>` is the name of your crate.
+The build script compiles the Scheme source files again only if any of them, the compiler, or the build script changes. It does not track other files that the source files include or import, and Cargo does not rerun it when you switch `stak-compile` versions. In those cases, run `touch src/fight.scm` or `cargo clean -p <package>`, where `<package>` is the name of your crate.
 
 ## Embedding a Scheme script in a Rust program
 
