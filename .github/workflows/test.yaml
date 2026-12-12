@@ -252,6 +252,12 @@ jobs:
       - uses: $/.github/actions/setup
       - uses: $/.github/actions/setup-scheme
       - run: tools/unicode_test.sh
+  build_test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: $/.github/actions/setup
+      - run: tools/build_test.sh
   test:
     needs:
       - build
@@ -266,6 +272,7 @@ jobs:
       - r7rs_compatible_library
       - profile
       - unicode
+      - build_test
     if: always()
     runs-on: ubuntu-latest
     steps:
