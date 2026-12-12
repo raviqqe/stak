@@ -23,17 +23,22 @@ extern crate alloc;
 mod error;
 
 use alloc::sync::Arc;
+use core::{
+    hash::{Hash, Hasher},
+    iter,
+};
 pub use error::BuildError;
 use glob::{Paths, glob};
 use stak_compiler::compile_r7rs;
 use std::{
     env,
     ffi::OsStr,
+    hash::DefaultHasher,
     path::{Path, PathBuf},
     process::Stdio,
 };
 use tokio::{
-    fs::{create_dir_all, read, write},
+    fs::{canonicalize, create_dir_all, metadata, read, read_to_string, write},
     io::{AsyncReadExt, AsyncWriteExt},
     process::Command,
     runtime::Runtime,
@@ -50,7 +55,8 @@ const SOURCE_DIRECTORY: &str = "src";
 /// `target` directory.
 ///
 /// Cargo reruns the build script whenever files under the `src` directory are
-/// added, removed, or modified.
+/// added, removed, or modified. This function skips compilation if neither the
+/// source files nor the compiler have changed since its last run.
 pub fn build_r7rs() -> Result<(), BuildError> {
     let runtime = Runtime::new()?;
     let _ = runtime.enter();
@@ -83,7 +89,19 @@ async fn build(paths: Paths) -> Result<(), BuildError> {
         println!("cargo::rerun-if-changed={SOURCE_DIRECTORY}");
     }
 
-    let mut handles = vec![];
+    // The build script embeds the prelude and the internal compiler. Its
+    // metadata also changes on toolchain updates, which might change the
+    // standard hasher.
+    let mut hasher = DefaultHasher::new();
+
+    for path in iter::once(env::current_exe()?).chain(compiler.as_deref().cloned()) {
+        let path = canonicalize(path).await?;
+        let metadata = metadata(&path).await?;
+
+        (path, metadata.len(), metadata.modified()?).hash(&mut hasher);
+    }
+
+    let mut futures = vec![];
 
     for path in paths {
         let path = path?;
@@ -97,13 +115,37 @@ async fn build(paths: Paths) -> Result<(), BuildError> {
 
         println!("cargo::rerun-if-changed={}", path.display());
 
+        // Hash modification times as well as contents because the compiler
+        // reads the files again and they might change in between.
+        path.hash(&mut hasher);
+        metadata(&path).await?.modified()?.hash(&mut hasher);
+        read(&path).await?.hash(&mut hasher);
+
         let out_path = out_directory.join(&path);
-        handles.push(spawn(compile(path, out_path, compiler.clone())))
+        futures.push(compile(path, out_path, compiler.clone()))
     }
+
+    let fingerprint_path = out_directory.join(".fingerprint");
+    let fingerprint = hasher.finish().to_string();
+
+    if read_to_string(&fingerprint_path)
+        .await
+        .is_ok_and(|content| content == fingerprint)
+    {
+        return Ok(());
+    }
+
+    // Invalidate the old fingerprint first so that a failed or interrupted
+    // build never looks up to date.
+    write(&fingerprint_path, "").await?;
+
+    let handles = futures.into_iter().map(spawn).collect::<Vec<_>>();
 
     for handle in handles {
         handle.await??;
     }
+
+    write(fingerprint_path, fingerprint).await?;
 
     Ok(())
 }
