@@ -9,7 +9,7 @@ use stak_compress::{Lzss, MAX_LENGTH, MAX_WINDOW_SIZE};
 use std::io::{self, Read, Write, stdin, stdout};
 
 #[derive(clap::Parser)]
-#[command(about, version)]
+#[command(about, name = env!("CARGO_BIN_NAME"), version)]
 struct Arguments {
     #[command(subcommand)]
     command: Command,

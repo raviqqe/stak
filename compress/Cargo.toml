@@ -13,7 +13,8 @@ categories.workspace = true
 cli = ["dep:clap"]
 
 [[bin]]
-name = "stak-compress"
+name = "stak-lzss"
+path = "src/main.rs"
 required-features = ["cli"]
 
 [dependencies]
