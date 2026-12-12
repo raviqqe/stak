@@ -1,8 +1,8 @@
-//! A Huffman decoder for bytecode.
+//! A Huffman decompressor for bytecode.
 
 use clap::Parser;
 use core::error::Error;
-use stak_compress::Lzss;
+use stak_compress::Huffman;
 use std::io::{Read, Write, stdin, stdout};
 
 #[derive(clap::Parser)]
@@ -14,17 +14,17 @@ struct Arguments {
 
 #[derive(clap::Subcommand)]
 enum Command {
-    /// Decodes Huffman codes in data.
-    Decode,
+    /// Decompresses data.
+    Decompress,
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
     match Arguments::parse().command {
-        Command::Decode => {
+        Command::Decompress => {
             let mut data = vec![];
 
             stdin().read_to_end(&mut data)?;
-            stdout().write_all(&data.decode_huffman().collect::<Vec<_>>())?;
+            stdout().write_all(&data.decompress().collect::<Vec<_>>())?;
         }
     }
 

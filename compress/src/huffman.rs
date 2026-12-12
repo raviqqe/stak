@@ -7,14 +7,14 @@ const MAX_CODE_LENGTH: usize = 15;
 const CODE_LENGTH_BITS: usize = 4;
 const SYMBOL_COUNT: usize = 1 << 8;
 
-/// Huffman decoding iterator.
-pub struct HuffmanDecodingIterator<I: Iterator<Item = u8>> {
+/// Huffman decompression iterator.
+pub struct HuffmanDecompressionIterator<I: Iterator<Item = u8>> {
     reader: BitReader<I>,
     tables: [Table; 2],
     offset: bool,
 }
 
-impl<I: Iterator<Item = u8>> HuffmanDecodingIterator<I> {
+impl<I: Iterator<Item = u8>> HuffmanDecompressionIterator<I> {
     pub fn new(iterator: I) -> Self {
         let mut reader = BitReader::new(iterator);
         let mut tables = [Table::new(), Table::new()];
@@ -33,7 +33,7 @@ impl<I: Iterator<Item = u8>> HuffmanDecodingIterator<I> {
     }
 }
 
-impl<I: Iterator<Item = u8>> Iterator for HuffmanDecodingIterator<I> {
+impl<I: Iterator<Item = u8>> Iterator for HuffmanDecompressionIterator<I> {
     type Item = u8;
 
     // Keep the code size small.
@@ -261,7 +261,7 @@ mod tests {
     }
 
     fn decode(bytes: &[u8]) -> Vec<u8> {
-        HuffmanDecodingIterator::new(bytes.iter().copied()).collect()
+        HuffmanDecompressionIterator::new(bytes.iter().copied()).collect()
     }
 
     #[test]

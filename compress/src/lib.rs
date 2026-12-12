@@ -15,7 +15,7 @@ mod ring_buffer;
 
 use self::{
     compress::LzssCompressionIterator, decompress::LzssDecompressionIterator,
-    huffman::HuffmanDecodingIterator,
+    huffman::HuffmanDecompressionIterator,
 };
 
 /// The maximum window size.
@@ -31,9 +31,6 @@ pub trait Lzss {
 
     /// Decompresses bytes.
     fn decompress<const W: usize>(self) -> impl Iterator<Item = u8>;
-
-    /// Decodes Huffman codes into compressed bytes.
-    fn decode_huffman(self) -> impl Iterator<Item = u8>;
 }
 
 impl<I: IntoIterator<Item = u8>> Lzss for I {
@@ -44,15 +41,23 @@ impl<I: IntoIterator<Item = u8>> Lzss for I {
     fn decompress<const W: usize>(self) -> impl Iterator<Item = u8> {
         LzssDecompressionIterator::<W, _>::new(self.into_iter())
     }
+}
 
-    fn decode_huffman(self) -> impl Iterator<Item = u8> {
-        HuffmanDecodingIterator::new(self.into_iter())
+/// Huffman compression for LZSS-compressed bytes.
+pub trait Huffman {
+    /// Decompresses bytes.
+    fn decompress(self) -> impl Iterator<Item = u8>;
+}
+
+impl<I: IntoIterator<Item = u8>> Huffman for I {
+    fn decompress(self) -> impl Iterator<Item = u8> {
+        HuffmanDecompressionIterator::new(self.into_iter())
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::{Lzss, MAX_LENGTH, MAX_WINDOW_SIZE};
     use alloc::vec::Vec;
     use core::iter::repeat_n;
     use pretty_assertions::assert_eq;
