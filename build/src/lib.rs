@@ -90,7 +90,6 @@ async fn build(paths: Paths) -> Result<(), BuildError> {
 
     let mut hasher = DefaultHasher::new();
 
-    // The build script embeds the prelude and the internal compiler.
     for path in iter::once(env::current_exe()?).chain(compiler.as_deref().cloned()) {
         let path = canonicalize(path).await?;
         let metadata = metadata(&path).await?;
