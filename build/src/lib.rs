@@ -140,6 +140,7 @@ async fn build(paths: Paths) -> Result<(), BuildError> {
     // build never looks up to date.
     write(&fingerprint_path, "").await?;
 
+    // Spawn all compilations before waiting for any of them.
     for handle in futures.into_iter().map(spawn).collect::<Vec<_>>() {
         handle.await??;
     }
