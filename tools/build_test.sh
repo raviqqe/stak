@@ -1,20 +1,20 @@
 #!/bin/sh
 
-set -e
+set -ex
 
 test_new_file() (
   file=examples/embedded-script/src/new.scm
-  bytecode_file='*/embedded-script/*/out/src/new.scm'
+  bytecode_pattern='*/embedded-script/*/out/src/new.scm'
 
   trap "rm -f $file" EXIT
 
   cargo build -p embedded-script
-  find target -path "$bytecode_file" -delete
+  find target -path "$bytecode_pattern" -delete
 
   echo '(import (scheme base))' >$file
   cargo build -p embedded-script
 
-  find target -path "$bytecode_file" | grep .
+  find target -path "$bytecode_pattern" | grep .
 )
 
 cd $(dirname $0)/..
