@@ -116,6 +116,10 @@ async fn compile(
         });
         let output = command.wait_with_output().await?;
 
+        if !output.status.success() {
+            return Err(BuildError::ExternalCompiler(output.status));
+        }
+
         input.await??;
 
         output.stdout
@@ -141,7 +145,7 @@ mod tests {
     use super::*;
     use core::time::Duration;
     use tempfile::tempdir;
-    use tokio::time::timeout;
+    use tokio::{fs::try_exists, time::timeout};
 
     async fn compile_with_cat(source: &[u8]) -> Vec<u8> {
         let directory = tempdir().unwrap();
@@ -176,5 +180,19 @@ mod tests {
             compile_with_cat(&source).await,
             [include_bytes!("prelude.scm").as_slice(), &source].concat()
         );
+    }
+
+    #[tokio::test]
+    async fn fail_to_compile_with_external_compiler() {
+        let directory = tempdir().unwrap();
+        let src_path = directory.path().join("foo.scm");
+        let out_path = directory.path().join("foo.bc");
+        write(&src_path, b"(foo)").await.unwrap();
+
+        assert!(matches!(
+            compile(src_path, out_path.clone(), Some(Arc::new("false".into()))).await,
+            Err(BuildError::ExternalCompiler(status)) if status.code() == Some(1)
+        ));
+        assert!(!try_exists(out_path).await.unwrap());
     }
 }
