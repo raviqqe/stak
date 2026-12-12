@@ -1,5 +1,5 @@
 [package]
-name = "stak-lzss"
+name = "stak-compress"
 version.workspace = true
 edition.workspace = true
 description = "LZSS compression for Stak Scheme"
@@ -13,7 +13,7 @@ categories.workspace = true
 cli = ["dep:clap"]
 
 [[bin]]
-name = "stak-lzss"
+name = "stak-compress"
 required-features = ["cli"]
 
 [dependencies]

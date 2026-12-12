@@ -1492,6 +1492,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "stak-compress"
+version = "0.13.0"
+dependencies = [
+ "clap",
+ "pretty_assertions",
+ "quickcheck",
+ "quickcheck_macros",
+]
+
+[[package]]
 name = "stak-configuration"
 version = "0.13.0"
 
@@ -1566,16 +1576,6 @@ name = "stak-libc"
 version = "0.13.0"
 dependencies = [
  "rustix",
-]
-
-[[package]]
-name = "stak-lzss"
-version = "0.13.0"
-dependencies = [
- "clap",
- "pretty_assertions",
- "quickcheck",
- "quickcheck_macros",
 ]
 
 [[package]]
@@ -1726,9 +1726,9 @@ dependencies = [
  "insta",
  "libm",
  "nonbox",
+ "stak-compress",
  "stak-device",
  "stak-file",
- "stak-lzss",
  "stak-macro",
  "stak-process-context",
  "stak-r7rs",

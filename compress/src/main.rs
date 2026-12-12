@@ -5,7 +5,7 @@ extern crate alloc;
 use alloc::vec;
 use clap::Parser;
 use core::error::Error;
-use stak_lzss::{Lzss, MAX_LENGTH, MAX_WINDOW_SIZE};
+use stak_compress::{Lzss, MAX_LENGTH, MAX_WINDOW_SIZE};
 use std::io::{self, Read, Write, stdin, stdout};
 
 #[derive(clap::Parser)]
