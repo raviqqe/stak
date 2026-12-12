@@ -70,6 +70,8 @@ fn main() -> Result<(), BuildError> {
 }
 ```
 
+The build script compiles the Scheme source files again only if any of them, the compiler, or the build script changes. After modifying other files that the source files include or import, touch one of the source files or run `cargo clean -p <package>`.
+
 ## Embedding a Scheme script in a Rust program
 
 Now, you can embed and run the Scheme script in a Rust program.
