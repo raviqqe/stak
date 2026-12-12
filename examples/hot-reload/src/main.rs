@@ -31,20 +31,20 @@ async fn calculate(input: String) -> response::Result<(StatusCode, String)> {
     let mut output = vec![];
     let mut error = vec![];
 
-    run(
+    let result = run(
         &include_module!("handler.scm").bytecode(),
         input.as_bytes(),
         &mut output,
         &mut error,
-    )
-    .map_err(|error| error.to_string())?;
-
+    );
     let error = decode_buffer(error)?;
 
-    Ok(if error.is_empty() {
-        (StatusCode::OK, decode_buffer(output)?)
-    } else {
+    Ok(if !error.is_empty() {
         (StatusCode::BAD_REQUEST, error)
+    } else if let Err(error) = result {
+        (StatusCode::INTERNAL_SERVER_ERROR, error.to_string())
+    } else {
+        (StatusCode::OK, decode_buffer(output)?)
     })
 }
 
@@ -82,6 +82,14 @@ mod tests {
         assert_eq!(
             calculate("(2 3)".into()).await.unwrap(),
             (StatusCode::OK, "5".into())
+        );
+    }
+
+    #[tokio::test]
+    async fn calculate_unterminated_list() {
+        assert_eq!(
+            calculate("(1 2".into()).await.unwrap().0,
+            StatusCode::BAD_REQUEST
         );
     }
 }

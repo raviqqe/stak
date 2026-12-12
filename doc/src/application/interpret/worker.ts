@@ -1,8 +1,8 @@
-import init, { interpret } from "@raviqqe/stak/interpret";
+import init, { run_vm } from "@raviqqe/stak/run-vm";
 import { handleWorkerMessage } from "../handle-worker-message";
 
 handleWorkerMessage(
   init,
   ({ input, program }: { input: Uint8Array; program: Uint8Array }) =>
-    interpret(program, input, 2 ** 22),
+    run_vm(program, input, 2 ** 22),
 );

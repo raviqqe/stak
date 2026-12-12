@@ -34,7 +34,7 @@ use std::{
 };
 use tokio::{
     fs::{create_dir_all, read, write},
-    io::{AsyncReadExt, AsyncWriteExt},
+    io::AsyncWriteExt,
     process::Command,
     runtime::Runtime,
     spawn,
@@ -113,30 +113,34 @@ async fn compile(
     out_path: PathBuf,
     compiler: Option<Arc<PathBuf>>,
 ) -> Result<(), BuildError> {
-    let mut buffer = vec![];
-
-    if let Some(path) = compiler {
+    let buffer = if let Some(path) = compiler {
         let mut command = Command::new(&*path)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()?;
-        let stdin = command.stdin.as_mut().expect("stdin");
+        let mut stdin = command.stdin.take().expect("stdin");
+        let input = spawn(async move {
+            stdin
+                .write_all(include_str!("prelude.scm").as_bytes())
+                .await?;
+            stdin.write_all(&read(src_path).await?).await
+        });
+        let output = command.wait_with_output().await?;
 
-        stdin
-            .write_all(include_str!("prelude.scm").as_bytes())
-            .await?;
-        stdin.write_all(&read(src_path).await?).await?;
+        if !output.status.success() {
+            return Err(BuildError::ExternalCompiler(output.status));
+        }
 
-        command.wait().await?;
+        input.await??;
 
-        command
-            .stdout
-            .expect("stdout")
-            .read_to_end(&mut buffer)
-            .await?;
+        output.stdout
     } else {
+        let mut buffer = vec![];
+
         compile_r7rs(&*read(&src_path).await?, &mut buffer)?;
-    }
+
+        buffer
+    };
 
     if let Some(path) = out_path.parent() {
         create_dir_all(path).await?;
@@ -145,4 +149,61 @@ async fn compile(
     write(out_path, &buffer).await?;
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use core::time::Duration;
+    use tempfile::tempdir;
+    use tokio::{fs::try_exists, time::timeout};
+
+    async fn compile_with_cat(source: &[u8]) -> Vec<u8> {
+        let directory = tempdir().unwrap();
+        let src_path = directory.path().join("foo.scm");
+        let out_path = directory.path().join("foo.bc");
+        write(&src_path, source).await.unwrap();
+
+        timeout(
+            Duration::from_secs(60),
+            compile(src_path, out_path.clone(), Some(Arc::new("cat".into()))),
+        )
+        .await
+        .unwrap()
+        .unwrap();
+
+        read(out_path).await.unwrap()
+    }
+
+    #[tokio::test]
+    async fn compile_with_external_compiler() {
+        assert_eq!(
+            compile_with_cat(b"(foo)").await,
+            [include_bytes!("prelude.scm").as_slice(), b"(foo)"].concat()
+        );
+    }
+
+    #[tokio::test]
+    async fn compile_large_source_with_external_compiler() {
+        let source = vec![b'a'; 1 << 22];
+
+        assert_eq!(
+            compile_with_cat(&source).await,
+            [include_bytes!("prelude.scm").as_slice(), &source].concat()
+        );
+    }
+
+    #[tokio::test]
+    async fn fail_to_compile_with_external_compiler() {
+        let directory = tempdir().unwrap();
+        let src_path = directory.path().join("foo.scm");
+        let out_path = directory.path().join("foo.bc");
+        write(&src_path, b"(foo)").await.unwrap();
+
+        assert!(matches!(
+            compile(src_path, out_path.clone(), Some(Arc::new("false".into()))).await,
+            Err(BuildError::ExternalCompiler(status)) if status.code() == Some(1)
+        ));
+        assert!(!try_exists(out_path).await.unwrap());
+    }
 }
