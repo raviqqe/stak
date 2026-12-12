@@ -28,7 +28,7 @@ use core::{
     iter,
 };
 pub use error::BuildError;
-use glob::{Paths, glob};
+use glob::glob;
 use stak_compiler::compile_r7rs;
 use std::{
     env,
@@ -58,12 +58,23 @@ pub fn build_r7rs() -> Result<(), BuildError> {
     let runtime = Runtime::new()?;
     let _ = runtime.enter();
 
-    runtime.block_on(build(glob("**/*.scm")?, &env::current_exe()?))?;
+    runtime.block_on(build(
+        &glob("**/*.scm")?
+            .collect::<Result<Vec<_>, _>>()?
+            .into_iter()
+            .filter(|path| {
+                !path
+                    .iter()
+                    .any(|component| component == OsStr::new("target"))
+            })
+            .collect::<Vec<_>>(),
+        &env::current_exe()?,
+    ))?;
 
     Ok(())
 }
 
-async fn build(paths: Paths, build_script: &Path) -> Result<(), BuildError> {
+async fn build(paths: &[PathBuf], build_script: &Path) -> Result<(), BuildError> {
     let compiler = which("stak-compile").ok().map(Arc::new);
 
     if compiler.is_none() {
@@ -87,35 +98,14 @@ async fn build(paths: Paths, build_script: &Path) -> Result<(), BuildError> {
         println!("cargo::rerun-if-changed={SOURCE_DIRECTORY}");
     }
 
-    let mut hasher =
-        hash_executables(iter::once(build_script).chain(compiler.as_deref().map(AsRef::as_ref)))
-            .await?;
-
-    let mut futures = vec![];
-
     for path in paths {
-        let path = path?;
-
-        if path
-            .iter()
-            .any(|component| component == OsStr::new("target"))
-        {
-            continue;
-        }
-
         println!("cargo::rerun-if-changed={}", path.display());
-
-        path.hash(&mut hasher);
-        metadata(&path).await?.modified()?.hash(&mut hasher);
-        read(&path).await?.hash(&mut hasher);
-
-        let out_path = out_directory.join(&path);
-        futures.push(compile(path, out_path, compiler.clone()))
     }
 
     let metadata_directory = out_directory.join(METADATA_DIRECTORY);
     let fingerprint_path = metadata_directory.join("fingerprint");
-    let fingerprint = hasher.finish().to_string();
+    let fingerprint =
+        calculate_fingerprint(build_script, compiler.as_deref().map(AsRef::as_ref), paths).await?;
 
     if read_to_string(&fingerprint_path)
         .await
@@ -127,13 +117,39 @@ async fn build(paths: Paths, build_script: &Path) -> Result<(), BuildError> {
     create_dir_all(&metadata_directory).await?;
     write(&fingerprint_path, "").await?;
 
-    for handle in futures.into_iter().map(spawn).collect::<Vec<_>>() {
+    for handle in paths
+        .iter()
+        .map(|path| {
+            spawn(compile(
+                path.clone(),
+                out_directory.join(path),
+                compiler.clone(),
+            ))
+        })
+        .collect::<Vec<_>>()
+    {
         handle.await??;
     }
 
     write(fingerprint_path, fingerprint).await?;
 
     Ok(())
+}
+
+async fn calculate_fingerprint(
+    build_script: &Path,
+    compiler: Option<&Path>,
+    paths: &[PathBuf],
+) -> Result<String, BuildError> {
+    let mut hasher = hash_executables(iter::once(build_script).chain(compiler)).await?;
+
+    for path in paths {
+        path.hash(&mut hasher);
+        metadata(path).await?.modified()?.hash(&mut hasher);
+        read(path).await?.hash(&mut hasher);
+    }
+
+    Ok(hasher.finish().to_string())
 }
 
 async fn hash_executables(
