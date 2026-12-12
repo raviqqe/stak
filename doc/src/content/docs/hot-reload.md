@@ -8,13 +8,13 @@ This page explains [hot reloading][hot-reload] of Stak Scheme scripts to change 
 - How to enable [hot reloading][hot-reload] of Scheme scripts in Rust projects.
 - How to keep updating Scheme scripts in Rust programs during hot reloading.
 
-The full source codes used in this guide is available at the [`examples/hot-reload` directory on GitHub][source].
+This guide builds an HTTP server that runs a Scheme script on every request. The [`examples/hot-reload` directory on GitHub][source] contains the full source code of this guide.
 
 ## Installing dependencies
 
-First, follow [the install instruction](/stak/install#libraries) to add Stak Scheme as dependencies in your Rust crate.
+To add Stak Scheme to your Rust crate, follow [the install instruction](/stak/install#libraries).
 
-In addition, install [the `axum` crate](https://crates.io/crates/axum) and [the `tokio` crate](https://crates.io/crates/tokio) to build an HTTP server in this guide by running the following commands.
+The HTTP server in this guide uses [the `axum` crate](https://crates.io/crates/axum) and [the `tokio` crate](https://crates.io/crates/tokio). To install them, run the following commands:
 
 ```sh
 cargo add axum
@@ -23,7 +23,7 @@ cargo add tokio --features rt-multi-thread
 
 ## Enabling hot reloading
 
-To enable hot reloading, add a [feature](https://doc.rust-lang.org/cargo/reference/features.html) named `hot-reload` to your crate's `Cargo.toml` file which enables the feature of the same name in the `stak` crate. The feature is enabled by default here so that you can disable hot reloading later when you distribute your program.
+The `stak` crate provides hot reloading as its `hot-reload` [feature](https://doc.rust-lang.org/cargo/reference/features.html). To turn hot reloading on and off without changing your code, define a feature of the same name in your crate that enables the feature of the `stak` crate. Add the following lines to the `Cargo.toml` file of your crate:
 
 ```toml
 [features]
@@ -31,9 +31,11 @@ default = ["hot-reload"]
 hot-reload = ["stak/hot-reload"]
 ```
 
+The `default` entry enables hot reloading by default. The [Disabling hot reloading](#disabling-hot-reloading) section explains how to disable it.
+
 ## Preparing a Scheme script
 
-First, prepare a Scheme script named `src/handler.scm` as follows. The script reads a list of numbers from standard input and writes their sum to standard output.
+The Scheme script in this guide reads a list of numbers from standard input and writes their sum to standard output. Create a file at `src/handler.scm` with the following content:
 
 ```scheme
 (import
@@ -46,7 +48,7 @@ First, prepare a Scheme script named `src/handler.scm` as follows. The script re
 
 ## Adding a build script
 
-Then, add a build script at `build.rs` to build the Scheme source file into bytecode.
+Stak Scheme virtual machines run bytecode compiled from Scheme scripts rather than the scripts themselves. To compile Scheme scripts into bytecode files when you build your crate, add the following build script at `build.rs`:
 
 ```rust
 use stak_build::{BuildError, build_r7rs};
@@ -56,13 +58,13 @@ fn main() -> Result<(), BuildError> {
 }
 ```
 
-The build script compiles Scheme source files into bytecode files in [the `target` directory](https://doc.rust-lang.org/cargo/reference/build-cache.html) every time you change them and build your crate.
+The `build_r7rs` function compiles every Scheme script in your crate into a bytecode file in [the `target` directory](https://doc.rust-lang.org/cargo/reference/build-cache.html). Cargo runs the build script again whenever you change a Scheme script and build your crate.
 
 ## Running a Scheme script in an HTTP server
 
-Now, you can run the Scheme script in an HTTP server written in Rust.
+The HTTP server runs the Scheme script whenever it receives a `POST` request at the `/calculate` path. Write the server in the `src/main.rs` file in the following three steps.
 
-First, define a `run` function which runs bytecode on a virtual machine with in-memory standard input, output, and error.
+First, define a `run` function that runs bytecode on a virtual machine. The function passes its input to the Scheme script as standard input and collects standard output and standard error of the script into buffers:
 
 ```rust
 use stak::{
@@ -82,11 +84,14 @@ fn run(
     output: &mut Vec<u8>,
     error: &mut Vec<u8>,
 ) -> Result<(), SmallError> {
+    // Prepare a heap memory for the virtual machine.
     let mut heap = [Default::default(); HEAP_SIZE];
     let mut vm = Vm::new(
         &mut heap,
         SmallPrimitiveSet::new(
+            // Use in-memory buffers as standard input, output, and error.
             ReadWriteDevice::new(input, output, error),
+            // Disable the other primitives that the script does not need.
             VoidFileSystem::new(),
             VoidProcessContext::new(),
             VoidClock::new(),
@@ -97,7 +102,7 @@ fn run(
 }
 ```
 
-Secondly, define a `calculate` function which handles HTTP requests by running the Scheme script.
+Next, define a `calculate` function that handles requests at the `/calculate` path. The function runs the Scheme script with the request body as standard input and responds with standard output of the script:
 
 ```rust
 use axum::{http::StatusCode, response};
@@ -114,10 +119,12 @@ async fn calculate(input: String) -> response::Result<(StatusCode, String)> {
         &mut output,
         &mut error,
     )
+    // Respond with an error message if the virtual machine fails.
     .map_err(|error| error.to_string())?;
 
     let error = decode_buffer(error)?;
 
+    // Treat any output to standard error as a client error.
     Ok(if error.is_empty() {
         (StatusCode::OK, decode_buffer(output)?)
     } else {
@@ -130,9 +137,9 @@ fn decode_buffer(buffer: Vec<u8>) -> response::Result<String> {
 }
 ```
 
-The main parts for hot reloading are the `include_module!` macro and the `bytecode` method of the module it returns. With the `hot-reload` feature, the macro does not embed bytecode into your program. Instead, the `bytecode` method loads bytecode from the file in the `target` directory and reloads it whenever the file changes. Therefore, call the method every time you run the Scheme script because bytecode returned by the method never changes even after the file changes.
+Hot reloading in the `calculate` function relies on the `include_module!` macro and the `bytecode` method. With the `hot-reload` feature, the `include_module!` macro does not embed bytecode into your program. Instead, the macro refers to the bytecode file in the `target` directory, and the `bytecode` method returns the latest bytecode in the file. The bytecode that the method returns never changes, even after the file changes. Therefore, call the `bytecode` method every time you run the Scheme script.
 
-Finally, define a `main` function which starts an HTTP server with the `calculate` function as a handler at the `/calculate` path.
+Finally, define a `main` function that starts the HTTP server on port 3000 and routes `POST` requests at the `/calculate` path to the `calculate` function:
 
 ```rust
 use axum::{Router, routing::post, serve};
@@ -152,50 +159,56 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
 ## Updating a Scheme script during hot reloading
 
-First, start the HTTP server by running the following command.
+With hot reloading, you rebuild your crate to apply changes in the Scheme script to the running HTTP server. To update the Scheme script without restarting the server, follow these steps:
 
-```sh
-cargo run
-```
+1. Start the HTTP server.
 
-Then, send an HTTP request to the server in another terminal. The server responds with a sum of the numbers in the request.
+   ```sh
+   cargo run
+   ```
 
-```sh
-curl -f -X POST --data '(1 2 3 4 5)' http://localhost:3000/calculate # -> 15
-```
+2. Send an HTTP request to the server from another terminal. The server responds with `15`, the sum of the numbers in the request.
 
-Now, modify the Scheme script at `src/handler.scm` to calculate a product of the numbers instead.
+   ```sh
+   curl -f -X POST --data '(1 2 3 4 5)' http://localhost:3000/calculate # -> 15
+   ```
 
-```scheme
-(import
-  (scheme base)
-  (scheme read)
-  (scheme write))
+3. Change the Scheme script at `src/handler.scm` to calculate the product of the numbers instead of their sum.
 
-(write (apply * (read)))
-```
+   ```scheme
+   (import
+     (scheme base)
+     (scheme read)
+     (scheme write))
 
-Then, build your crate again while the server keeps running.
+   (write (apply * (read)))
+   ```
 
-```sh
-cargo build
-```
+4. Build your crate. The build script compiles the changed Scheme script into the bytecode file that the server reads.
 
-When you send the same request again, the server responds with the new result without restarting.
+   ```sh
+   cargo build
+   ```
 
-```sh
-curl -f -X POST --data '(1 2 3 4 5)' http://localhost:3000/calculate # -> 120
-```
+5. Send the same request again. The server responds with `120`, the product of the numbers, without restarting.
 
-You can keep updating the Scheme script and building your crate in the same way while the server is running. Note that you need to build your crate with the same options as the running program, such as `--release`, because bytecode files are stored in different directories for different [profiles](https://doc.rust-lang.org/cargo/reference/profiles.html) and features.
+   ```sh
+   curl -f -X POST --data '(1 2 3 4 5)' http://localhost:3000/calculate # -> 120
+   ```
+
+To keep updating the Scheme script, repeat steps 3 to 5 while the server keeps running.
+
+If you start the server with options such as `--release`, build your crate with the same options. The build script writes bytecode files into a different directory for each [profile](https://doc.rust-lang.org/cargo/reference/profiles.html) and set of features, and the server reads only the files in its own directory.
 
 ## Disabling hot reloading
 
-Programs with hot reloading read bytecode files in the `target` directory at run time. Therefore, you should disable hot reloading when you distribute your programs by building them with the `--no-default-features` option as follows. Then, the `include_module!` macro embeds bytecode into your programs.
+Programs with hot reloading read bytecode files in the `target` directory at run time, so they fail on machines without the directory. When you distribute your program, disable hot reloading by building it with the `--no-default-features` option:
 
 ```sh
 cargo build --release --no-default-features
 ```
+
+The `--no-default-features` option disables the `hot-reload` feature of your crate, which is its only default feature in this guide. Then, the `include_module!` macro embeds bytecode into your program, and the program no longer needs the `target` directory.
 
 ## References
 
