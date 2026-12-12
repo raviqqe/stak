@@ -33,7 +33,7 @@ use std::{
     process::Stdio,
 };
 use tokio::{
-    fs::{create_dir_all, read, write},
+    fs::{create_dir_all, metadata, read, write},
     io::AsyncWriteExt,
     process::Command,
     runtime::Runtime,
@@ -77,7 +77,10 @@ async fn build(paths: Paths) -> Result<(), BuildError> {
     let out_directory_variable = env::var("OUT_DIR")?;
     let out_directory = Path::new(&out_directory_variable);
 
-    if Path::new(SOURCE_DIRECTORY).is_dir() {
+    if metadata(SOURCE_DIRECTORY)
+        .await
+        .is_ok_and(|metadata| metadata.is_dir())
+    {
         println!("cargo::rerun-if-changed={SOURCE_DIRECTORY}");
     }
 
