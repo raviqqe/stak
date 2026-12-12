@@ -87,7 +87,7 @@ async fn build(paths: Paths, build_script: &Path) -> Result<(), BuildError> {
     }
 
     let mut hasher =
-        hash_executables(iter::once(build_script).chain(compiler.as_deref().map(PathBuf::as_path)))
+        hash_executables(iter::once(build_script).chain(compiler.as_deref().map(AsRef::as_ref)))
             .await?;
 
     let mut futures = vec![];
