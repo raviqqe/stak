@@ -111,8 +111,6 @@ async fn build(paths: Paths, build_script: PathBuf) -> Result<(), BuildError> {
 
         println!("cargo::rerun-if-changed={}", path.display());
 
-        // Hash modification times as well as contents because the files might
-        // change between hashing and compilation.
         path.hash(&mut hasher);
         metadata(&path).await?.modified()?.hash(&mut hasher);
         read(&path).await?.hash(&mut hasher);
@@ -131,11 +129,8 @@ async fn build(paths: Paths, build_script: PathBuf) -> Result<(), BuildError> {
         return Ok(());
     }
 
-    // Invalidate the old fingerprint first so that a failed or interrupted
-    // build never looks up to date.
     write(&fingerprint_path, "").await?;
 
-    // Spawn all compilations before waiting for any of them.
     for handle in futures.into_iter().map(spawn).collect::<Vec<_>>() {
         handle.await??;
     }
