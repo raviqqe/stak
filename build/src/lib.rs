@@ -77,8 +77,6 @@ async fn build(paths: Paths) -> Result<(), BuildError> {
     let out_directory_variable = env::var("OUT_DIR")?;
     let out_directory = Path::new(&out_directory_variable);
 
-    // Watch the source directory as well as source files so that Cargo reruns
-    // the build script when source files are added.
     if Path::new(SOURCE_DIRECTORY).is_dir() {
         println!("cargo::rerun-if-changed={SOURCE_DIRECTORY}");
     }
