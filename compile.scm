@@ -1708,13 +1708,17 @@
     ;; Compressor
 
     (define-record-type compressor
-     (make-compressor buffer current last back ahead)
+     (make-compressor buffer current last back ahead output)
      compressor?
      (buffer compressor-buffer compressor-set-buffer!)
      (current compressor-current compressor-set-current!)
      (last compressor-last compressor-set-last!)
      (back compressor-back compressor-set-back!)
-     (ahead compressor-ahead compressor-set-ahead!))
+     (ahead compressor-ahead compressor-set-ahead!)
+     (output compressor-output compressor-set-output!))
+
+    (define (compressor-emit! compressor x)
+     (compressor-set-output! compressor (cons x (compressor-output compressor))))
 
     (define (compressor-push! compressor x)
      (let ((xs (list x)))
@@ -1766,10 +1770,10 @@
             (n (cdr match)))
       (if (> n minimum-match)
        (begin
-        (write-u8 (+ 1 (* 2 (- n 1))))
-        (write-u8 (- (length (car match)) (length current) 1))
+        (compressor-emit! compressor (+ 1 (* 2 (- n 1))))
+        (compressor-emit! compressor (- (length (car match)) (length current) 1))
         (compressor-pop! compressor n))
-       (write-u8 (* 2 (compressor-pop! compressor 1))))))
+       (compressor-emit! compressor (* 2 (compressor-pop! compressor 1))))))
 
     (define (compressor-write compressor x)
      (compressor-push! compressor x)
@@ -1780,7 +1784,8 @@
     (define (compressor-flush compressor)
      (do ()
       ((null? (compressor-current compressor)))
-      (compressor-write-next compressor)))
+      (compressor-write-next compressor))
+     (reverse (compressor-output compressor)))
 
     ; Encoding
 
@@ -1992,7 +1997,7 @@
     (define (encode codes)
      (let ((context
             (make-encode-context
-             (make-compressor '() '() #f 0 0)
+             (make-compressor '() '() #f 0 0 '())
              '()
              '()
              (rib-car (rib-car codes)))))
@@ -2003,7 +2008,6 @@
         (lambda (pair) (> (cdr pair) 1))
         (encode-context-counts context)))
       (encode-rib context codes)
-      (compressor-flush (encode-context-compressor context))
 
       (let ((size (length (encode-context-dictionary context))))
        (unless (zero? size)
@@ -2012,7 +2016,9 @@
       (do ((counts (encode-context-counts context) (cdr counts)))
        ((null? counts))
        (unless (zero? (cdar counts))
-        (error "invalid constant count" (map cdr counts))))))
+        (error "invalid constant count" (map cdr counts))))
+
+      (compressor-flush (encode-context-compressor context))))
 
     ; Main
 
@@ -2256,6 +2262,133 @@
         (incept (car expression))
         (incept (cdr expression))))))
 
+; Huffman coding
+
+; We apply Huffman coding outside the backend because the backend is evaluated on every compilation.
+
+; A match token of a length that the compressor never emits.
+(define end-token 1)
+(define maximum-code-length 15)
+
+(define (table-cell table index)
+  (list-tail (list-ref table (quotient index 16)) (remainder index 16)))
+
+(define (insert-node node nodes)
+  (if (or (null? nodes) (<= (car node) (caar nodes)))
+    (cons node nodes)
+    (cons (car nodes) (insert-node node (cdr nodes)))))
+
+(define (build-tree nodes)
+  (if (null? (cdr nodes))
+    (cdar nodes)
+    (let ((node (car nodes))
+          (other (cadr nodes)))
+      (build-tree
+        (insert-node
+          (cons (+ (car node) (car other)) (cons (cdr node) (cdr other)))
+          (cddr nodes))))))
+
+; Replace counts in a table with code lengths.
+(define (build-lengths! table nodes)
+  (when (pair? nodes)
+    (let ((depth
+            (let loop ((tree (build-tree nodes)) (length 0))
+              (if (pair? tree)
+                (max
+                  (loop (car tree) (+ length 1))
+                  (loop (cdr tree) (+ length 1)))
+                (begin
+                  (set-car! (table-cell table tree) (max length 1))
+                  length)))))
+      (when (> depth maximum-code-length)
+        (build-lengths!
+          table
+          (map
+            (lambda (node) (cons (quotient (+ (car node) 1) 2) (cdr node)))
+            nodes))))))
+
+(define (write-huffman-codes bytes)
+  ; Cells hold counts, code lengths, and then codes of symbols.
+  ; The first 256 cells are for tokens and the rest for offsets.
+  ; We use nested lists because they are faster than vectors in Stak Scheme.
+  (define table
+    (do ((index 0 (+ index 1))
+         (rows '() (cons (make-list 16 0) rows)))
+      ((= index 32)
+        rows)))
+  (define buffer 0)
+  (define limit 1)
+
+  ; A code is a pair of two to the power of its length and its value.
+  (define (write-bits! code)
+    (set! buffer (+ (* buffer (car code)) (cdr code)))
+    (set! limit (* limit (car code)))
+    (do ()
+      ((< limit 256))
+      (set! limit (quotient limit 256))
+      (write-u8 (quotient buffer limit))
+      (set! buffer (remainder buffer limit))))
+
+  ; Replace bytes with table cells in place.
+  (let loop ((cells bytes) (offset #f))
+    (unless (null? cells)
+      (let* ((byte (car cells))
+             (cell (table-cell table (if offset (+ 256 byte) byte))))
+        (set-car! cell (+ (car cell) 1))
+        (set-car! cells cell)
+        (loop (cdr cells) (and (not offset) (odd? byte))))))
+
+  (set-car! (table-cell table end-token) 1)
+
+  (for-each
+    (lambda (table)
+      (build-lengths!
+        table
+        (do ((symbol 0 (+ symbol 1))
+             (nodes
+               '()
+               (let ((count (car (table-cell table symbol))))
+                 (if (zero? count)
+                   nodes
+                   (insert-node (cons count symbol) nodes)))))
+          ((= symbol 256)
+            nodes)))
+
+      (do ((symbol 0 (+ symbol 1)))
+        ((= symbol 256))
+        (let ((length (car (table-cell table symbol))))
+          (write-bits!
+            (if (= length (if (< symbol 2) 0 (car (table-cell table (- symbol 2)))))
+              '(2 . 0)
+              (cons 32 (+ 16 length))))))
+
+      (do ((length 1 (+ length 1))
+           (code
+             0
+             (* 2
+               (do ((symbol 0 (+ symbol 1))
+                    (code
+                      code
+                      (let ((cell (table-cell table symbol)))
+                        (if (eqv? (car cell) length)
+                          (begin
+                            (set-car! cell (cons (expt 2 length) code))
+                            (+ code 1))
+                          code))))
+                 ((= symbol 256)
+                   code)))))
+        ((> length maximum-code-length))))
+    (list table (list-tail table 16)))
+
+  (do ((cells bytes (cdr cells)))
+    ((null? cells))
+    (write-bits! (caar cells)))
+
+  (write-bits! (car (table-cell table end-token)))
+
+  ; Flush the last bits.
+  (write-bits! '(128 . 0)))
+
 ; Main
 
 (define (parse-library-paths arguments directories)
@@ -2296,9 +2429,10 @@
     (write-string "Usage: stak-compile [-A DIRECTORY] [-I DIRECTORY] < SOURCE_FILE > BYTECODE_FILE\n")
     (exit))
 
-  (compile
-    (list (and (member "--debug" arguments) 'debug))
-    (parse-library-paths arguments library-paths)
-    (incept (read-source))))
+  (write-huffman-codes
+    (compile
+      (list (and (member "--debug" arguments) 'debug))
+      (parse-library-paths arguments library-paths)
+      (incept (read-source)))))
 
 (main)

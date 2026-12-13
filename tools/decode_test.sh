@@ -22,8 +22,16 @@ test_snapshot() (
 )
 
 test_truncated_bytecode() (
-  printf '\016' | stak-decode 2>&1 >/dev/null | grep 'unexpected end of bytecode'
-  printf '\066' | stak-decode 2>&1 >/dev/null | grep 'unexpected end of bytecode'
+  (
+    printf '\105\000\002\050'
+    head -c 62 /dev/zero
+    printf '\200'
+  ) | stak-decode 2>&1 >/dev/null | grep 'unexpected end of bytecode'
+  (
+    printf '\105\000\000\000\000\000\000\002\050'
+    head -c 57 /dev/zero
+    printf '\200'
+  ) | stak-decode 2>&1 >/dev/null | grep 'unexpected end of bytecode'
 )
 
 cd $(dirname $0)/..

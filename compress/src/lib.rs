@@ -1,4 +1,4 @@
-//! LZSS compression.
+//! Bytecode compression.
 
 #![no_std]
 
@@ -7,11 +7,16 @@ extern crate alloc;
 #[cfg(test)]
 extern crate std;
 
+mod bit_reader;
 mod compress;
 mod decompress;
+mod huffman;
 mod ring_buffer;
 
-use self::{compress::LzssCompressionIterator, decompress::LzssDecompressionIterator};
+use self::{
+    compress::LzssCompressionIterator, decompress::LzssDecompressionIterator,
+    huffman::HuffmanDecompressionIterator,
+};
 
 /// The maximum window size.
 pub const MAX_WINDOW_SIZE: usize = 1 << 8;
@@ -38,9 +43,21 @@ impl<I: IntoIterator<Item = u8>> Lzss for I {
     }
 }
 
+/// Huffman compression for LZSS-compressed bytes.
+pub trait Huffman {
+    /// Decompresses bytes.
+    fn decompress(self) -> impl Iterator<Item = u8>;
+}
+
+impl<I: IntoIterator<Item = u8>> Huffman for I {
+    fn decompress(self) -> impl Iterator<Item = u8> {
+        HuffmanDecompressionIterator::new(self.into_iter())
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::{Lzss, MAX_LENGTH, MAX_WINDOW_SIZE};
     use alloc::vec::Vec;
     use core::iter::repeat_n;
     use pretty_assertions::assert_eq;
