@@ -8,7 +8,7 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@astrojs/preact": "^6.1.6",
+    "@astrojs/preact": "^6.1.7",
     "@astrojs/sitemap": "^3.7.7",
     "@astrojs/starlight": "^0.43.2",
     "@monza-editor/preact": "^0.6.3",
@@ -16,7 +16,7 @@
     "@nanostores/preact": "^1.1.1",
     "@preact/signals": "^2.11.4",
     "@raviqqe/stak": "^0.13.0",
-    "astro": "^7.4.14",
+    "astro": "^7.5.0",
     "classnames": "^2.5.1",
     "es-toolkit": "^1.53.2",
     "lucide-preact": "^1.89.0",
