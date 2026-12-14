@@ -18,7 +18,7 @@
     "@raviqqe/stak": "^0.13.0",
     "astro": "^7.5.0",
     "classnames": "^2.5.1",
-    "es-toolkit": "^1.53.2",
+    "es-toolkit": "^1.54.0",
     "lucide-preact": "^1.90.0",
     "monza-editor": "^0.6.3",
     "nanostores": "^1.5.5",
