@@ -14,7 +14,7 @@ async = ["stak-compiler/async"]
 
 [dependencies]
 glob = "0.3.3"
-stak-compiler = { path = "../compiler", version = "0.13.0" }
+stak-compiler = { path = "../compiler", version = "0.13.1" }
 tokio = {
   version = "1.52.3",
   features = [
