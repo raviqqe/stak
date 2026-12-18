@@ -219,8 +219,8 @@ importers:
         specifier: ^2.12.0
         version: 2.12.0(preact@11.3.0)
       '@raviqqe/stak':
-        specifier: ^0.13.0
-        version: 0.13.0
+        specifier: ^0.13.1
+        version: 0.13.1
       astro:
         specifier: ^7.5.1
         version: 7.5.1(@types/node@26.6.12)(yaml@2.9.1)
@@ -1057,8 +1057,8 @@ packages:
     peerDependencies:
       '@biomejs/biome': ^2.6.3
 
-  '@raviqqe/stak@0.13.0':
-    resolution: {integrity: sha512-O6OIul2NX4aaJo+6lyt6hyzr33x8GOZwnHTpx4OshGCT4BA4s2HaJBZah9sLcZeou1TiWaOewg1pI+7qRHXI4Q==}
+  '@raviqqe/stak@0.13.1':
+    resolution: {integrity: sha512-FhXfL3j/vHlUarGgsxGp59o2RPPXLfynXOTfI7Md2NQBUs80sNWmimGiQ9x9TG997+9NHI19cbP1P+MxoYfUUA==}
 
   '@rolldown/binding-android-arm-eabi@1.4.0':
     resolution: {integrity: sha512-XvouOmCwiV6erLhn4u3gtzT3RE/tXmtG+0HS4r7t1sbUmSLzK4ZUsi8/dexfb/jGEgmjdh+9vWjsOz6pjpHw0Q==}
@@ -3526,7 +3526,7 @@ snapshots:
     dependencies:
       '@biomejs/biome': 2.6.11
 
-  '@raviqqe/stak@0.13.0': {}
+  '@raviqqe/stak@0.13.1': {}
 
   '@rolldown/binding-android-arm-eabi@1.4.0':
     optional: true
