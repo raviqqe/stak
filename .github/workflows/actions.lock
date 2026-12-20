@@ -29,10 +29,10 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-go@v7.1.0'
         - 'actions/setup-node@v7.2.0'
-        - 'lycheeverse/lychee-action@v2.9.0'
         - 'pnpm/action-setup@v6.1.1'
         - 'raviqqe/cargo-cache@v1.0.5'
         - 'raviqqe/enable-homebrew@v1.0.6'
+        - 'raviqqe/muffy@v0.5.12'
         - 'streetsidesoftware/cspell-action@v10.0.0'
     '.github/workflows/release.yaml':
         - 'actions/checkout@v7.0.1'
@@ -189,11 +189,6 @@ dependencies:
         uses:
             - 'actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3'
             - 'k1low/gh-setup@5fb38d34ea857e5a942b6fe10f1723e55055f6c0'
-    'lycheeverse/lychee-action@v2.9.0':
-        ref: 'v2.9.0'
-        commit: 'sha1-e7477775783ea5526144ba13e8db5eec57747ce8'
-        owner_id: 74027027
-        repo_id: 320929718
     'peter-evans/dockerhub-description@v5.0.0':
         ref: 'v5.0.0'
         commit: 'sha1-1b9a80c056b620d92cedb9d9b5a223409c68ddfa'
@@ -226,6 +221,13 @@ dependencies:
     'raviqqe/muffy@v0.5.10':
         ref: 'v0.5.10'
         commit: 'sha1-4f60212decaf4c619f2d71fa8b3160bfcabac442'
+        owner_id: 9584358
+        repo_id: 972941557
+        uses:
+            - 'actions/cache@v6.1.0'
+    'raviqqe/muffy@v0.5.12':
+        ref: 'v0.5.12'
+        commit: 'sha1-fd5d831655a595eeae114a9178e8f04af4bd286a'
         owner_id: 9584358
         repo_id: 972941557
         uses:

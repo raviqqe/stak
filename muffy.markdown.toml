@@ -1,0 +1,4 @@
+extend = "muffy.toml"
+
+[sites.main]
+roots = ["README.md", "examples/README.md"]

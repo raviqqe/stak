@@ -50,9 +50,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: lycheeverse/lychee-action@v2.9.0
+      - uses: raviqqe/muffy@v0.5.12
         with:
-          args: README.md examples/**/*.md
+          config: muffy.markdown.toml
   lint:
     needs:
       - clippy
