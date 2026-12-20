@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "lint:document": "biome ci",
+    "lint:document": "biome ci --error-on-warnings",
     "lint:toml": "tombi format --check && tombi lint"
   },
   "devDependencies": {
