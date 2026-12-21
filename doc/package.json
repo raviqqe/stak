@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
+    "build": "astro sync && tsc --noEmit --runExternalCode && astro build",
     "preview": "astro preview"
   },
   "dependencies": {
@@ -27,9 +27,9 @@
     "vite-plugin-wasm": "^3.6.0"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.12",
+    "@astrojs/ts-content-mapper": "^0.2.1",
     "@types/node": "^26.6.12",
     "sharp": "^0.35.6",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   }
 }
