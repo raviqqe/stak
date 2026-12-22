@@ -11,6 +11,6 @@ runs:
         go-version: stable
     - uses: raviqqe/enable-homebrew@v1.0.6
     - run: brew update
-      shell: bash
+      shell: sh
     - run: tools/ci/setup.sh
-      shell: bash
+      shell: sh

@@ -14,4 +14,4 @@ runs:
         cache-dependency-path: pnpm-lock.yaml
         node-version-file: package.json
     - run: pnpm i
-      shell: bash
+      shell: sh
