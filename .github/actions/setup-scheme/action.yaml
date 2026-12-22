@@ -6,4 +6,4 @@ runs:
   using: composite
   steps:
     - run: tools/ci/setup_scheme.sh
-      shell: bash
+      shell: sh
