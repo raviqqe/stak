@@ -24,7 +24,7 @@ workflows:
         - 'pnpm/action-setup@v6.1.1'
         - 'raviqqe/cargo-cache@v1.0.5'
         - 'raviqqe/enable-homebrew@v1.0.6'
-        - 'raviqqe/muffy@v0.5.11'
+        - 'raviqqe/muffy@v0.5.12'
     '.github/workflows/lint.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-go@v7.1.0'
@@ -218,13 +218,6 @@ dependencies:
         repo_id: 918199623
         uses:
             - 'goreleaser/goreleaser-action@e24998b8b67b290c2fa8b7c14fcfa7de2c5c9b8c'
-    'raviqqe/muffy@v0.5.11':
-        ref: 'v0.5.11'
-        commit: 'sha1-5867596353c689f9b2b0d6178ca9b9479ef20790'
-        owner_id: 9584358
-        repo_id: 972941557
-        uses:
-            - 'actions/cache@v6.1.0'
     'raviqqe/muffy@v0.5.12':
         ref: 'v0.5.12'
         commit: 'sha1-fd5d831655a595eeae114a9178e8f04af4bd286a'
