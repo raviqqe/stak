@@ -30,7 +30,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: doc/dist
-  pages:
+  web_deploy:
     needs:
       - web_build
     if: github.ref == 'refs/heads/main'
@@ -64,7 +64,7 @@ jobs:
           config: muffy.local.toml
   web_release_test:
     needs:
-      - pages
+      - web_deploy
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -73,7 +73,7 @@ jobs:
     needs:
       - rust_build
       - web_build
-      - pages
+      - web_deploy
       - web_lint
       - web_test
     if: always()
