@@ -31,7 +31,8 @@ jobs:
         with:
           path: doc/dist
   pages:
-    needs: web_build
+    needs:
+      - web_build
     if: github.ref == 'refs/heads/main'
     permissions:
       id-token: write
