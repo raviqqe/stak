@@ -59,7 +59,7 @@ jobs:
       - run: tools/document.sh -l
       - run: node --run preview &
         working-directory: doc
-      - uses: raviqqe/muffy@v0.5.12
+      - uses: raviqqe/muffy@v0.5.13
         with:
           config: muffy.local.toml
   web_release_test:
@@ -68,7 +68,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: raviqqe/muffy@v0.5.12
+      - uses: raviqqe/muffy@v0.5.13
   document:
     needs:
       - rust_build
