@@ -112,6 +112,7 @@
     "royalblue",
     "rposition",
     "rustc",
+    "rustflags",
     "rustfmt",
     "rustix",
     "rustup",
