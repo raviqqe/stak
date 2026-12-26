@@ -1,4 +1,4 @@
-//! LZSS compression.
+//! Bytecode compression.
 
 #![no_std]
 
@@ -7,6 +7,10 @@ extern crate alloc;
 #[cfg(test)]
 extern crate std;
 
+mod huffman;
 mod lzss;
 
-pub use self::lzss::{Lzss, MAX_LENGTH, MAX_WINDOW_SIZE};
+pub use self::{
+    huffman::Huffman,
+    lzss::{Lzss, MAX_LENGTH, MAX_WINDOW_SIZE},
+};
