@@ -43,7 +43,7 @@ workflows:
         - 'docker/metadata-action@v6.2.0'
         - 'docker/setup-buildx-action@v4.4.1'
         - 'docker/setup-qemu-action@v4.4.0'
-        - 'peter-evans/dockerhub-description@v5.0.0'
+        - 'peter-evans/dockerhub-description@v5.0.1'
         - 'pnpm/action-setup@v6.1.1'
         - 'raviqqe/cargo-cache@v1.0.5'
         - 'raviqqe/enable-homebrew@v1.0.6'
@@ -189,9 +189,9 @@ dependencies:
         uses:
             - 'actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3'
             - 'k1low/gh-setup@5fb38d34ea857e5a942b6fe10f1723e55055f6c0'
-    'peter-evans/dockerhub-description@v5.0.0':
-        ref: 'v5.0.0'
-        commit: 'sha1-1b9a80c056b620d92cedb9d9b5a223409c68ddfa'
+    'peter-evans/dockerhub-description@v5.0.1':
+        ref: 'v5.0.1'
+        commit: 'sha1-19aa72802ae6730a0c3106ae5a7927a91d2177d4'
         owner_id: 18365890
         repo_id: 193685475
     'pnpm/action-setup@v6.1.1':
