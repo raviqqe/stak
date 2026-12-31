@@ -192,8 +192,8 @@ importers:
         specifier: ^2.0.29
         version: 2.0.29(@biomejs/biome@2.6.12)
       tombi:
-        specifier: ^1.12.8
-        version: 1.12.8
+        specifier: ^1.12.9
+        version: 1.12.9
 
   doc:
     dependencies:
@@ -1301,60 +1301,60 @@ packages:
   '@shikijs/vscode-textmate@10.1.0':
     resolution: {integrity: sha512-cVBuhDQjBZaNMTwBquYfPydrUP+E3hE6oYGasx8h6ZrODIM7/r+gxLDXdd66oszbrggZHEntdE6j+5gYIVyMWQ==}
 
-  '@tombi-toml/cli-darwin-arm64@1.12.8':
-    resolution: {integrity: sha512-rIwwbqPaPF5J9aJEuHYO1+tf307sc3KoZuK4XAjAryChImWR9FM/MlbxzDSHhX673LuNmCp6kvipUAVdq3RndA==}
+  '@tombi-toml/cli-darwin-arm64@1.12.9':
+    resolution: {integrity: sha512-4E3mgozvbAzmuGtO3AfM8LZ7oyxcfAsCj/RXcdTf/PGCBjar4aOArRBVD4SEgKpfIP76qstnqp9SzZCzFWy7mw==}
     engines: {node: '>=14.0.0'}
     cpu: [arm64]
     os: [darwin]
 
-  '@tombi-toml/cli-darwin-x64@1.12.8':
-    resolution: {integrity: sha512-fk7uF+xIPmiKnwgzRWYAqk/9C0FE6wAGcTM6RUzySMuK5pj9FCbP3IqjDHXuoh62Pjo8qPhzGkj2G4u/4gXpvw==}
+  '@tombi-toml/cli-darwin-x64@1.12.9':
+    resolution: {integrity: sha512-VwaXSDtT0lvni3z+41AhlxJ2Xl9PRsHt6WFc3FQOnVLS0ItT5VZJ7BmThnYaZ4S2eAoNABlOXXWGuY5i5JRI8w==}
     engines: {node: '>=14.0.0'}
     cpu: [x64]
     os: [darwin]
 
-  '@tombi-toml/cli-linux-arm64-musl@1.12.8':
-    resolution: {integrity: sha512-fNy/VYaGAaR0NXS2+RCtKVII51iAUWKkRNnbYZa0coZkMEtLm7rn2rj51f5w7oo8pHTsz6SraK6s4fjD+GmaEA==}
+  '@tombi-toml/cli-linux-arm64-musl@1.12.9':
+    resolution: {integrity: sha512-pKHqaQCu5Y6ZlsxSiCIQZSSn6FJe+e23comw/TYitzi3OtjQ92axdbWrFniZTjEmT6XtiQtHp2/WzJySxG1tTQ==}
     engines: {node: '>=14.0.0'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@tombi-toml/cli-linux-arm64@1.12.8':
-    resolution: {integrity: sha512-OenAMplQx3NdbWxwpoL6pLu0BheK8KGxwjLQy5aeR6pmpuAnzpoNocqnSFETlCmbMMh6sxlk3ti8YHp8YVElvw==}
+  '@tombi-toml/cli-linux-arm64@1.12.9':
+    resolution: {integrity: sha512-jS6EIsp0Xy14Ev3S477zS0mjsTto1JFCmFR1Jgs1euJ2tManm/Jp4vA43yOJW75eydDItPm8hdOeIqNRmKRcnA==}
     engines: {node: '>=14.0.0'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@tombi-toml/cli-linux-x64-musl@1.12.8':
-    resolution: {integrity: sha512-FvZQ+YKwU/NymroTxQj/viQLAi4XpvIT3+KeLSo1vac3wS9155085rVHRPpjMPmdM6s+aeNkNBGNO2744nF0mw==}
+  '@tombi-toml/cli-linux-x64-musl@1.12.9':
+    resolution: {integrity: sha512-L5LLTeAoCDlpv3WpyBq1/7+LVvDahTkO4mYMO4jzuwDOCowJ5QdFCMAnocnUqlkDjr2KPOF4TSSxmD057cqnyQ==}
     engines: {node: '>=14.0.0'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@tombi-toml/cli-linux-x64@1.12.8':
-    resolution: {integrity: sha512-s92iU8Ff0t6Lf/wf0gsnfl1YYkEqU3JQjTwsksRWSuSNoApxKQloSzFGVjFocqAmWbCWiKyoXwt7t4ft/AjBKg==}
+  '@tombi-toml/cli-linux-x64@1.12.9':
+    resolution: {integrity: sha512-EFzXTtV54PoUjjd3qm6ls7mqGJelmT3G+psPpVhEcB4JqzW5JFVn7Li2i53HL2uQD4P4iBUAKwoEKh5eSyoDdg==}
     engines: {node: '>=14.0.0'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@tombi-toml/cli-sunos-x64@1.12.8':
-    resolution: {integrity: sha512-yoZKsTkRhXOjZxNuzrRM4b1kLChlBa1GNqbTh+D6z/9F5rQ3CMblOXifjqomK0azy3GN0eUlJjmDbi6fGU2S/g==}
+  '@tombi-toml/cli-sunos-x64@1.12.9':
+    resolution: {integrity: sha512-LoxGNcaXCJOvM4QJps7TRuMp6WjERBbc8Jr5HgzFv/UtKxM/DkmDephA1KJWauoVqCyMyizGd220OxK0qsTKwg==}
     engines: {node: '>=14.0.0'}
     cpu: [x64]
     os: [sunos]
 
-  '@tombi-toml/cli-win32-arm64@1.12.8':
-    resolution: {integrity: sha512-j7EamIZYT88Nf30VOGgc7jp6pOr9+HJeUu3tkaJUeiIDreQ/aUONgqAfufchDA1B4Ym+kckNkFSaXS5ha5Lx8g==}
+  '@tombi-toml/cli-win32-arm64@1.12.9':
+    resolution: {integrity: sha512-KRgGYaBYhEEzoXwhWT0XdRZb7E9eebY8ZsBXLblGHknwe6FGkMeXCVLTc20bxTOOij/Mv9wuRFiUSPuteaiKVQ==}
     engines: {node: '>=14.0.0'}
     cpu: [arm64]
     os: [win32]
 
-  '@tombi-toml/cli-win32-x64@1.12.8':
-    resolution: {integrity: sha512-lcWeizhtXX20naudqlEAb+kP12rmvpdgq2bRW1vLCgLuXWxxgURlccl5NQwQRXDZcECQtyL09l5lxNYJazQW2A==}
+  '@tombi-toml/cli-win32-x64@1.12.9':
+    resolution: {integrity: sha512-AfqrIw03cStOtsD3gn9j4HX4ccXRdZ48swndGIFYOcL/FwnINLWWb3TxV8R/+YflTGAZEip5f2RbqdLA4kt+Yw==}
     engines: {node: '>=14.0.0'}
     cpu: [x64]
     os: [win32]
@@ -2386,8 +2386,8 @@ packages:
   tinyps@0.5.2:
     resolution: {integrity: sha512-sYhvdbpuo2rGE7u/jPUMiZz4H2LCaOodUtRD9ot4DLNFQbr884g9zozoJnxLI+1r4hXqWkmdHUl8Yig2Rllxxw==}
 
-  tombi@1.12.8:
-    resolution: {integrity: sha512-wAMMyrURLZlc5YjqCz57folaTBPiVSOLN3Lq8bNkED3as//xq1wJ6u/HTKK07pFbe51ZccWHvivA+DSB5OB8gg==}
+  tombi@1.12.9:
+    resolution: {integrity: sha512-sSTeVi44gEnecPwDINKzAS9QckXfYztUO4219aILzGl1UXPihFges7Gin0YOjg+HY2rWMtUXh61DhSHj5SkP2w==}
     engines: {node: '>=14.0.0'}
     hasBin: true
 
@@ -3585,31 +3585,31 @@ snapshots:
 
   '@shikijs/vscode-textmate@10.1.0': {}
 
-  '@tombi-toml/cli-darwin-arm64@1.12.8':
+  '@tombi-toml/cli-darwin-arm64@1.12.9':
     optional: true
 
-  '@tombi-toml/cli-darwin-x64@1.12.8':
+  '@tombi-toml/cli-darwin-x64@1.12.9':
     optional: true
 
-  '@tombi-toml/cli-linux-arm64-musl@1.12.8':
+  '@tombi-toml/cli-linux-arm64-musl@1.12.9':
     optional: true
 
-  '@tombi-toml/cli-linux-arm64@1.12.8':
+  '@tombi-toml/cli-linux-arm64@1.12.9':
     optional: true
 
-  '@tombi-toml/cli-linux-x64-musl@1.12.8':
+  '@tombi-toml/cli-linux-x64-musl@1.12.9':
     optional: true
 
-  '@tombi-toml/cli-linux-x64@1.12.8':
+  '@tombi-toml/cli-linux-x64@1.12.9':
     optional: true
 
-  '@tombi-toml/cli-sunos-x64@1.12.8':
+  '@tombi-toml/cli-sunos-x64@1.12.9':
     optional: true
 
-  '@tombi-toml/cli-win32-arm64@1.12.8':
+  '@tombi-toml/cli-win32-arm64@1.12.9':
     optional: true
 
-  '@tombi-toml/cli-win32-x64@1.12.8':
+  '@tombi-toml/cli-win32-x64@1.12.9':
     optional: true
 
   '@tybys/wasm-util@0.10.3':
@@ -4824,17 +4824,17 @@ snapshots:
 
   tinyps@0.5.2: {}
 
-  tombi@1.12.8:
+  tombi@1.12.9:
     optionalDependencies:
-      '@tombi-toml/cli-darwin-arm64': 1.12.8
-      '@tombi-toml/cli-darwin-x64': 1.12.8
-      '@tombi-toml/cli-linux-arm64': 1.12.8
-      '@tombi-toml/cli-linux-arm64-musl': 1.12.8
-      '@tombi-toml/cli-linux-x64': 1.12.8
-      '@tombi-toml/cli-linux-x64-musl': 1.12.8
-      '@tombi-toml/cli-sunos-x64': 1.12.8
-      '@tombi-toml/cli-win32-arm64': 1.12.8
-      '@tombi-toml/cli-win32-x64': 1.12.8
+      '@tombi-toml/cli-darwin-arm64': 1.12.9
+      '@tombi-toml/cli-darwin-x64': 1.12.9
+      '@tombi-toml/cli-linux-arm64': 1.12.9
+      '@tombi-toml/cli-linux-arm64-musl': 1.12.9
+      '@tombi-toml/cli-linux-x64': 1.12.9
+      '@tombi-toml/cli-linux-x64-musl': 1.12.9
+      '@tombi-toml/cli-sunos-x64': 1.12.9
+      '@tombi-toml/cli-win32-arm64': 1.12.9
+      '@tombi-toml/cli-win32-x64': 1.12.9
 
   trim-lines@3.0.1: {}
 
